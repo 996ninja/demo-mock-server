@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="抓取知乎问题「如果你有钱了，你会娶景甜，还是刘亦菲？」下 2,539 条可读回答并分类：1,477 条（58.2%）没有在两人中选边；明确选边的 166 条里，刘亦菲 85 条、景甜 81 条，只差 4 条。按赞数刘亦菲表面领先，但 4,751 个赞来自同一条回答，剔除后景甜反超。">
+  <title>有钱了，娶景甜还是刘亦菲？2,539 条回答拆解 | 数字直觉</title>
+  <script src="../../components/header.js" defer></script>
+  <link rel="stylesheet" href="../../components/header.css">
+  <link rel="stylesheet" href="style.css?v=20261219">
+</head>
+<body class="zhihu-marry-page">
+<div class="container">
+
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <header class="zm-hero" id="top">
+    <div class="zm-hero-main">
+      <div class="zm-kicker"><span class="zm-dot"></span>知乎问题数据报告 · QUESTION 1949074584109299266</div>
+      <h1 class="zm-title">
+        <span class="zm-title-line">如果你有钱了，</span>
+        <span class="zm-title-line">你会娶景甜，还是刘亦菲？</span>
+      </h1>
+      <p class="zm-deck">这个问题页面显示 <strong>2,572 条回答</strong>。我们抓到了其中可读的 <strong>2,539 条</strong>，把每一条都分进五类，想看清三件事：大家到底怎么选，赞数和人数为什么给出两套信号，以及这道题为什么让人吵个不停。</p>
+      <div class="zm-hero-actions">
+        <button class="zm-btn zm-btn-primary" id="copyConclusionBtn" type="button"><i class="ti ti-copy"></i><span>复制回答结论</span></button>
+        <a class="zm-btn" href="#answers"><i class="ti ti-messages"></i>看真实回答</a>
+        <a class="zm-btn zm-btn-ghost" href="#method"><i class="ti ti-book-2"></i>数据口径</a>
+      </div>
+      <div class="zm-meta-chips">
+        <span class="zm-chip"><i class="ti ti-clock"></i><span id="metaScraped">抓取时间</span></span>
+        <span class="zm-chip"><i class="ti ti-message-circle"></i><span id="metaCollected">可读回答</span></span>
+        <span class="zm-chip"><i class="ti ti-heart"></i><span id="metaVotes">累计赞数</span></span>
+      </div>
+    </div>
+
+    <aside class="zm-hero-card" aria-label="一句话结论">
+      <div class="zm-hero-card-label"><i class="ti ti-bolt"></i>一句话结论</div>
+      <p class="zm-hero-card-text">最高票的回答没有在景甜和刘亦菲之间选边。明确二选一时，刘亦菲只多 4 条；按赞数的领先几乎全靠一条回答。</p>
+      <div class="zm-hero-card-row">
+        <span>不选两位 / 选别人</span>
+        <strong id="heroRejectShare">—</strong>
+      </div>
+      <div class="zm-hero-bar"><span id="heroRejectBar"></span></div>
+      <div class="zm-hero-card-mini">
+        <div><strong id="heroExplicitCount">—</strong><span>条明确二选一</span></div>
+        <div><strong id="heroExplicitSplit">—</strong><span>刘亦菲 : 景甜</span></div>
+      </div>
+      <p class="zm-hero-card-foot" id="heroFoot">—</p>
+    </aside>
+  </header>
+
+  <!-- ── KPI 总览 ─────────────────────────────────────────── -->
+  <section class="zm-kpis" aria-label="四个核心数字">
+    <article class="zm-kpi zm-kpi-gold">
+      <div class="zm-kpi-top"><span class="zm-kpi-tag">不选两位</span><i class="ti ti-arrow-right"></i></div>
+      <div class="zm-kpi-value" id="kpiRejectValue">—</div>
+      <div class="zm-kpi-label">的回答没有在景甜和刘亦菲之间选边</div>
+      <div class="zm-kpi-sub" id="kpiRejectSub">—</div>
+    </article>
+    <article class="zm-kpi zm-kpi-blue">
+      <div class="zm-kpi-top"><span class="zm-kpi-tag">条数几乎五五开</span><i class="ti ti-scale"></i></div>
+      <div class="zm-kpi-value" id="kpiCountGap">—</div>
+      <div class="zm-kpi-label">明确二选一时，两人的回答占比</div>
+      <div class="zm-kpi-sub" id="kpiCountSub">—</div>
+    </article>
+    <article class="zm-kpi zm-kpi-red">
+      <div class="zm-kpi-top"><span class="zm-kpi-tag">单条回答带偏赞数</span><i class="ti ti-alert-triangle"></i></div>
+      <div class="zm-kpi-value" id="kpiReverseValue">—</div>
+      <div class="zm-kpi-label">剔除最高赞后，景甜在明确选边的赞数上反超</div>
+      <div class="zm-kpi-sub" id="kpiReverseSub">—</div>
+    </article>
+    <article class="zm-kpi zm-kpi-purple">
+      <div class="zm-kpi-top"><span class="zm-kpi-tag">高赞也在拒绝题面</span><i class="ti ti-flame"></i></div>
+      <div class="zm-kpi-value" id="kpiTopReject">—</div>
+      <div class="zm-kpi-label">前 10 高赞回答没有在两人中选</div>
+      <div class="zm-kpi-sub" id="kpiTopSub">—</div>
+    </article>
+  </section>
+
+  <!-- ── 01 总盘分布 ─────────────────────────────────────── -->
+  <section class="zm-section" id="distribution">
+    <div class="zm-section-head">
+      <div>
+        <span class="zm-kicker">01 · 总盘</span>
+        <h2>五类回答，谁占多数？</h2>
+      </div>
+      <div class="zm-toggle" role="group" aria-label="切换统计口径">
+        <button class="zm-toggle-btn is-active" id="btnMetricCount" type="button" data-metric="count" aria-pressed="true">按回答数</button>
+        <button class="zm-toggle-btn" id="btnMetricVotes" type="button" data-metric="votes" aria-pressed="false">按赞数</button>
+      </div>
+    </div>
+    <p class="zm-section-note">把 2,539 条可读回答逐条分进五类。点右上角切换“按赞数”，看每一类回答总共拿到多少赞同。</p>
+
+    <div class="zm-dist-grid">
+      <div class="zm-panel zm-chart-panel">
+        <div class="zm-panel-head">
+          <h3 id="chartTitle">按回答数</h3>
+          <span class="zm-panel-tag" id="chartTag">—</span>
+        </div>
+        <div class="zm-canvas-wrap">
+          <canvas id="stanceChart" role="img" aria-label="五类回答立场分布横向条形图"></canvas>
+          <div class="zm-chart-fallback" id="chartFallback" hidden></div>
+        </div>
+        <p class="zm-chart-hint" id="chartHint">条形长度 = 该类回答数量占全部可读回答的比例。</p>
+      </div>
+
+      <div class="zm-panel zm-rows-panel">
+        <div class="zm-panel-head">
+          <h3>逐项对照</h3>
+          <span class="zm-panel-tag">条数 / 赞数</span>
+        </div>
+        <div class="zm-stance-rows" id="stanceRows"></div>
+      </div>
+    </div>
+
+    <p class="zm-insight" id="stanceInsight">—</p>
+    <div class="zm-inline-actions">
+      <a class="zm-text-link" id="downloadDataLink" href="report-data.json" download="zhihu-marry-choice-report-data.json"><i class="ti ti-database-export"></i>下载聚合数据（JSON）</a>
+    </div>
+  </section>
+
+  <!-- ── 02 正面对决 ─────────────────────────────────────── -->
+  <section class="zm-section" id="duel">
+    <div class="zm-section-head">
+      <div>
+        <span class="zm-kicker">02 · 正面对决</span>
+        <h2 id="duelTitle">—</h2>
+      </div>
+      <span class="zm-tag zm-tag-gold" id="duelTag">—</span>
+    </div>
+    <p class="zm-section-note">把“全都要”和“未明确”先拿开，只留明确说出景甜或刘亦菲的回答，差距长这样。</p>
+
+    <div class="zm-duel-grid">
+      <article class="zm-duel-card">
+        <div class="zm-duel-head"><span>按回答条数</span><b id="duelCountHeadline">—</b></div>
+        <div class="zm-duel-big">
+          <div class="zm-duel-side zm-side-liu">
+            <span>刘亦菲</span>
+            <strong id="duelCountLiu">—</strong>
+            <small id="duelCountLiuShare">—</small>
+          </div>
+          <div class="zm-duel-vs">VS</div>
+          <div class="zm-duel-side zm-side-jing">
+            <span>景甜</span>
+            <strong id="duelCountJing">—</strong>
+            <small id="duelCountJingShare">—</small>
+          </div>
+        </div>
+        <div class="zm-split-bar" aria-hidden="true">
+          <span class="zm-split-liu" id="countSplitLiu"></span>
+          <span class="zm-split-jing" id="countSplitJing"></span>
+        </div>
+        <p class="zm-duel-desc" id="duelCountNote">—</p>
+      </article>
+
+      <article class="zm-duel-card">
+        <div class="zm-duel-head"><span>按累计赞数</span><b id="duelVoteHeadline">—</b></div>
+        <div class="zm-duel-big">
+          <div class="zm-duel-side zm-side-liu">
+            <span>刘亦菲</span>
+            <strong id="duelVoteLiu">—</strong>
+            <small id="duelVoteLiuShare">—</small>
+          </div>
+          <div class="zm-duel-vs">VS</div>
+          <div class="zm-duel-side zm-side-jing">
+            <span>景甜</span>
+            <strong id="duelVoteJing">—</strong>
+            <small id="duelVoteJingShare">—</small>
+          </div>
+        </div>
+        <div class="zm-split-bar" aria-hidden="true">
+          <span class="zm-split-liu" id="voteSplitLiu"></span>
+          <span class="zm-split-jing" id="voteSplitJing"></span>
+        </div>
+        <p class="zm-duel-desc" id="duelVoteNote">—</p>
+      </article>
+    </div>
+
+    <div class="zm-outlier" role="note" aria-label="单条回答敏感性分析">
+      <div class="zm-outlier-icon"><i class="ti ti-alert-triangle"></i></div>
+      <div class="zm-outlier-body">
+        <strong id="outlierTitle">—</strong>
+        <p id="outlierDesc">—</p>
+        <div class="zm-outlier-stats" id="outlierStats"></div>
+      </div>
+    </div>
+
+    <div class="zm-panel zm-slice-block">
+      <div class="zm-panel-head">
+        <h3>把范围缩到高赞回答</h3>
+        <span class="zm-panel-tag">每档按赞数取前 N 条</span>
+      </div>
+      <div class="zm-slice-tabs" id="sliceTabs" role="group" aria-label="选择高赞切片"></div>
+      <div class="zm-slice-body">
+        <div class="zm-slice-copy">
+          <strong id="sliceHeadline">—</strong>
+          <p id="sliceDesc">—</p>
+        </div>
+        <div class="zm-slice-bars" id="sliceBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 03 拒绝的理由 ───────────────────────────────────── -->
+  <section class="zm-section" id="themes">
+    <div class="zm-section-head">
+      <div>
+        <span class="zm-kicker">03 · 拒绝的理由</span>
+        <h2>不选两位的回答，都在说什么？</h2>
+      </div>
+      <span class="zm-tag zm-tag-blue" id="themeTag">—</span>
+    </div>
+    <p class="zm-section-note">关键词多标签统计，一条回答可同时命中多个标签。这些数字说明哪些说法反复出现，不能代替对每条回答完整论证的阅读。</p>
+
+    <div class="zm-theme-grid">
+      <div class="zm-panel zm-theme-chart-panel">
+        <div class="zm-panel-head">
+          <h3>理由关键词命中数</h3>
+          <span class="zm-panel-tag" id="themeBaseTag">—</span>
+        </div>
+        <div class="zm-canvas-wrap zm-theme-canvas-wrap">
+          <canvas id="themeChart" role="img" aria-label="不选两位回答里的主要理由命中数横向条形图"></canvas>
+          <div class="zm-chart-fallback" id="themeFallback" hidden></div>
+        </div>
+      </div>
+      <div class="zm-theme-list" id="themeList"></div>
+    </div>
+  </section>
+
+  <!-- ── 04 回答切片 ─────────────────────────────────────── -->
+  <section class="zm-section" id="answers">
+    <div class="zm-section-head">
+      <div>
+        <span class="zm-kicker">04 · 回答切片</span>
+        <h2>他们原话怎么说</h2>
+      </div>
+      <span class="zm-tag zm-tag-gold" id="answersTag">—</span>
+    </div>
+    <p class="zm-section-note">从可读回答里挑出有代表性的原文，每段都附了原回答链接。可以按立场筛选，也能搜作者或关键词；摘录有删节时会标出来。</p>
+
+    <div class="zm-feature-grid" id="featuredQuotes"></div>
+
+    <div class="zm-explorer">
+      <div class="zm-explorer-bar">
+        <div class="zm-filter-tabs" id="answerTabs" role="group" aria-label="按立场筛选回答"></div>
+        <label class="zm-search">
+          <i class="ti ti-search"></i>
+          <span class="zm-sr-only">搜索精选回答</span>
+          <input type="search" id="answerSearch" placeholder="搜作者或关键词" autocomplete="off">
+        </label>
+      </div>
+      <div class="zm-answer-list" id="answerList"></div>
+      <div class="zm-pagination">
+        <span id="answerPageInfo">—</span>
+        <div class="zm-pagination-btns">
+          <button class="zm-btn zm-btn-sm" id="btnPrevAnswer" type="button"><i class="ti ti-chevron-left"></i>上一页</button>
+          <button class="zm-btn zm-btn-sm" id="btnNextAnswer" type="button">下一页<i class="ti ti-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 05 数据口径 ─────────────────────────────────────── -->
+  <section class="zm-section" id="method">
+    <div class="zm-section-head">
+      <div>
+        <span class="zm-kicker">05 · 数据口径</span>
+        <h2><span id="methodHeadingDisplayed">2,572</span> 条显示回答，为什么只统计 <span id="methodHeadingAccessible">2,539</span> 条？</h2>
+      </div>
+    </div>
+
+    <div class="zm-method-grid">
+      <div class="zm-method-card">
+        <h3><i class="ti ti-database"></i>抓到了什么</h3>
+        <p>用 Playwright 在已登录的知乎页面里读取回答列表与折叠区，按回答 ID 去重，留下正文、作者、赞数、评论数与发布时间。</p>
+        <ul>
+          <li>抓取时间：<span id="methodTime">—</span></li>
+          <li>页面显示回答数：<span id="methodDisplayed">—</span></li>
+          <li>可读样本：<span id="methodAccessible">—</span>（普通 <span id="methodNormal">—</span> + 折叠 <span id="methodCollapsed">—</span>）</li>
+          <li>接口未返回：<span id="methodUnavailable">—</span> 条，未计入任何比例</li>
+        </ul>
+      </div>
+      <div class="zm-method-card">
+        <h3><i class="ti ti-tags"></i>怎么分类</h3>
+        <p>每条回答的正文先转成纯文本，再按“选 / 娶 / 比较 / 转折 / 拒绝 / 其他对象”等表达规则分进五类。带有“虽然……但是……”的句子按最终落点计算；“有菲选菲，无菲选圆……”的顺口溜（本次 <span id="methodMemes">—</span> 条）单列为玩梗，不计入任何一边。</p>
+        <p>规则分类读不懂所有反讽和玩梗，所以 <span id="methodUnclear">—</span> 条回答留在“未明确”，没有强行归边。分类器按典型误判样本迭代过几轮，回归样例收在 pipeline 目录；个位数差距仍不宜当成定论。</p>
+      </div>
+      <div class="zm-method-card">
+        <h3><i class="ti ti-eye"></i>怎么读这些数字</h3>
+        <p><strong>回答数</strong>看的是“多少人写了”，<strong>赞数</strong>看的是“哪些回答被更多人认可”。两者都只描述抓取时刻的知乎页面，不等于全体用户投票，也不代表现实中的婚恋选择。</p>
+        <p>回答和赞数一直在变；高赞回答只占样本的一小部分。聚合数据可点击上方按钮下载，完整分类规则与抓取说明在页面源码的 pipeline 目录。</p>
+      </div>
+    </div>
+
+    <div class="zm-source-box">
+      <div>
+        <span class="zm-kicker">SOURCE</span>
+        <p>知乎问题：<a id="sourceLink" href="https://www.zhihu.com/question/1949074584109299266" target="_blank" rel="noopener noreferrer">如果你有钱了，你会娶景甜，还是刘亦菲？</a></p>
+      </div>
+      <p class="zm-source-note">数据采集：Playwright 驱动已登录浏览器会话 · 报告数据由仓库内 pipeline 生成</p>
+    </div>
+  </section>
+
+  <!-- ── 结论 ────────────────────────────────────────────── -->
+  <section class="zm-closing" aria-label="结论">
+    <span class="zm-kicker">BOTTOM LINE</span>
+    <h2>多数回答跳出了这道二选一。</h2>
+    <p id="closingText">—</p>
+    <button class="zm-btn zm-btn-primary" id="copyConclusionBtn2" type="button"><i class="ti ti-copy"></i>复制回答结论</button>
+  </section>
+
+</div>
+<div class="zm-toast" id="zmToast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=20261219"></script>
+<script src="engine.js?v=20261219"></script>
+<script src="app.js?v=20261219"></script>
+</body>
+</html>

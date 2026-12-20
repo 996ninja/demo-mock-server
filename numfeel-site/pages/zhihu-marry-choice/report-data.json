@@ -1,0 +1,481 @@
+{
+  "meta": {
+    "questionId": "1949074584109299266",
+    "questionTitle": "如果你有钱了，你会娶景甜，还是刘亦菲？",
+    "questionUrl": "https://www.zhihu.com/question/1949074584109299266",
+    "scrapedAt": "2026-12-19T22:03:32+08:00",
+    "scrapedLabel": "2026-12-19 22:03（北京时间）",
+    "totalVotes": 79327,
+    "displayedAnswerCount": 2572,
+    "accessibleAnswers": 2539,
+    "normalAnswers": 2516,
+    "collapsedAnswers": 23,
+    "unavailableAnswers": 33,
+    "firstAnswerDate": "2025-09-10",
+    "lastAnswerDate": "2026-12-19",
+    "memeAnswers": 20
+  },
+  "categories": [
+    {
+      "id": "reject",
+      "label": "不选这两位",
+      "fullLabel": "不选这两位 / 选别人",
+      "desc": "没有在两人中选边：明确不选，或转向年轻对象、身边人、其他对象、不婚、别的安排等。",
+      "color": "#ffd700",
+      "count": 1477,
+      "votes": 59804
+    },
+    {
+      "id": "unclear",
+      "label": "未明确",
+      "fullLabel": "未明确表态 / 其他",
+      "desc": "玩梗、跑题、只评论问题，或文本里没有足够信息判断立场。",
+      "color": "#8b93a7",
+      "count": 836,
+      "votes": 13650
+    },
+    {
+      "id": "liuyifei",
+      "label": "刘亦菲",
+      "fullLabel": "明确选刘亦菲",
+      "desc": "明确表示会选或娶刘亦菲，或在两人的比较中偏向刘亦菲。",
+      "color": "#90caf9",
+      "count": 85,
+      "votes": 4952
+    },
+    {
+      "id": "jingtian",
+      "label": "景甜",
+      "fullLabel": "明确选景甜",
+      "desc": "明确表示会选或娶景甜，或在两人的比较中偏向景甜。",
+      "color": "#ce93d8",
+      "count": 81,
+      "votes": 707
+    },
+    {
+      "id": "both",
+      "label": "全都要",
+      "fullLabel": "全都要 / 都行",
+      "desc": "明确表示两个都娶、全都要，或回答“都行 / 都可以”。",
+      "color": "#81c784",
+      "count": 60,
+      "votes": 214
+    }
+  ],
+  "explicit": {
+    "totalCount": 166,
+    "totalVotes": 5659,
+    "byCount": {
+      "jingtian": 81,
+      "liuyifei": 85
+    },
+    "byVotes": {
+      "jingtian": 707,
+      "liuyifei": 4952
+    }
+  },
+  "sensitivity": {
+    "topExplicitAnswer": {
+      "id": "2039990917885646049",
+      "author": "康格里夫火箭",
+      "category": "liuyifei",
+      "votes": 4751
+    },
+    "excludingTopExplicit": {
+      "liuyifei": 201,
+      "jingtian": 707,
+      "total": 908,
+      "liuyifeiShare": 22.1366,
+      "jingtianShare": 77.8634
+    },
+    "top50Explicit": {
+      "liuyifei": 1,
+      "jingtian": 1
+    },
+    "top100Explicit": {
+      "liuyifei": 3,
+      "jingtian": 4
+    }
+  },
+  "topSlices": [
+    {
+      "label": "前 10 高赞",
+      "total": 10,
+      "counts": {
+        "reject": 9,
+        "unclear": 0,
+        "liuyifei": 1,
+        "jingtian": 0,
+        "both": 0
+      }
+    },
+    {
+      "label": "前 20 高赞",
+      "total": 20,
+      "counts": {
+        "reject": 14,
+        "unclear": 5,
+        "liuyifei": 1,
+        "jingtian": 0,
+        "both": 0
+      }
+    },
+    {
+      "label": "前 50 高赞",
+      "total": 50,
+      "counts": {
+        "reject": 33,
+        "unclear": 15,
+        "liuyifei": 1,
+        "jingtian": 1,
+        "both": 0
+      }
+    },
+    {
+      "label": "前 100 高赞",
+      "total": 100,
+      "counts": {
+        "reject": 62,
+        "unclear": 30,
+        "liuyifei": 3,
+        "jingtian": 4,
+        "both": 1
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "age",
+      "label": "嫌年龄大 / 想找更年轻的",
+      "desc": "出现年轻、18 岁、20 岁、大学生、小姑娘、太老、阿姨、四十岁等说法。",
+      "count": 387,
+      "votes": 25082
+    },
+    {
+      "id": "other",
+      "label": "换成其他对象",
+      "desc": "点名了别人，或说换人、换一批、其他人之类。",
+      "count": 128,
+      "votes": 16660
+    },
+    {
+      "id": "value",
+      "label": "不值 / 资产折旧",
+      "desc": "把婚姻或女明星说成资产、交易、租赁、成本或风险。",
+      "count": 122,
+      "votes": 5828
+    },
+    {
+      "id": "partner",
+      "label": "现有伴侣 / 不婚",
+      "desc": "提到老婆、媳妇、太太、不结婚、单身、只恋爱等。",
+      "count": 96,
+      "votes": 5002
+    },
+    {
+      "id": "mutual",
+      "label": "感情要双向",
+      "desc": "强调两情相悦、感情、互相喜欢、三观、投缘、尊重。",
+      "count": 61,
+      "votes": 1165
+    },
+    {
+      "id": "question",
+      "label": "质疑问题 / 反对物化",
+      "desc": "出现物化、商品、不尊重、冒犯、凭什么、二选一、问题本身等。",
+      "count": 52,
+      "votes": 2078
+    }
+  ],
+  "rejectTotal": 1477,
+  "answers": [
+    {
+      "id": "2080653690923397981",
+      "author": "泛舟于吴",
+      "votes": 7251,
+      "comments": 445,
+      "date": "2026-09-08",
+      "category": "reject",
+      "excerpt": "都不。",
+      "note": "第一高赞只有两个字；后文转向一段直播公司的设想。",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2080653690923397981"
+    },
+    {
+      "id": "2039749190234936341",
+      "author": "烟之骑士蕾姆",
+      "votes": 5928,
+      "comments": 321,
+      "date": "2026-05-18",
+      "category": "reject",
+      "excerpt": "热知识：景甜88的，刘亦菲87的。我都有钱了，为什么不找个05后或者10后？",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2039749190234936341"
+    },
+    {
+      "id": "2078041574169130240",
+      "author": "yy sun",
+      "votes": 2658,
+      "comments": 82,
+      "date": "2026-09-01",
+      "category": "reject",
+      "excerpt": "不娶景甜，不娶刘亦菲，还娶我老婆。因为景甜和刘亦菲在知乎没有号，我老婆真有……",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2078041574169130240"
+    },
+    {
+      "id": "2061831104064119457",
+      "author": "风筝",
+      "votes": 2033,
+      "comments": 93,
+      "date": "2026-07-18",
+      "category": "reject",
+      "excerpt": "如果一个女人只有当你有钱了以后才能娶到的话，那就绝对不值得去娶。没有陪你走过人生低谷的人，是不配分享你的财富的。",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2061831104064119457"
+    },
+    {
+      "id": "2015363836539056785",
+      "author": "许广新",
+      "votes": 1809,
+      "comments": 175,
+      "date": "2026-03-12",
+      "category": "reject",
+      "excerpt": "虽然这俩我肯定无脑选刘亦菲\n但是我真的有钱了，为什么必须是他们俩\n为什么不能是战鹰？",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2015363836539056785"
+    },
+    {
+      "id": "2041400522704475821",
+      "author": "大东",
+      "votes": 1511,
+      "comments": 61,
+      "date": "2026-05-23",
+      "category": "reject",
+      "excerpt": "如果我有钱了……我就在武汉开个腰椎专科医院，给全国月收入一万以下的人免费做腰椎手术，用最好的人造关节，希望他们余生能站直躺平，劳累一辈子，腰一定要直。",
+      "note": "原文节选，开头有删节。",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2041400522704475821"
+    },
+    {
+      "id": "2078990511818421738",
+      "author": "一步大魔王",
+      "votes": 556,
+      "comments": 36,
+      "date": "2026-09-03",
+      "category": "reject",
+      "excerpt": "我老婆陪我穷了十几年，我有钱了肯定给我老婆花啊，再是大明星，我也不认识啊，为什么要给不认识的人花钱。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2078990511818421738"
+    },
+    {
+      "id": "2040048503989195712",
+      "author": "ORC",
+      "votes": 1031,
+      "comments": 336,
+      "date": "2026-05-19",
+      "category": "reject",
+      "excerpt": "我要宋轶，只许她穿古装，另外不许唱歌",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040048503989195712"
+    },
+    {
+      "id": "2044579096710091152",
+      "author": "云雀",
+      "votes": 760,
+      "comments": 153,
+      "date": "2026-06-01",
+      "category": "reject",
+      "excerpt": "我选李宇春。就想让你们开开眼界。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2044579096710091152"
+    },
+    {
+      "id": "2040032398960768504",
+      "author": "笛卡尔斯宾格勒",
+      "votes": 1345,
+      "comments": 26,
+      "date": "2026-05-19",
+      "category": "reject",
+      "excerpt": "不会。我会娶一个20岁的小姑娘。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040032398960768504"
+    },
+    {
+      "id": "2039990917885646049",
+      "author": "康格里夫火箭",
+      "votes": 4751,
+      "comments": 127,
+      "date": "2026-05-19",
+      "category": "liuyifei",
+      "excerpt": "我如果有钱了，我不仅会娶刘亦菲，还会给刘亦菲办一个工作室，就叫睡后消息，专门反驳马前卒",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2039990917885646049"
+    },
+    {
+      "id": "2044097630125421826",
+      "author": "燕垒生",
+      "votes": 73,
+      "comments": 30,
+      "date": "2026-05-30",
+      "category": "liuyifei",
+      "excerpt": "就当我在做梦了。当然刘亦菲啊，不光漂亮，喜欢看书，偶尔还有点搞笑，长期练跳舞，身体素质还好。最关键的，她三观还很正啊。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2044097630125421826"
+    },
+    {
+      "id": "2103179499428902567",
+      "author": "荒唐有据",
+      "votes": 7,
+      "comments": 3,
+      "date": "2026-11-09",
+      "category": "liuyifei",
+      "excerpt": "如果非要二选一，我选刘亦菲。理由很简单，我更喜欢她的荧幕形象。",
+      "note": "后文对“有钱就能选人”的前提提出质疑，原文较长。",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2103179499428902567"
+    },
+    {
+      "id": "2040413810163442104",
+      "author": "小五",
+      "votes": 8,
+      "comments": 0,
+      "date": "2026-05-20",
+      "category": "liuyifei",
+      "excerpt": "要是能娶刘亦菲我天天开直播，不为别的就为告诉大家我娶了刘亦菲。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040413810163442104"
+    },
+    {
+      "id": "2039758254704695232",
+      "author": "语文化极",
+      "votes": 15,
+      "comments": 2,
+      "date": "2026-05-18",
+      "category": "liuyifei",
+      "excerpt": "废话，肯定刘亦菲。天天晚上睡前看一集带弹幕的神雕侠侣或者仙剑奇侠传。再看一看某乎相关帖子的评论区。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2039758254704695232"
+    },
+    {
+      "id": "2013152794840953265",
+      "author": "白衣古剑",
+      "votes": 266,
+      "comments": 30,
+      "date": "2026-03-06",
+      "category": "jingtian",
+      "excerpt": "选景甜。因为从综艺和各种vlog来看，景甜性格更好，生活气息更重。",
+      "note": "原文先说“如果必须在她们两个中间选一个”，再给出选择。",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2013152794840953265"
+    },
+    {
+      "id": "1949088572998123716",
+      "author": "想自由活一天",
+      "votes": 36,
+      "comments": 4,
+      "date": "2025-09-10",
+      "category": "jingtian",
+      "excerpt": "我当然选景甜了，长相好性格好人品好业务能力也强。问题是你有钱了，就轮得到你选吗？人家也不差钱。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/1949088572998123716"
+    },
+    {
+      "id": "2040018580130025890",
+      "author": "天蓬",
+      "votes": 34,
+      "comments": 1,
+      "date": "2026-05-19",
+      "category": "jingtian",
+      "excerpt": "小龙女留给你们了。我选景甜。",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040018580130025890"
+    },
+    {
+      "id": "2014002165874730783",
+      "author": "M3小蘑菇",
+      "votes": 53,
+      "comments": 2,
+      "date": "2026-03-08",
+      "category": "jingtian",
+      "excerpt": "景甜有过蘑菇头造型，而且身材好，最关键的是比较像我高中喜欢的女生，我选景甜",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2014002165874730783"
+    },
+    {
+      "id": "2079725691432613275",
+      "author": "罗小罗",
+      "votes": 1,
+      "comments": 0,
+      "date": "2026-09-06",
+      "category": "both",
+      "excerpt": "小孩子才做选择，像我这种大人，当然是都要！",
+      "note": "",
+      "featured": true,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2079725691432613275"
+    },
+    {
+      "id": "2040093390990201273",
+      "author": "不意似水年华",
+      "votes": 198,
+      "comments": 33,
+      "date": "2026-05-19",
+      "category": "both",
+      "excerpt": "你都说我有钱了，我就不能两个都娶吗？\n不是说我贪心，只是不忍辜负她俩。\n一三五亦菲，二四六景甜，星期天我们仨",
+      "note": "把“全都要”落实成了排班表：一三五刘亦菲，二四六景甜。",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040093390990201273"
+    },
+    {
+      "id": "2112208657215767071",
+      "author": "Null",
+      "votes": 1,
+      "comments": 0,
+      "date": "2026-12-04",
+      "category": "both",
+      "excerpt": "有钱也不是想娶谁就能娶到谁的。\n你得问问她俩谁愿意嫁\n要是她俩都愿意，那我俩都娶。都做梦了还不大胆点？",
+      "note": "",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2112208657215767071"
+    },
+    {
+      "id": "2040020096286995241",
+      "author": "洛瑟玛·塞隆",
+      "votes": 602,
+      "comments": 82,
+      "date": "2026-05-19",
+      "category": "reject",
+      "excerpt": "刘涛老师吧，然后天天在家玩cosplay还不给知友看",
+      "note": "转向了刘涛，没有在题目给的两个人里选。",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2040020096286995241"
+    },
+    {
+      "id": "2047675981121507832",
+      "author": "海边的奥利奥",
+      "votes": 923,
+      "comments": 20,
+      "date": "2026-06-09",
+      "category": "unclear",
+      "excerpt": "有钱人之所以是有钱人，就是因为他们在重大投资时，不会受到感情因素的影响，去买一些价值虚高的老旧资产",
+      "note": "只评论“有钱人怎么想”，没有直接表明自己的选择。",
+      "featured": false,
+      "url": "https://www.zhihu.com/question/1949074584109299266/answer/2047675981121507832"
+    }
+  ]
+}
