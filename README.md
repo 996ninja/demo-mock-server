@@ -124,12 +124,16 @@ cd numfeel-site && python3 -m http.server 3000
 
 ## 部署
 
-推送 main 分支自动触发 GitHub Actions：
-1. 构建 `numfeel-service/` 下的 Spring Boot 项目
-2. 打包 Docker 镜像并推送到阿里云容器仓库
-3. 通过 kubectl 更新 K3s 集群
+推送到 `main` 且变更命中 `numfeel-service/**`、`trace-agent/**` 或 `numfeel-echo/**` 时自动触发 GitHub Actions（仅修改根目录 README 不会触发部署），也可在 Actions 页面手动运行 `Deploy`（`workflow_dispatch`）：
+1. 构建 trace-agent、`numfeel-service` 与 `numfeel-echo`
+2. 打包 Docker 镜像并推送到阿里云容器仓库 `registry.cn-hongkong.aliyuncs.com/runnable-run/`
+3. 通过 kubectl 更新 K3s 集群的 `runnable-run` 命名空间
 
-所需 K3s Secret：
+所需 GitHub Actions Secrets：
+- `ALI_CONTAINER_USER`、`ALI_CONTAINER_PWD`：阿里云容器仓库登录凭据
+- `KUBE_CONFIG`：可访问目标 K3s API 的 kubeconfig 内容
+
+所需 K3s Secret（命名空间 `runnable-run`）：
 ```bash
 kubectl create secret generic mysql-secret \
   --namespace runnable-run \
@@ -147,6 +151,16 @@ kubectl create secret generic umami-secret \
   --namespace runnable-run \
   --from-literal=username=<umami-username> \
   --from-literal=password=<umami-password>
+
+kubectl create secret generic turnstile-secret \
+  --namespace runnable-run \
+  --from-literal=secret-key=<turnstile-secret-key>
+
+kubectl create secret generic grafana-observability-secret \
+  --namespace runnable-run \
+  --from-literal=loki-user=<grafana-loki-user> \
+  --from-literal=loki-token=<grafana-loki-token> \
+  --from-literal=otlp-authorization=<grafana-otlp-authorization>
 ```
 
 ## 作者

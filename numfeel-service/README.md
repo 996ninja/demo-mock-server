@@ -116,3 +116,12 @@ JAVA_TOOL_OPTIONS='--enable-native-access=ALL-UNNAMED' \
 容器内不需要手动编译：Dockerfile 第一阶段用 gcc:13 编出 `libnativebench.so`，
 运行时自动从 `./native/` 加载。接口：`GET /jni-boundary/status`、
 `POST /jni-boundary/run`（body: `{"lane":"java|native-percall|native-batch|noop","count":1000000}`）。
+
+## 部署
+
+生产部署由仓库根目录 `.github/workflows/deploy.yml` 驱动：推送到 `main` 且改动命中 `numfeel-service/**`、`trace-agent/**` 或 `numfeel-echo/**` 时自动构建、推送镜像并部署；也可在 GitHub Actions 页面手动运行 `Deploy`（`workflow_dispatch`）。
+
+部署前需准备：
+
+- GitHub Actions Secrets：`ALI_CONTAINER_USER`、`ALI_CONTAINER_PWD`、`KUBE_CONFIG`
+- K3s 命名空间 `runnable-run` 下的 Secrets：`mysql-secret`（`host`、`port`、`db`、`user`、`password`）、`ninja-api-secret`（`token`）、`umami-secret`（`username`、`password`）、`turnstile-secret`（`secret-key`）、`grafana-observability-secret`（`loki-user`、`loki-token`、`otlp-authorization`）
