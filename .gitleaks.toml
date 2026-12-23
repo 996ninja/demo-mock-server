@@ -1,0 +1,18 @@
+title = "demo-mock-server gitleaks config"
+
+[extend]
+useDefault = true
+
+# 腾讯云 CPS 推广链接的归因参数，已公开写在 promo.js 的跳转 URL 中，不是云 API 凭据。
+# 只忽略 generic-api-key 规则在这两个推广文件里对 cps_key 行的误报。
+[[allowlists]]
+description = "Ignore public Tencent Cloud CPS cps_key in promo source/test files"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^numfeel-site/components/promo(?:\.test)?\.js$''',
+]
+regexTarget = "line"
+regexes = [
+  '''cps_key=98a7051c059c797936ef03f35455e2c5''',
+]
