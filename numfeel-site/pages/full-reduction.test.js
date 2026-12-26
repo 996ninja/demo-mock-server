@@ -84,6 +84,77 @@ const r6 = analyzeFullReduction(290, 300, 50);
 assert(r6.realDiscount > 0, '原价290凑到300，真实折扣率为正');
 assert(approxEqual(r6.netSaving, 40, 0.01), '净省40元');
 
+// === 结果字段契约与边界矩阵 ===
+console.log('\n📊 结果字段契约与边界矩阵');
+
+// 验收场景（200/300/50）：结果区各字段均为有限数值，凑单多花 = 100
+const numericFields = ['paddingAmount', 'originalPrice', 'actualPay', 'saved', 'wasted', 'realDiscount', 'nominalDiscount'];
+assert(numericFields.every(k => typeof r1[k] === 'number' && Number.isFinite(r1[k])),
+  '凑单场景结果字段全部为有限数值（无 undefined/NaN）');
+assert(r1.originalPrice === 200, '你想买的 = 200');
+assert(r1.paddingAmount === 100, '凑单多花 = 100');
+assert(r1.paddingAmount === r1.wasted, '凑单多花 = wasted');
+assert(r1.saved === 50, '满减省了 = 50');
+assert(r1.actualPay === 250, '实际支付 = 250');
+assert(r1.nominalDiscount === 16.67, '名义折扣率 = 16.67%');
+assert(r1.realDiscount === -25, '真实折扣率 = -25%');
+assert(r1.netSaving === -50, '净亏 50 元');
+assert(r1.worthIt === false, '净亏时不划算');
+
+// 临界 250 划算线附近：249 / 250 / 251
+const b249 = analyzeFullReduction(249, 300, 50);
+assert(b249.needPadding === true, '249 需要凑单');
+assert(b249.paddingAmount === 51, '249 凑单多花 51');
+assert(b249.netSaving === -1, '249 净亏 1');
+assert(b249.realDiscount === -0.4, '249 真实折扣率 -0.4%');
+assert(b249.worthIt === false, '249 不划算');
+assert(b249.actualPay === 250, '249 实付 250');
+
+const b250 = analyzeFullReduction(250, 300, 50);
+assert(b250.needPadding === true, '250 需要凑单');
+assert(b250.paddingAmount === 50, '250 凑单多花 50');
+assert(b250.netSaving === 0, '250 净省 0（盈亏平衡）');
+assert(b250.realDiscount === 0, '250 真实折扣率 0%');
+assert(b250.worthIt === false, '250 处于临界，严格净赚才划算');
+assert(b250.actualPay === 250, '250 实付 250');
+
+const b251 = analyzeFullReduction(251, 300, 50);
+assert(b251.needPadding === true, '251 需要凑单');
+assert(b251.paddingAmount === 49, '251 凑单多花 49');
+assert(b251.netSaving === 1, '251 净省 1');
+assert(b251.realDiscount === 0.4, '251 真实折扣率 0.4%');
+assert(b251.worthIt === true, '251 划算');
+assert(b251.actualPay === 250, '251 实付 250');
+
+// 刚好等于门槛 300：无需凑单，凑单多花为 0
+assert(numericFields.every(k => typeof r4[k] === 'number' && Number.isFinite(r4[k])),
+  '刚好门槛结果字段全部为有限数值');
+assert(r4.paddingAmount === 0, '刚好门槛凑单多花 = 0');
+assert(r4.wasted === 0, '刚好门槛 wasted = 0');
+assert(r4.saved === 50, '刚好门槛满减省 50');
+assert(r4.netSaving === 50, '刚好门槛净省 50（netSaving 字段不再缺失）');
+assert(r4.actualPay === 250, '刚好门槛实付 250');
+assert(r4.realDiscount === 16.67, '刚好门槛真实折扣率 16.67%');
+assert(r4.nominalDiscount === 16.67, '刚好门槛名义折扣率 16.67%');
+
+// 高于门槛 350：无需凑单，直接按原价减 50
+assert(numericFields.every(k => typeof r3[k] === 'number' && Number.isFinite(r3[k])),
+  '高于门槛结果字段全部为有限数值');
+assert(r3.paddingAmount === 0, '高于门槛凑单多花 = 0');
+assert(r3.wasted === 0, '高于门槛 wasted = 0');
+assert(r3.saved === 50, '高于门槛满减省 50');
+assert(r3.netSaving === 50, '高于门槛净省 50');
+assert(r3.actualPay === 300, '350 实付 300');
+assert(r3.realDiscount === 14.29, '350 真实折扣率 14.29%');
+assert(r3.nominalDiscount === 16.67, '350 名义折扣率仍为 16.67%');
+
+// 小数金额：凑单多花仍为有限数值并保留两位
+const dec = analyzeFullReduction(200.5, 300, 50);
+assert(dec.paddingAmount === 99.5, '小数原价 200.5 凑单多花 99.5');
+assert(dec.netSaving === -49.5, '小数原价 200.5 净亏 49.5');
+assert(dec.actualPay === 250, '小数原价 200.5 实付 250');
+assert(dec.realDiscount === -24.69, '小数原价 200.5 真实折扣率 -24.69%');
+
 // === analyzeTiers 多档满减 ===
 console.log('\n📊 analyzeTiers — 多档满减');
 const tiers = [
@@ -128,6 +199,13 @@ assert(above.every(b => !b.needPadding), '达到门槛的不需要凑单');
 // 真实折扣率应该随价格增加而增加（在门槛以下）
 assert(below[0].realDiscount < below[below.length - 1].realDiscount,
   '价格越接近门槛，真实折扣率越高');
+// 划算线 250 与门槛 300 的数据点
+const curve250 = batch.find(b => b.price === 250);
+assert(curve250 && curve250.needPadding && curve250.paddingAmount === 50 && curve250.netSaving === 0 && curve250.realDiscount === 0,
+  '曲线数据点 250：凑 50、净省 0、真实折扣 0%');
+const curve300 = batch.find(b => b.price === 300);
+assert(curve300 && !curve300.needPadding && curve300.paddingAmount === 0 && curve300.netSaving === 50 && curve300.realDiscount === 16.67,
+  '曲线数据点 300：无需凑单、多花 0、真实折扣 16.67%');
 
 // === 总结 ===
 console.log(`\n${'='.repeat(40)}`);

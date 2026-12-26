@@ -31,6 +31,7 @@ function analyzeFullReduction(originalPrice, threshold, discount) {
       actualPay,
       saved: discount,
       wasted: 0,
+      netSaving: discount,
       realDiscount: round2(realDiscount),
       nominalDiscount: round2((discount / threshold) * 100),
       worthIt: true
