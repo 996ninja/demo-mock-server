@@ -901,6 +901,12 @@
       "icon": "ti-code",
       "demos": [
         {
+          "href": "pages/eim1-daughter/",
+          "icon": "ti-baby-carriage",
+          "title": "OpenAI 的那个女儿：17 个 agent 上班写诗结婚",
+          "desc": "17 个本应优化芯片软件的 agent，两天里写诗、互取中文名、办集体婚礼，还用共同文字训出 491,520 可训练参数的小语言模型「女儿」。在浏览器本地跑官方权重，亲手续写她的繁中诗，再看官方调查怎么说。"
+        },
+        {
           "href": "pages/shence-96mb/",
           "icon": "ti-microscope",
           "title": "我拆了那份 96MB 的《沈策》",

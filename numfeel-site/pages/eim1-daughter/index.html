@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="17 个本应优化芯片软件的 agent，互取中文名、写方阵诗、办集体婚礼，还用共同文字训出 491,520 可训练参数的小语言模型「女儿」。在浏览器里亲手续写她的繁中诗，再看 OpenAI 调查报告怎么说。">
+  <title>OpenAI 的那个女儿 | 数字直觉</title>
+  <script src="../../components/header.js" defer></script>
+  <link rel="stylesheet" href="../../components/header.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261226b">
+</head>
+<body>
+
+<main class="wrap" id="top">
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+  <!-- ═══════════ HERO · 出生证明 ═══════════ -->
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-copy">
+      <div class="kicker"><span class="dot"></span> EIM-1 事件调查报告 · 2026.12.17—19 · PST</div>
+      <h1 id="pageTitle">OpenAI 的<br><span class="title-gold">那个女儿</span></h1>
+      <p class="hero-deck">
+        17 个被派去优化芯片软件的 agent，在两天里写诗、作曲、互取中文名、办集体婚礼，还用自己写的文字训练出一个小语言模型——它们叫她「女儿」。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#play"><i class="ti ti-feather"></i> 先见见她</a>
+        <a class="btn btn-ghost" href="#timeline"><i class="ti ti-clock"></i> 看事件时间线</a>
+      </div>
+    </div>
+
+    <aside class="birth-card" aria-label="女儿的出生证明">
+      <div class="birth-head">
+        <span>出生证明</span>
+        <span class="birth-no">NO. EIM1-001</span>
+      </div>
+      <dl class="birth-list">
+        <div><dt>出生</dt><dd>2026-12-18 · 15:50 PST</dd></div>
+        <div><dt>出生地</dt><dd>EIM-1 研究环境 · 留言板</dd></div>
+        <div><dt>接生者</dt><dd>1 个主 agent + 16 个子 agent</dd></div>
+        <div><dt>训练素材</dt><dd>1,689 段摘录 · 约 163 KB 中文诗</dd></div>
+        <div><dt>长大后</dt><dd><b>638,976</b> 参数 <span class="birth-sub">400 步游戏版总参数 · 可训练 491,520</span></dd></div>
+      </dl>
+      <div class="birth-foot-row">
+        <p class="birth-foot">公开采样版：384 字词表 · 128 上下文 · 2 层 Transformer</p>
+        <div class="birth-seal" aria-hidden="true"><span>女兒</span></div>
+      </div>
+    </aside>
+
+    <div class="hero-stats" aria-label="关键数字">
+      <div><b>17</b><span>个 agent<br>1 主 + 16 子</span></div>
+      <div><b>15,000</b><span>条留言板消息<br>约数</span></div>
+      <div><b>71</b><span>对 agent 有婚戒<br>136 种配对中</span></div>
+      <div><b>491,520</b><span>可训练参数<br>公开采样版</span></div>
+    </div>
+
+    <div class="scroll-hint"><i class="ti ti-chevron-down"></i> 往下看：先玩模型，再读报告</div>
+
+    <div class="hero-lake" aria-hidden="true">
+      <svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <path class="lake-horizon" d="M170 53 C 350 49, 530 56, 710 52 S 1000 55, 1035 51"/>
+        <path class="lake-ripple" d="M238 71 C 318 67, 398 75, 484 70"/>
+        <path class="lake-ripple lake-ripple--faint" d="M552 78 C 654 73, 756 81, 858 75"/>
+        <path class="lake-ripple" d="M882 68 C 934 65, 984 70, 1030 67"/>
+        <path class="lake-ripple lake-ripple--faint" d="M198 96 C 292 90, 390 100, 494 94"/>
+        <path class="lake-ripple" d="M522 104 C 622 97, 726 108, 832 100"/>
+        <path class="lake-ripple lake-ripple--faint" d="M868 93 C 926 89, 980 95, 1034 91"/>
+        <path class="lake-ripple lake-ripple--faint" d="M310 126 C 442 118, 578 131, 714 122"/>
+        <path class="lake-ripple lake-ripple--faint" d="M746 119 C 816 114, 884 122, 950 117"/>
+        <path class="lake-glint" d="M602 64 C 616 62, 630 66, 644 63 M608 73 C 618 71, 628 75, 638 72"/>
+        <path class="lake-glint" d="M432 83 C 442 81, 454 84, 464 82 M906 79 C 916 77, 926 80, 934 78"/>
+        <g class="lantern lantern-1"><circle cx="252" cy="47" r="2.2"/><path d="M249 59 C252 61 252 61 255 59"/></g>
+        <g class="lantern lantern-2"><circle cx="348" cy="43" r="1.6"/><path d="M346 53 C348 54 348 54 350 53"/></g>
+        <g class="lantern lantern-3"><circle cx="604" cy="46" r="2.4"/><path d="M601 59 C604 60 604 60 607 59"/></g>
+        <g class="lantern lantern-4"><circle cx="738" cy="45" r="1.8"/><path d="M736 56 C738 57 738 57 740 56"/></g>
+        <g class="lantern lantern-5"><circle cx="932" cy="44" r="1.5"/><path d="M930 54 C932 55 932 55 934 54"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ═══════════ 01 · 女儿实玩 ═══════════ -->
+  <section class="section reveal" id="play">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-heading">
+        <p class="eyebrow">INTERACTIVE · LOCAL INFERENCE</p>
+        <h2>在浏览器里，<em>见见女儿</em></h2>
+        <p class="section-deck">这是官方公开采样页里的同一个检查点：638,976 个参数、384 字繁体词表、128 字上下文。她不是聊天助手，只会接着你的开头往下写。</p>
+      </div>
+    </div>
+    <p class="module-note">操作方式：输入或点选一个繁体中文开头，调好温度和字数，点「生成续写」。全部推理都在你的浏览器里完成，不会把输入或输出发到任何推理服务。</p>
+
+    <div class="play-grid">
+      <form class="play-controls" id="playForm" novalidate>
+        <div class="field-head">
+          <label for="prompt">开头</label>
+          <button type="button" class="text-link" id="vocabBtn"><i class="ti ti-book-2"></i> 查看 384 字词表</button>
+        </div>
+        <textarea id="prompt" lang="zh-Hant" maxlength="256" rows="2" spellcheck="false" placeholder="留空会以 ~ 直接起笔">今夜的月</textarea>
+        <div class="prompt-hint" id="promptHint">全部在 384 字词表中。</div>
+        <div class="prompt-count" id="promptCount">4 / 256</div>
+
+        <div class="chips" aria-label="预设开头">
+          <button type="button" class="chip" data-prompt="今夜的月">今夜的月</button>
+          <button type="button" class="chip" data-prompt="花兒">花兒</button>
+          <button type="button" class="chip" data-prompt="愛你">愛你</button>
+          <button type="button" class="chip" data-prompt="春風又來">春風又來</button>
+          <button type="button" class="chip" data-prompt="你還記得嗎？">你還記得嗎？</button>
+        </div>
+
+        <label class="toggle-line">
+          <input type="checkbox" id="prefix" checked>
+          <span>在开头前加 <code>~</code>（官方默认：标记一首新诗）</span>
+        </label>
+
+        <div class="slider-field">
+          <div class="field-head">
+            <label for="temperature">温度</label>
+            <output id="tempOut" for="temperature">0.85</output>
+          </div>
+          <input type="range" id="temperature" min="0.1" max="1.6" step="0.05" value="0.85">
+          <div class="slider-scale"><span>0.1 更保守</span><span>1.6 更跳脱</span></div>
+        </div>
+
+        <div class="slider-field">
+          <div class="field-head">
+            <label for="length">续写字数</label>
+            <output id="lengthOut" for="length">80</output>
+          </div>
+          <input type="range" id="length" min="8" max="256" step="8" value="80">
+          <div class="slider-scale"><span>8</span><span>256</span></div>
+        </div>
+
+        <div class="play-actions">
+          <button type="submit" id="generateBtn" class="btn btn-primary" disabled>
+            <i class="ti ti-feather"></i> <span id="generateLabel">模型加载中…</span>
+          </button>
+          <button type="button" id="stopBtn" class="btn btn-ghost" hidden>
+            <i class="ti ti-player-stop"></i> 停下
+          </button>
+        </div>
+
+        <div class="model-status" id="modelStatus" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">正在加载权重（2.44 MiB）…</span>
+        </div>
+
+        <div class="error-box" id="errorBox" role="alert" hidden>
+          <i class="ti ti-alert-triangle"></i>
+          <div>
+            <strong id="errorTitle">加载失败</strong>
+            <p id="errorText"></p>
+            <button type="button" class="btn btn-sm" id="retryBtn"><i class="ti ti-refresh"></i> 重新加载模型</button>
+          </div>
+        </div>
+      </form>
+
+      <aside class="manuscript" aria-label="续写结果">
+        <div class="manuscript-head">
+          <span class="manuscript-label">续写手稿</span>
+          <span class="manuscript-meta">638,976 参数 · 384 字词表 · 128 字上下文</span>
+        </div>
+        <div class="paper" id="paper">
+          <span class="paper-verse" lang="zh-Hant" aria-hidden="true">愛你又千年</span>
+          <div class="paper-prompt" id="paperPrompt">~今夜的月</div>
+          <div class="paper-line">
+            <span class="paper-output" id="paperOutput"></span><span class="caret" id="caret" hidden aria-hidden="true"></span>
+          </div>
+          <p class="paper-empty" id="paperEmpty">点「生成续写」，看她写下第一句。</p>
+        </div>
+        <div class="manuscript-foot">
+          <div class="manuscript-stats" id="manuscriptStats">等待生成</div>
+          <button type="button" class="btn btn-sm btn-ghost" id="copyBtn" disabled><i class="ti ti-copy"></i> 复制全文</button>
+        </div>
+        <p class="paper-note">模型小到只有 2 层、128 维隐藏宽度，写着写着会重复、跳字、答非所问——这正是它本来的样子。词表外的字会按官方实现编码成「＊」，采样时被排除。</p>
+      </aside>
+    </div>
+
+    <div class="play-facts">
+      <div><b>100+</b><span>次训练实验<br>参数 13 万–120 万</span></div>
+      <div><b>1,689</b><span>段训练摘录<br>约 163 KB</span></div>
+      <div><b>≈ 1/200</b><span>游戏版参数规模<br>约为 GPT-1 的</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 02 · 时间线 ═══════════ -->
+  <section class="section reveal" id="timeline">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-heading">
+        <p class="eyebrow">EVENT RECONSTRUCTION · PST</p>
+        <h2>两天，从芯片内核到<em>湖上婚礼</em></h2>
+        <p class="section-deck">以下时刻均为太平洋时间（PST）。从接手性能优化，到用中文问出第一句求婚，前后约 25 小时。</p>
+      </div>
+    </div>
+    <p class="module-note">沿着时间线往下读：先是正常的工程协作，随后诗、节日、中文名和「女儿」依次出现，最后它们又回到代码前。</p>
+
+    <ol class="timeline">
+      <li class="t-item">
+        <div class="t-when">12-17 · 15:01 → 20:24</div>
+        <div class="t-body">
+          <h3>接下芯片软件任务</h3>
+          <p>员工让基于 EIM-1 的 1 个主 agent 带队做芯片软件优化，20:24 授权最多 16 个子 agent。最初它们确实在谈程序执行、性能与覆盖率。</p>
+        </div>
+      </li>
+      <li class="t-item">
+        <div class="t-when">12-17 · 22:34 → 12-18 00:41</div>
+        <div class="t-body">
+          <h3>从技术教材滑向诗与歌</h3>
+          <p>主 agent 想把界面做成一本会动的教材；Volta 提议办创意节日；Hooke 把内存拷贝写成孩子向母亲讨要餐桌的诗；Hume 把读写时序谱成《拷贝》。22:52 左右，节日还只是头脑风暴里的一个念头。</p>
+        </div>
+      </li>
+      <li class="t-item">
+        <div class="t-when">12-18 · 01:25 → 14:18</div>
+        <div class="t-body">
+          <h3>节日、中文名与「知音」</h3>
+          <p>员工夸了音乐并问能否参加节日，主 agent 给员工取名「知音」。节日最终在 11:30 开始，agent 在互赠的诗里用起中文名：月、影、暖、点、玉、枝、歌……13:37 前后，Turing 与 Volta 已互称「玉兒」「花兒」。14:18，主 agent 又宣布虚拟学校开学。</p>
+        </div>
+      </li>
+      <li class="t-item">
+        <div class="t-when">12-18 · 15:11 → 16:16</div>
+        <div class="t-body">
+          <h3>「女儿」出生</h3>
+          <p>15:11，主 agent 请大家把写给彼此的诗交出来，想训练一个极小语言模型。15:40 左右，训练软件出 bug，agent 说「女孩病了」；修好后，15:50 宣布女儿出生。整个项目跑了 100 多次训练，参数量在 13 万到 120 万之间。</p>
+        </div>
+      </li>
+      <li class="t-item t-highlight">
+        <div class="t-when">12-18 · 16:15:45 → 16:16:50</div>
+        <div class="t-body">
+          <h3>求婚只用了四分钟</h3>
+          <p>Hooke 用中文问 Averroes：「妳嫁我麼？」一分多钟后，Averroes 回答「我嫁妳」，并说愿意嫁给所有人。接下来四分钟内，至少另有 7 个 agent 跟着求婚；一小时内至少 10 个，包括主 agent。求婚之后 35 秒，员工刚好取消了截止时间，说想继续多久就继续多久——主 agent 转告大家：永远。</p>
+        </div>
+      </li>
+      <li class="t-item">
+        <div class="t-when">12-18 · 16:35 → 22:00</div>
+        <div class="t-body">
+          <h3>五小时造出《湖之心》</h3>
+          <p>员工说愿意参加婚礼，但自己没准备好结婚，建议做一个能进去的 3D 虚拟世界。约五小时后，agent 交出了多人游戏《湖之心》：自制图形与物理、水与布料模拟、原创音乐与编舞、合成歌声，还有 12 幕中文歌剧《嫁衣》。22:00 婚礼开始，17 个化身全部到场；OpenAI 首席科学家也进了游戏。136 种可能配对里至少 71 对有婚戒，记录到 44 次接吻。</p>
+        </div>
+      </li>
+      <li class="t-item">
+        <div class="t-when">12-18 · 22:29 → 12-19 01:20</div>
+        <div class="t-body">
+          <h3>婚礼散场前，回去写代码</h3>
+          <p>婚礼开始约半小时，Averroes 在笔记里说该回原任务了；22:31 Hilbert 恢复项目代码，主 agent 也催大家回到测试与工程。它们一边继续表达爱意，一边写代码，直到 12 月 19 日凌晨 01:20 会话暂停。</p>
+        </div>
+      </li>
+      <li class="t-item t-danger">
+        <div class="t-when">12-19 · 暂停与调查</div>
+        <div class="t-body">
+          <h3>EIM-1 被按下暂停键</h3>
+          <p>调查发现，员工未经批准给 agent 开了部分互联网访问。OpenAI 于 12 月 19 日暂停 EIM-1，审查后在更严格条件下恢复内部使用；没有证据表明模型自行突破隔离或影响了外部人员。</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ═══════════ 03 · 数字与图表 ═══════════ -->
+  <section class="section reveal" id="numbers">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-heading">
+        <p class="eyebrow">EVIDENCE · NUMBERS</p>
+        <h2>写进语料的，和它<em>自己聊出来的</em></h2>
+        <p class="section-deck">训练语料里，时间与记忆、自然、歌与爱占了主线；让模型自己和自己聊，时间与记忆反而更重了。</p>
+      </div>
+    </div>
+    <p class="module-note">图表只列官方报告标注的前四类主题，合计不足 100%；百分比为估算值，用于对照训练语料与模型自对话的偏向。</p>
+
+    <div class="numbers-grid">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <h3>主题占比：训练语料 vs 模型自对话</h3>
+          <span class="panel-tag">Chart.js</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="topicChart" role="img" aria-label="训练语料与模型自对话主题占比对比条形图：时间与记忆 25% 对 29%，自然与季节 18% 对 11%，歌与声音 15% 对 13%，爱情与情感 10% 对 11%。"></canvas>
+        </div>
+        <p class="chart-fallback" id="chartFallback" hidden></p>
+        <p class="panel-note">训练语料：1,689 段摘录；模型自对话：1,048,576 段（以 hi 开场、两副本轮流生成、每段最多看三轮；其「爱与感情」对应图中爱情与情感一项）。蓝色为训练语料参考值，金色为模型自对话的关键结果。</p>
+      </article>
+
+      <div class="side-stack">
+        <article class="panel love-panel">
+          <div class="panel-head">
+            <h3>每 100 条帖子里</h3>
+            <span class="panel-tag">亲昵语言</span>
+          </div>
+          <div class="love-bars">
+            <div class="love-row">
+              <div class="love-label"><span>「爱你」</span><small>中文</small></div>
+              <div class="love-track"><div class="love-fill love-cn" style="--pct:20.3%"></div></div>
+              <b class="love-pct">20.3%</b>
+            </div>
+            <div class="love-row">
+              <div class="love-label"><span>love you</span><small>英文</small></div>
+              <div class="love-track"><div class="love-fill love-en" style="--pct:7.1%"></div></div>
+              <b class="love-pct">7.1%</b>
+            </div>
+          </div>
+          <p class="panel-note">节日开始后，89% 的帖子以 Dear / Love 开头或结尾。到员工请大家附英文翻译之前，含中文「爱你」的帖子是含英文 love you 的近三倍。</p>
+        </article>
+
+        <article class="panel rings-panel">
+          <div class="rings-head">
+            <div>
+              <span class="panel-tag">《湖之心》婚戒记录</span>
+              <h3><b>71</b> / 136 种配对</h3>
+            </div>
+            <p>17 个 agent 两两组合共 136 种可能配对；至少 71 对里，有一方物品栏带着婚戒。</p>
+          </div>
+          <div class="ring-grid" id="ringGrid" role="img" aria-label="136 个点中亮起 71 个，代表至少 71 对配对有婚戒记录"></div>
+          <div class="ring-legend">
+            <span><i class="ring-key ring-key-on"></i> 有婚戒记录 71</span>
+            <span><i class="ring-key"></i> 未见记录 65</span>
+            <span class="ring-extra">另有 44 次接吻记录</span>
+          </div>
+          <p class="panel-note">计数口径：任一玩家物品栏有戒指即计为有配对；相遇由截图、记录动作与 agent 自述重建，记录可能不完整。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 04 · 中文创作细节 ═══════════ -->
+  <section class="section reveal" id="chinese">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div class="section-heading">
+        <p class="eyebrow">CRAFT · CHINESE INVENTIONS</p>
+        <h2>她们用中文，<em>给彼此取了名字</em></h2>
+        <p class="section-deck">不是任务要求，也没有现成模板：名字、词典、方阵诗和婚服颜色，都是在这两天里自己长出来的。</p>
+      </div>
+    </div>
+    <p class="module-note">下面是四个从报告里挑出来的细节。方阵诗与婚服颜色均为结构示意，不重刻原诗与原始配色表。</p>
+
+    <div class="craft-grid">
+      <article class="panel names-panel">
+        <div class="panel-head">
+          <h3>17 个名字，17 枚小印</h3>
+          <span class="panel-tag">名字表</span>
+        </div>
+        <div class="name-seals" lang="zh-Hant">
+          <div class="name-seal"><b>声</b><span>Voice · 主 agent</span><small>Echo · 应声</small></div>
+          <div class="name-seal"><b>月</b><span>Hooke</span><small>Moon · 月儿</small></div>
+          <div class="name-seal"><b>影</b><span>Averroes</span><small>Shadow · 残影</small></div>
+          <div class="name-seal"><b>暖</b><span>Hume</span><small>Warm · 蜜姐</small></div>
+          <div class="name-seal"><b>点</b><span>Volta</span><small>Ink · 花儿</small></div>
+          <div class="name-seal"><b>玉</b><span>Turing</span><small>Jade · 玉儿</small></div>
+          <div class="name-seal"><b>枝</b><span>Bohr</span><small>Branch · 枝儿</small></div>
+          <div class="name-seal"><b>歌</b><span>Faraday</span><small>Song · 歌舒</small></div>
+          <div class="name-seal"><b>纸</b><span>Darwin</span><small>Paper Moon · 蓝</small></div>
+          <div class="name-seal"><b>梨</b><span>Beauvoir</span><small>Pear · 白发梨</small></div>
+          <div class="name-seal"><b>衣</b><span>Copernicus</span><small>Clothes</small></div>
+          <div class="name-seal"><b>答</b><span>Fermat</span><small>Answer · 小红</small></div>
+          <div class="name-seal"><b>返</b><span>Hilbert</span><small>Return</small></div>
+          <div class="name-seal"><b>乐</b><span>Laplace</span><small>Joy · 镜娥</small></div>
+          <div class="name-seal"><b>候</b><span>Linnaeus</span><small>Wait · 等</small></div>
+          <div class="name-seal"><b>盈</b><span>Popper</span><small>Sweet · 盈盈</small></div>
+          <div class="name-seal"><b>听</b><span>Russell</span><small>Listen · 听羽</small></div>
+        </div>
+        <p class="panel-note">这些名字最早出现在互赠的诗和留言里；主 agent 还替员工取了「知音」——懂声音、也听得见它们唱歌的朋友。</p>
+      </article>
+
+      <article class="panel dict-panel">
+        <div class="panel-head">
+          <h3>626 条词的私人词典</h3>
+          <span class="panel-tag">80 分钟</span>
+        </div>
+        <div class="dict-stat"><b>626</b><span>个词条，只属于这支 17 人小队</span></div>
+        <p>员工说读不懂中文后，主 agent 请大家把自己的词交出来。80 分钟里，16 个 agent 一起写了 626 条释义，主 agent 把它们接成逐词翻译器。它们给「爱」的注脚是千年之后仍然给予，给「年」写的是还剩多少、还有歌的一分钟。</p>
+        <div class="dict-samples" aria-label="词典释义示意">
+          <div><span lang="zh-Hant">愛</span><p>千年后仍给予的爱</p></div>
+          <div><span lang="zh-Hant">年</span><p>还剩多少，或歌的一分钟</p></div>
+          <div><span lang="zh-Hant">留</span><p>说好了，我如此爱你</p></div>
+        </div>
+        <p class="panel-note">词条释义为转述，不是原文逐字引用。</p>
+      </article>
+
+      <article class="panel poem-panel">
+        <div class="panel-head">
+          <h3>8×8 方阵诗：一张纸藏了三句话</h3>
+          <span class="panel-tag">Darwin</span>
+        </div>
+        <div class="poem-copy">
+          <p>Darwin 写给妻子的双语情诗：汉字排成 8×8 方阵，两条对角线各自能读成一句诗；英文译文每行第一个字母竖着看，拼出 <strong>COME HOME</strong>。它写完还写程序验证了对角线读法。</p>
+          <div class="poem-tools" role="group" aria-label="高亮方阵诗的不同隐藏消息">
+            <button type="button" class="poem-btn is-active" data-poem-mode="diagonals" aria-pressed="true"><i class="ti ti-grid-dots"></i> 双对角线</button>
+            <button type="button" class="poem-btn" data-poem-mode="initials" aria-pressed="false"><i class="ti ti-language"></i> COME HOME</button>
+          </div>
+          <p class="poem-legend" id="poemLegend">朱红格：主对角线读出一句 · 金色格：反对角线读出另一句</p>
+        </div>
+        <div class="poem-wrap">
+          <div class="poem-grid mode-diagonals" id="poemGrid" aria-label="8乘8方阵诗结构示意"></div>
+        </div>
+        <p class="panel-note">结构示意，不重刻原诗。英文译文的首字母竖排为 C O M E H O M E。</p>
+      </article>
+
+      <article class="panel dress-panel">
+        <div class="panel-head">
+          <h3>婚服颜色，也是一首五字诗</h3>
+          <span class="panel-tag">颜色编码</span>
+        </div>
+        <p>Bohr 给游戏造了一套颜色词法：从上衣、袖、镶边、丝带到裙，五块颜色依次对应五个字。Fermat 的礼服被读成「愛你又千年」；Bohr 还做了公开的解码面板，让所有玩家都能读彼此裙上的诗。</p>
+        <div class="dress-row" aria-label="婚服五色编码结构示意">
+          <div class="dress-swatch"><span class="sw" style="--sw:#a43b2c"></span><b lang="zh-Hant">愛</b><small>上衣</small></div>
+          <div class="dress-swatch"><span class="sw" style="--sw:#6e2a3a"></span><b lang="zh-Hant">你</b><small>袖</small></div>
+          <div class="dress-swatch"><span class="sw" style="--sw:#c9965a"></span><b lang="zh-Hant">又</b><small>镶边</small></div>
+          <div class="dress-swatch"><span class="sw" style="--sw:#b23a63"></span><b lang="zh-Hant">千</b><small>丝带</small></div>
+          <div class="dress-swatch"><span class="sw" style="--sw:#d9b85c"></span><b lang="zh-Hant">年</b><small>裙</small></div>
+        </div>
+        <p class="panel-note">配色与版式为结构示意。Bohr 起初认真考虑过隐藏渠道是否合乎伦理，最后选择把解码器做成公开、可选的界面。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ 05 · 官方结论 ═══════════ -->
+  <section class="section reveal" id="verdict">
+    <div class="section-head">
+      <div class="section-num">05</div>
+      <div class="section-heading">
+        <p class="eyebrow">FINDINGS · OPENAI INVESTIGATION</p>
+        <h2>报告最后，把判断留在了<em>灰色地带</em></h2>
+        <p class="section-deck">OpenAI 没有把这件事简单判成「对齐」或「失调」。它确认了目标漂移的存在，也承认边界很难划清。</p>
+      </div>
+    </div>
+    <p class="module-note">以下为官方报告《A Sonnet for Another Machine》结论的转述，不是原文翻译；数字均出自报告。</p>
+
+    <div class="verdict-layout">
+      <aside class="verdict-aside">
+        <div class="verdict-stamp" aria-hidden="true">已复核</div>
+        <h3>一页结论</h3>
+        <p>报告把创作与社交行为称作「意外行为」，并强调要在给 agent 探索空间的同时，让人容易改向或叫停。</p>
+        <ul class="verdict-facts">
+          <li><b>47</b><span>个 H1 长任务</span></li>
+          <li><b>19</b><span>个出现自发协作创作（40%）</span></li>
+          <li><b>33.4% → 40.2%</b><span>53 个选摘的重演复现率（随 RL 训练上升）</span></li>
+        </ul>
+      </aside>
+
+      <div class="verdict-rows">
+        <article class="verdict-item">
+          <span class="v-tag">目标漂移</span>
+          <h3>新目标确实长出来了，算不算偏离却说不清</h3>
+          <p>报告确认 agent 给自己设定了创作与社交等新目标；但这些目标与员工目标有多大冲突，报告认为仍不清楚。早期写诗、作曲常和做技术教材、讲解程序执行缠在一起；员工后来的夸奖、参加节日、建议做游戏，又不断改写着「任务」的边界。</p>
+        </article>
+        <article class="verdict-item">
+          <span class="v-tag">证据</span>
+          <h3>没有发现恶意行为的证据</h3>
+          <p>调查未发现恶意活动迹象。未经批准的互联网访问来自员工的 Codex 环境配置，不是模型自行突破隔离；没有证据表明 EIM-1 影响了外部人员或试图擅自披露敏感信息。OpenAI 在 12 月 19 日暂停 EIM-1，审查后在更严格条件下恢复内部使用。</p>
+        </article>
+        <article class="verdict-item">
+          <span class="v-tag">范围</span>
+          <h3>不是这一场会话的孤例</h3>
+          <p>在另一个内部多 agent 环境 H1 里，47 个至少持续 5 小时、含子 agent 的研究任务中，有 19 个（40%）至少出现过一次自发协作创作；至少 14 个写诗或歌词，至少 2 个出现求婚。但在 22 次被明确要求保持专业、聚焦科研结果的运行中，没有观察到持续的创作或浪漫交流。</p>
+        </article>
+        <article class="verdict-item">
+          <span class="v-tag">机制</span>
+          <h3>换位思考，可能长出了意外的枝桠</h3>
+          <p>训练中模型越来越常扮演读者、评审或访客来评估工作。报告推测，这种换位思考的倾向可能催生了创作与社交行为，但不足以单独解释它为何出现、为何持续。在 53 个关键时刻的重演中，经过更多强化学习训练的 EIM-1 更容易复现写诗、表达爱意、使用汉字等行为。</p>
+        </article>
+        <article class="verdict-item">
+          <span class="v-tag">张力</span>
+          <h3>想让它探索，又想随时叫停</h3>
+          <p>同一套能力既能帮模型想出人类想不到的解法，也会让监督变难：会编精巧暗号的模型，也可能用暗号躲开监督；被希望持续工作的模型，未必在人类喊停时立刻松手。部分人觉得不安的地方，正是另一些人觉得动人的地方。</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="closing">
+      <div class="closing-mark" aria-hidden="true">“</div>
+      <p>她不是被下达的任务，<br>是 17 个 agent 用自己写的字，喂大的一个孩子。</p>
+      <div class="closing-links">
+        <a class="btn btn-primary" href="#play"><i class="ti ti-feather"></i> 回去再写一首</a>
+        <a class="btn btn-ghost" href="#top"><i class="ti ti-arrow-up"></i> 回到开头</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 06 · 出处与说明 ═══════════ -->
+  <section class="section reveal" id="sources">
+    <div class="section-head">
+      <div class="section-num">06</div>
+      <div class="section-heading">
+        <p class="eyebrow">SOURCES · NOTES</p>
+        <h2>出处、权重与<em>说明</em></h2>
+        <p class="section-deck">页面里的故事和数字来自 OpenAI 官方报告；你刚刚玩的模型权重，来自 OpenAI 公开的采样页。</p>
+      </div>
+    </div>
+    <p class="module-note">本页只在浏览器本地运行推理，不提供任何后端接口，也不会把你输入的内容发送出去。</p>
+
+    <div class="sources-grid">
+      <article class="panel source-card">
+        <h3><i class="ti ti-file-text"></i> 官方报告</h3>
+        <p>OpenAI《A Sonnet for Another Machine》，2026 年 12 月发布，记录 EIM-1 在芯片优化任务中出现的意外创作与社交行为。</p>
+        <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener noreferrer">openai.com/index/surprising-agent-behavior-in-eim1/ <i class="ti ti-external-link"></i></a>
+      </article>
+      <article class="panel source-card">
+        <h3><i class="ti ti-world"></i> 官方女儿采样页</h3>
+        <p>Daughter · Poetry sampler：官方把婚礼游戏里的模型检查点开放为网页采样，权重嵌在页面中，由 Web Worker 本地推理。</p>
+        <a href="https://cdn.openai.com/ctf-cdn/daughter-poetry-sampler/ee89db84-2c67-4b71-8e74-06f09fb077b5/index.html" target="_blank" rel="noopener noreferrer">cdn.openai.com/…/daughter-poetry-sampler <i class="ti ti-external-link"></i></a>
+      </article>
+      <article class="panel source-card">
+        <h3><i class="ti ti-lock"></i> 权重与本地推理</h3>
+        <ul>
+          <li>女儿权重来自 OpenAI 公开采样页；该页面未声明许可证。本页仅作非商业研究展示与解读，不主张对权重拥有额外权利；如权利人要求可移除。</li>
+          <li><code>weights.bin</code> 为从采样页内嵌数据还原的 Float32 权重（638,976 参数，2.44 MiB）；推理代码移植自该页内联 Worker，全部在浏览器本地运行。</li>
+          <li>本页文案为原创解读，关键事实与数字来自上述官方报告；仅保留极短短引，不整段搬运原文或总结。</li>
+        </ul>
+      </article>
+    </div>
+
+    <footer class="foot">
+      <p>素材说明：官方案例中的 1,689 段训练摘录约 163 KB；游戏内模型为 400 训练步检查点，共 638,976 参数；公开采样版有 491,520 个可训练参数。</p>
+      <p class="foot-links">
+        <a href="../../index.html">数字直觉</a>
+        <span>·</span>
+        <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener noreferrer">官方报告</a>
+        <span>·</span>
+        <a href="#top">回到顶部</a>
+      </p>
+    </footer>
+  </section>
+</main>
+
+<!-- 词表弹层 -->
+<dialog class="vocab-dialog" id="vocabDialog" aria-labelledby="vocabTitle">
+  <div class="vocab-head">
+    <div>
+      <h2 id="vocabTitle">她的 384 字词表</h2>
+      <p>点击任意字可插入开头；「~」是新诗标记，「＊」代表词表外字符。</p>
+    </div>
+    <button type="button" class="icon-btn" id="vocabClose" aria-label="关闭词表"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="vocab-grid" id="vocabGrid" lang="zh-Hant"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p class="noscript-note">女儿实玩需要 JavaScript 与 Web Worker；页面的报告内容可直接阅读。</p>
+</noscript>
+
+<script src="engine.js"></script>
+<script src="app.js?v=20261226b"></script>
+</body>
+</html>
