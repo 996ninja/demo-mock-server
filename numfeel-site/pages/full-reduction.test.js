@@ -4,8 +4,8 @@
  */
 
 const {
-  analyzeFullReduction, analyzeTiers, simulateRegret,
-  batchAnalyze, round2
+  analyzeFullReduction, analyzeTiers, validateTiersInput,
+  simulateRegret, batchAnalyze, round2
 } = require('./full-reduction-logic.js');
 
 let passed = 0;
@@ -71,6 +71,14 @@ const rErr2 = analyzeFullReduction(200, 300, 300);
 assert(rErr2.error !== undefined, '减免>=门槛报错');
 const rErr3 = analyzeFullReduction(-100, 300, 50);
 assert(rErr3.error !== undefined, '负数报错');
+const rErr4 = analyzeFullReduction(NaN, 300, 50);
+assert(rErr4.error !== undefined, 'NaN 原价报错而非返回 NaN 结果');
+const rErr5 = analyzeFullReduction(200, Infinity, 50);
+assert(rErr5.error !== undefined, 'Infinity 门槛报错');
+const rErr6 = analyzeFullReduction(200, 300, NaN);
+assert(rErr6.error !== undefined, 'NaN 减免报错');
+const rErr7 = analyzeFullReduction('200', 300, 50);
+assert(rErr7.error !== undefined, '非数字原价报错');
 
 // === analyzeFullReduction 真实折扣率 ===
 console.log('\n📊 真实折扣率计算');
@@ -167,6 +175,78 @@ assert(mt.results.length === 3, '3个档位都有分析');
 assert(mt.best !== null, '有最优推荐');
 // 180元：满200减20只需凑20（净省0），满300减50需凑120（净亏70），满500减100需凑320（净亏220）
 assert(mt.best.tier.threshold === 200, '最优档位是满200减20');
+
+// === analyzeTiers 非法/边界输入 ===
+console.log('\n📊 analyzeTiers — 非法/边界输入');
+const mtNoTiers = analyzeTiers(180, []);
+assert(mtNoTiers.error !== undefined, '空档位返回错误');
+const mtNonArray = analyzeTiers(180, null);
+assert(mtNonArray.error !== undefined, '非数组档位返回错误');
+const mtBadPrice = analyzeTiers(NaN, tiers);
+assert(mtBadPrice.error !== undefined, '非法总价返回错误');
+const mtNegativePrice = analyzeTiers(-10, tiers);
+assert(mtNegativePrice.error !== undefined, '负数总价返回错误');
+const mtBadTiers = analyzeTiers(180, [
+  null,
+  { threshold: NaN, discount: 20 },
+  { threshold: 200, discount: 0 },
+  { threshold: 300, discount: 400 }
+]);
+assert(mtBadTiers.results.length === 4, '非法档位仍逐项返回结果');
+assert(mtBadTiers.results.every(r => r.analysis && r.analysis.error), '非法档位全部标记错误');
+assert(mtBadTiers.best === null, '全部非法档位时 best 为 null');
+const mtMixed = analyzeTiers(180, [
+  { threshold: -200, discount: 20 },
+  { threshold: 300, discount: 50 }
+]);
+assert(mtMixed.best && mtMixed.best.tier.threshold === 300, '混合非法档位时仍能选出合法最优');
+
+// === validateTiersInput 多档输入校验 ===
+console.log('\n📊 validateTiersInput — 多档输入校验');
+const validV = validateTiersInput(180, tiers);
+assert(validV.valid && !validV.fatal && validV.tiers.length === 3 && validV.errors.length === 0,
+  '合法三档输入通过校验');
+const emptyPriceV = validateTiersInput(NaN, tiers);
+assert(!emptyPriceV.valid && emptyPriceV.fatal && emptyPriceV.errors.length > 0,
+  '空/NaN 总价被拦截并提示');
+const negPriceV = validateTiersInput(-1, tiers);
+assert(!negPriceV.valid && negPriceV.fatal && negPriceV.errors.length > 0,
+  '负数总价被拦截并提示');
+const noTiersV = validateTiersInput(180, []);
+assert(!noTiersV.valid && noTiersV.fatal && noTiersV.errors.length > 0,
+  '空档位被拦截并提示');
+const nonArrayV = validateTiersInput(180, null);
+assert(!nonArrayV.valid && nonArrayV.fatal, '非数组档位不抛异常并拦截');
+const blankTiersV = validateTiersInput(180, [
+  { threshold: NaN, discount: NaN },
+  { threshold: NaN, discount: NaN }
+]);
+assert(!blankTiersV.valid && blankTiersV.fatal && blankTiersV.errors.length === 2,
+  '空档位逐项提示且不崩');
+const nonNumericV = validateTiersInput(180, [{ threshold: 'abc', discount: 20 }]);
+assert(!nonNumericV.valid && nonNumericV.fatal, '非数字档位被拦截');
+const negativeTierV = validateTiersInput(180, [{ threshold: -200, discount: -20 }]);
+assert(!negativeTierV.valid && negativeTierV.fatal, '负数档位被拦截');
+const discountTooBigV = validateTiersInput(180, [{ threshold: 200, discount: 200 }]);
+assert(!discountTooBigV.valid && discountTooBigV.fatal, '减免>=门槛被拦截');
+const inversionV = validateTiersInput(180, [
+  { threshold: 200, discount: 50 },
+  { threshold: 300, discount: 20 }
+]);
+assert(!inversionV.valid && inversionV.fatal && inversionV.errors.some(e => e.includes('倒挂')),
+  '档位倒挂被拦截并提示');
+const unsortedV = validateTiersInput(180, [
+  { threshold: 500, discount: 100 },
+  { threshold: 200, discount: 20 }
+]);
+assert(!unsortedV.valid && unsortedV.fatal, '门槛顺序倒挂被拦截');
+const partialV = validateTiersInput(180, [
+  { threshold: 200, discount: 20 },
+  { threshold: NaN, discount: 50 },
+  { threshold: 500, discount: 100 }
+]);
+assert(!partialV.valid && !partialV.fatal && partialV.tiers.length === 2 && partialV.errors.length === 1,
+  '部分非法档位被跳过且保留合法档位');
 
 // === simulateRegret ===
 console.log('\n📊 simulateRegret — 后悔概率模拟');

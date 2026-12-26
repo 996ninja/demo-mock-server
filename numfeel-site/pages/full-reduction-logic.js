@@ -13,6 +13,9 @@
  * @returns {object} 分析结果
  */
 function analyzeFullReduction(originalPrice, threshold, discount) {
+  if (!Number.isFinite(originalPrice) || !Number.isFinite(threshold) || !Number.isFinite(discount)) {
+    return { error: '参数必须为有效数字' };
+  }
   if (originalPrice <= 0 || threshold <= 0 || discount <= 0) {
     return { error: '参数必须大于0' };
   }
@@ -62,18 +65,99 @@ function analyzeFullReduction(originalPrice, threshold, discount) {
 }
 
 /**
+ * 校验多档满减输入，过滤非法档位并检测档位倒挂
+ * @param {number} originalPrice - 原始价格
+ * @param {Array<{threshold: number, discount: number}>} tiers - 档位输入
+ * @returns {{valid: boolean, tiers: Array<{threshold: number, discount: number}>, errors: string[], fatal: boolean}}
+ */
+function validateTiersInput(originalPrice, tiers) {
+  const errors = [];
+  const normalized = [];
+  let fatal = false;
+
+  if (!Number.isFinite(originalPrice) || originalPrice <= 0) {
+    errors.push('商品总价必须是大于 0 的数字');
+    fatal = true;
+  }
+
+  if (!Array.isArray(tiers) || tiers.length === 0) {
+    errors.push('至少需要一个满减档位');
+    return { valid: false, tiers: [], errors, fatal: true };
+  }
+
+  tiers.forEach((tier, index) => {
+    const label = `档位${index + 1}`;
+    if (!tier || typeof tier !== 'object') {
+      errors.push(`${label}格式无效`);
+      return;
+    }
+    const { threshold, discount } = tier;
+    if (!Number.isFinite(threshold) || !Number.isFinite(discount)) {
+      errors.push(`${label}的门槛和减免必须为有效数字`);
+      return;
+    }
+    if (threshold <= 0 || discount <= 0) {
+      errors.push(`${label}的门槛和减免必须大于 0`);
+      return;
+    }
+    if (discount >= threshold) {
+      errors.push(`${label}的减免金额不能大于等于门槛`);
+      return;
+    }
+    normalized.push({ threshold, discount });
+  });
+
+  if (normalized.length === 0) {
+    fatal = true;
+  } else {
+    let orderInvalid = false;
+    for (let i = 1; i < normalized.length; i++) {
+      if (normalized[i].threshold <= normalized[i - 1].threshold) {
+        errors.push('档位门槛需逐档递增，不能重复或倒挂');
+        orderInvalid = true;
+        break;
+      }
+    }
+    if (!orderInvalid) {
+      for (let i = 1; i < normalized.length; i++) {
+        if (normalized[i].discount < normalized[i - 1].discount) {
+          errors.push('档位倒挂：更高门槛的减免金额不能低于更低门槛');
+          orderInvalid = true;
+          break;
+        }
+      }
+    }
+    if (orderInvalid) fatal = true;
+  }
+
+  return {
+    valid: errors.length === 0 && normalized.length > 0,
+    tiers: normalized,
+    errors,
+    fatal
+  };
+}
+
+/**
  * 多档满减最优策略分析
  * @param {number} originalPrice - 原始价格
  * @param {Array} tiers - 满减档位 [{threshold, discount}, ...]
  * @returns {object} 各档分析 + 最优推荐
  */
 function analyzeTiers(originalPrice, tiers) {
-  if (!tiers || !tiers.length) return { error: '至少需要一个档位' };
+  if (!Number.isFinite(originalPrice) || originalPrice <= 0) {
+    return { error: '商品总价必须大于0' };
+  }
+  if (!Array.isArray(tiers) || !tiers.length) return { error: '至少需要一个档位' };
 
-  const results = tiers.map(t => ({
-    tier: t,
-    analysis: analyzeFullReduction(originalPrice, t.threshold, t.discount)
-  }));
+  const results = tiers.map(t => {
+    const threshold = t && typeof t === 'object' ? t.threshold : undefined;
+    const discount = t && typeof t === 'object' ? t.discount : undefined;
+    return {
+      tier: t,
+      analysis: analyzeFullReduction(originalPrice, threshold, discount)
+    };
+  });
 
   // 按净省钱排序，找最优
   const valid = results.filter(r => !r.analysis.error);
@@ -171,7 +255,7 @@ function round2(n) {
 // Node.js 导出
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    analyzeFullReduction, analyzeTiers, simulateRegret,
-    batchAnalyze, round2
+    analyzeFullReduction, analyzeTiers, validateTiersInput,
+    simulateRegret, batchAnalyze, round2
   };
 }

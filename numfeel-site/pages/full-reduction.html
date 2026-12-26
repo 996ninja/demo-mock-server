@@ -150,15 +150,6 @@
     <h1><i class="ti ti-shopping-cart"></i> 满减凑单计算器</h1>
     <p>满300减50，你为了省50块多花了200块？<br>算算凑单的「真实折扣率」，看看你到底是赚了还是亏了。</p>
   </div>
-</div>
-
-<script>
-// 页面交互逻辑将在后续追加
-</script>
-</body>
-</html>
-    <p>满300减50，你为了省50块多花了200块？<br>算算凑单的「真实折扣率」，看看你到底是赚了还是亏了。</p>
-  </div>
 
   <!-- Card 1: 快速计算器 -->
   <div class="card">
@@ -533,24 +524,54 @@ function drawCurve() {
 
 // === Card 3: 多档满减 ===
 function calcTiers() {
-  const price = parseFloat(document.getElementById('tierPrice').value);
-  if (!price) return;
+  const parseInput = (value) => {
+    const text = String(value).trim();
+    if (text === '') return NaN;
+    const num = Number(text);
+    return Number.isFinite(num) ? num : NaN;
+  };
 
+  const price = parseInput(document.getElementById('tierPrice').value);
   const thresholds = document.querySelectorAll('.tier-threshold');
   const discounts = document.querySelectorAll('.tier-discount');
-  const tiers = [];
+  const rawTiers = [];
   for (let i = 0; i < thresholds.length; i++) {
-    const t = parseFloat(thresholds[i].value);
-    const d = parseFloat(discounts[i].value);
-    if (t && d) tiers.push({ threshold: t, discount: d });
+    rawTiers.push({
+      threshold: parseInput(thresholds[i].value),
+      discount: parseInput(discounts[i].value)
+    });
   }
 
+  const check = validateTiersInput(price, rawTiers);
+  const resultEl = document.getElementById('result3');
+  const tierResultsEl = document.getElementById('tierResults');
+  const insightEl = document.getElementById('insight3');
+
+  const showTierError = (message) => {
+    resultEl.classList.remove('hidden');
+    tierResultsEl.innerHTML = '';
+    insightEl.innerHTML = `<strong>输入有误：</strong>${message}`;
+  };
+
+  if (check.errors.length && (check.fatal || check.tiers.length === 0)) {
+    showTierError(check.errors.join('；'));
+    return;
+  }
+
+  const tiers = check.tiers;
   const result = analyzeTiers(price, tiers);
-  if (result.error) return;
+  if (result.error || !result.best) {
+    showTierError(result.error || '没有可用的满减档位');
+    return;
+  }
 
-  document.getElementById('result3').classList.remove('hidden');
+  resultEl.classList.remove('hidden');
 
-  let html = '<div style="margin-bottom:15px">';
+  let html = '';
+  if (check.errors.length) {
+    html += `<div class="tier-tag bad" style="display:block; padding:10px 14px; margin-bottom:10px; border-radius:10px;">已忽略无效档位：${check.errors.join('；')}</div>`;
+  }
+  html += '<div style="margin-bottom:15px">';
   result.results.forEach((r, i) => {
     const a = r.analysis;
     if (a.error) return;
@@ -571,12 +592,12 @@ function calcTiers() {
     html += `</div></div>`;
   });
   html += '</div>';
-  document.getElementById('tierResults').innerHTML = html;
+  tierResultsEl.innerHTML = html;
 
   const best = result.best;
   const bestA = best.analysis;
   const bestNet = bestA.netSaving !== undefined ? bestA.netSaving : bestA.saved;
-  document.getElementById('insight3').innerHTML =
+  insightEl.innerHTML =
     `<strong>最优策略：满${best.tier.threshold}减${best.tier.discount}</strong><br>` +
     (bestNet >= 0
       ? `这个档位${bestA.needPadding ? '只需凑 ¥' + bestA.paddingAmount + '，' : '无需凑单，'}净省 <strong>¥${bestNet}</strong>，是最划算的选择。`
