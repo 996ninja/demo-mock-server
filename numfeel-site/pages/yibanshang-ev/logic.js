@@ -558,14 +558,186 @@
         toRemove -= take;
       });
     }
+    const keptRows = rows.filter((row) => row.count > 0);
+    keptRows.forEach((row) => { row.initialCount = row.count; });
     const lastPrize = opt.lastPrize ? { ...opt.lastPrize } : { ...DEFAULT_LAST_PRIZE };
     return {
-      rows: rows.filter((row) => row.count > 0),
+      rows: keptRows,
       remaining: target,
       initialRemaining: target,
       lastAwarded: false,
       lastPrize
     };
+  }
+
+  /**
+   * 按整箱各奖级原始占比，模拟扣减出「剩余 target 张」的箱子构成。
+   * 采用最大余数法把各奖级期望剩余张数取整，保证各行合计恰好等于 target；
+   * 不会修改传入的 prizes。结果只代表期望构成，不是真实开奖记录。
+   * @param {Array<object>} prizes 整箱奖池
+   * @param {number} [remaining] 目标剩余张数，缺省为整箱总数
+   * @param {object} [options] 参数
+   * @param {object} [options.lastPrize] 自定义 Last 赏奖品
+   * @returns {object} 抽奖箱状态（rows / remaining / initialRemaining / lastAwarded / lastPrize）
+   */
+  function createProportionalBox(prizes, remaining, options) {
+    const opt = options || {};
+    const total = totalCards(prizes);
+    const requested = remaining === undefined || remaining === null
+      ? total
+      : Math.floor(toFinite(remaining, total));
+    const target = Math.max(0, Math.min(total, requested));
+    const entries = [];
+    if (Array.isArray(prizes)) {
+      prizes.forEach((row, index) => {
+        const count = rowCount(row);
+        if (count <= 0) return;
+        entries.push({
+          rowIndex: index,
+          level: String(row.level == null ? '' : row.level),
+          name: String(row.name == null ? '' : row.name),
+          role: getRowRole(row),
+          fullCount: count,
+          refPrice: nonNegative(row.refPrice),
+          realValue: nonNegative(row.realValue),
+          allocated: 0,
+          remainder: 0
+        });
+      });
+    }
+    const sumFull = entries.reduce((sum, entry) => sum + entry.fullCount, 0);
+    if (sumFull > 0 && target > 0) {
+      if (target === sumFull) {
+        entries.forEach((entry) => { entry.allocated = entry.fullCount; });
+      } else {
+        let assigned = 0;
+        entries.forEach((entry) => {
+          const exact = (entry.fullCount * target) / sumFull;
+          entry.allocated = Math.floor(exact);
+          entry.remainder = exact - entry.allocated;
+          assigned += entry.allocated;
+        });
+        const order = entries.slice().sort((a, b) => {
+          if (b.remainder !== a.remainder) return b.remainder - a.remainder;
+          return a.rowIndex - b.rowIndex;
+        });
+        let left = target - assigned;
+        let cursor = 0;
+        while (left > 0 && order.length > 0) {
+          order[cursor % order.length].allocated += 1;
+          left -= 1;
+          cursor += 1;
+        }
+      }
+    }
+    const rows = entries
+      .filter((entry) => entry.allocated > 0)
+      .map((entry) => ({
+        rowIndex: entry.rowIndex,
+        level: entry.level,
+        name: entry.name,
+        role: entry.role,
+        count: entry.allocated,
+        initialCount: entry.allocated,
+        refPrice: entry.refPrice,
+        realValue: entry.realValue
+      }));
+    const actualRemaining = rows.reduce((sum, row) => sum + row.count, 0);
+    const lastPrize = opt.lastPrize ? { ...opt.lastPrize } : { ...DEFAULT_LAST_PRIZE };
+    return {
+      rows,
+      remaining: actualRemaining,
+      initialRemaining: actualRemaining,
+      lastAwarded: false,
+      lastPrize
+    };
+  }
+
+  /**
+   * 汇总一个模拟箱建箱时的初始构成（按各行 initialCount，缺省回退当前 count），
+   * 用于展示「整箱理论百分比」与判断 A 赏是否在初始构成中。
+   * @param {object} box 抽奖箱状态
+   * @returns {{total:number,counts:{cable:number,mousePlus:number,grand:number},cable:number,mousePlus:number,grand:number}} 构成与概率
+   */
+  function calcBoxComposition(box) {
+    const rows = box && Array.isArray(box.rows) ? box.rows : [];
+    let total = 0;
+    const counts = { cable: 0, mousePlus: 0, grand: 0 };
+    rows.forEach((row) => {
+      if (!row) return;
+      const rawCount = row.initialCount === undefined ? row.count : row.initialCount;
+      const count = Math.max(0, Math.floor(toFinite(rawCount, 0)));
+      if (count <= 0) return;
+      total += count;
+      const role = row.role || getRowRole(row);
+      if (role === 'cable') {
+        counts.cable += count;
+      } else {
+        counts.mousePlus += count;
+        if (role === 'grand') counts.grand += count;
+      }
+    });
+    return {
+      total,
+      counts,
+      cable: total > 0 ? counts.cable / total : 0,
+      mousePlus: total > 0 ? counts.mousePlus / total : 0,
+      grand: total > 0 ? counts.grand / total : 0
+    };
+  }
+
+  /**
+   * 校验「抽 N 发」输入：必须是正整数且不超过当前剩余张数。
+   * 空值、0、负数、小数、非数字、超剩余均返回明确错误信息。
+   * @param {*} raw 用户输入原始值
+   * @param {number} remaining 当前剩余张数
+   * @returns {{ok:boolean,count:number,message:string}} 校验结果
+   */
+  function validateDrawCount(raw, remaining) {
+    const limit = Math.max(0, Math.floor(toFinite(remaining, 0)));
+    if (raw === null || raw === undefined || String(raw).trim() === '') {
+      return { ok: false, count: 0, message: '请输入要抽的张数（正整数）' };
+    }
+    const text = String(raw).trim();
+    if (!/^\d+$/.test(text)) {
+      return { ok: false, count: 0, message: '抽数必须是正整数，不能是负数或小数' };
+    }
+    const count = Number(text);
+    if (!Number.isSafeInteger(count)) {
+      return { ok: false, count: 0, message: '抽数过大，请输入不超过 ' + limit + ' 的正整数' };
+    }
+    if (count <= 0) {
+      return { ok: false, count: 0, message: '抽数必须大于 0' };
+    }
+    if (limit <= 0) {
+      return { ok: false, count: 0, message: '箱子已经空了，请先重开一箱或设置剩余张数' };
+    }
+    if (count > limit) {
+      return { ok: false, count: 0, message: '当前只剩 ' + limit + ' 张，最多抽 ' + limit + ' 发' };
+    }
+    return { ok: true, count: count, message: '' };
+  }
+
+  /**
+   * 校验「设置剩余张数」输入：必须为 1..max 的整数。
+   * @param {*} raw 用户输入原始值
+   * @param {number} [max=9999] 允许的最大张数
+   * @returns {{ok:boolean,value:number,message:string}} 校验结果
+   */
+  function validateRemainingCount(raw, max) {
+    const limit = Math.max(1, Math.floor(toFinite(max === undefined ? DEFAULT_REMAINING : max, DEFAULT_REMAINING)));
+    if (raw === null || raw === undefined || String(raw).trim() === '') {
+      return { ok: false, value: 0, message: '请输入剩余张数（1–' + limit + ' 的整数）' };
+    }
+    const text = String(raw).trim();
+    if (!/^\d+$/.test(text)) {
+      return { ok: false, value: 0, message: '剩余张数必须是 1–' + limit + ' 的整数' };
+    }
+    const value = Number(text);
+    if (!Number.isSafeInteger(value) || value < 1 || value > limit) {
+      return { ok: false, value: 0, message: '剩余张数必须在 1–' + limit + ' 之间' };
+    }
+    return { ok: true, value: value, message: '' };
   }
 
   /**
@@ -734,6 +906,10 @@
     createRng,
     simulateDraws,
     createBox,
+    createProportionalBox,
+    calcBoxComposition,
+    validateDrawCount,
+    validateRemainingCount,
     drawFromBox,
     summarizeDrawHistory
   };

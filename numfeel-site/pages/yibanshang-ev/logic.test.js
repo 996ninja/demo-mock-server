@@ -275,5 +275,90 @@ assertClose(summary.cableRatio, 2 / 3, 1e-12, '数据线占比按常规抽数计
 const emptySummary = L.summarizeDrawHistory([], 200);
 assert(emptySummary.regularCount === 0 && emptySummary.spent === 0 && emptySummary.net === 0, '空历史汇总全为 0');
 
+/* ── 抽 N 发校验与不放回 ───────────────────────────────── */
+
+const valid5 = L.validateDrawCount('5', 100);
+assert(valid5.ok === true && valid5.count === 5 && valid5.message === '', '合法输入「5」通过校验并返回整数 5');
+assert(L.validateDrawCount(' 12 ', 100).ok === true && L.validateDrawCount(12, 100).count === 12, '数字或带空白的整数输入均可通过校验');
+assert(L.validateDrawCount('', 100).ok === false, '空输入被拒绝');
+assert(L.validateDrawCount('   ', 100).ok === false, '纯空白输入被拒绝');
+assert(L.validateDrawCount('0', 100).ok === false, '0 发被拒绝');
+assert(L.validateDrawCount('-3', 100).ok === false && L.validateDrawCount(-3, 100).ok === false, '负数输入被拒绝');
+assert(L.validateDrawCount('1.5', 100).ok === false && L.validateDrawCount(1.5, 100).ok === false, '小数输入被拒绝');
+assert(L.validateDrawCount('2.0', 100).ok === false, '带小数点的 2.0 也按非整数拒绝');
+assert(L.validateDrawCount('1e2', 100).ok === false && L.validateDrawCount('abc', 100).ok === false, '科学计数法与非数字输入被拒绝');
+assert(L.validateDrawCount('101', 100).ok === false && L.validateDrawCount('101', 100).message.indexOf('100') !== -1, '超过剩余张数被拒绝并提示上限');
+assert(L.validateDrawCount('1', 0).ok === false, '箱内剩余 0 张时任何抽数都被拒绝');
+assert(L.validateDrawCount('99999999999999999999', 100).ok === false, '超大数字输入被安全拒绝');
+
+const rngN = L.createRng(20261227);
+const drawNBox = L.createBox(prizes, L.DEFAULT_SIM_REMAINING);
+const drawNResult = L.drawFromBox(drawNBox, 25, { rng: rngN });
+const drawNRepeat = L.drawFromBox(drawNBox, 25, { rng: L.createRng(20261227) });
+assert(drawNResult.regularDrawn === 25 && drawNResult.draws.length === 25, '抽 N 发（25 发）不放回抽取 25 张常规奖券');
+assert(drawNResult.box.remaining === 9958, '抽 25 发后剩余张数从 9983 减到 9958');
+assert(drawNResult.box.rows.reduce((sum, row) => sum + row.count, 0) === 9958, '抽 25 发后箱内各行数量之和仍等于剩余张数');
+assert(JSON.stringify(drawNResult.draws) === JSON.stringify(drawNRepeat.draws), '抽 N 发在固定随机种子下结果可复现');
+assert(drawNBox.remaining === 9983, '抽 N 发不修改传入的原箱状态');
+
+const drawToBottom = L.createBox(tinyPrizes, 10);
+const drawAllAtOnce = L.drawFromBox(drawToBottom, 10, { rng: L.createRng(9) });
+assert(drawAllAtOnce.regularDrawn === 10 && drawAllAtOnce.draws.length === 11, '抽 N 发一次抽空 10 张时仍追加 1 张 Last 赏');
+assert(drawAllAtOnce.draws[10].isLast === true && drawAllAtOnce.lastAwarded === true, '一次抽空时 Last 赏只追加在末尾一次');
+const drawBottomOnce = L.createBox(twoBox.rows, 2);
+const drawOneShort = L.drawFromBox(drawBottomOnce, 1, { rng: () => 0 });
+assert(drawOneShort.lastAwarded === false && drawOneShort.box.remaining === 1, '剩 2 张抽 1 发不触发 Last 赏');
+const drawLastOne = L.drawFromBox(drawOneShort.box, 1, { rng: () => 0 });
+assert(drawLastOne.draws.length === 2 && drawLastOne.draws[1].isLast === true && drawLastOne.lastAwarded === true, 'Last 赏边界：抽走最后 1 张的抽数触发 Last 赏');
+
+/* ── 设置剩余张数：比例构成与校验 ───────────────────────── */
+
+assert(L.validateRemainingCount('1').ok === true && L.validateRemainingCount('1').value === 1, '剩余张数允许 1');
+assert(L.validateRemainingCount('9999').ok === true && L.validateRemainingCount('9999').value === 9999, '剩余张数允许 9999');
+assert(L.validateRemainingCount('0').ok === false, '剩余张数 0 被拒绝');
+assert(L.validateRemainingCount('10000').ok === false, '剩余张数 10000 被拒绝');
+assert(L.validateRemainingCount('1.5').ok === false && L.validateRemainingCount('-2').ok === false, '剩余张数小数/负数被拒绝');
+assert(L.validateRemainingCount('').ok === false, '剩余张数空输入被拒绝');
+
+const propFull = L.createProportionalBox(prizes, 9999);
+assert(propFull.remaining === 9999 && boxCount(propFull, 'A') === 1 && boxCount(propFull, 'J') === 9691, 'R=9999 时比例构成与整箱完全一致');
+
+const prop500 = L.createProportionalBox(prizes, 500);
+assert(prop500.remaining === 500 && prop500.initialRemaining === 500, 'R=500 时箱内总数恰为 500');
+assert(prop500.rows.reduce((sum, row) => sum + row.count, 0) === 500, 'R=500 时各行数量之和等于 500');
+assert(prop500.rows.every((row) => Number.isInteger(row.count) && row.count > 0), 'R=500 时各行数量均为正整数');
+assert(boxCount(prop500, 'A') === 0, 'R=500 时 A 赏按期望比例（0.05 张）取整为 0 张');
+assert(boxCount(prop500, 'B') === 0 && boxCount(prop500, 'C-H') === 0, 'R=500 时鼠标档按期望比例取整为 0 张');
+assert(boxCount(prop500, 'I') === 15 && boxCount(prop500, 'J') === 485, 'R=500 时数据线按期望比例分配为 I 15 + J 485');
+prop500.rows.forEach((row) => {
+  const expected = ([1, 1, 6, 300, 9691][row.rowIndex] * 500) / 9999;
+  assert(Math.abs(row.count - expected) < 1, 'R=500 时 ' + row.level + ' 行数量贴近期望比例（' + row.count + ' vs ' + expected.toFixed(3) + '）');
+});
+
+const prop269 = L.createProportionalBox(prizes, 269);
+assert(prop269.remaining === 269 && boxCount(prop269, 'A') === 0, 'R=269 时 A 赏按期望比例不在箱内');
+assert(boxCount(prop269, 'I') === 8 && boxCount(prop269, 'J') === 261, 'R=269 时构成为 I 8 + J 261');
+
+const prop1 = L.createProportionalBox(prizes, 1);
+assert(prop1.remaining === 1 && prop1.rows.length === 1 && prop1.rows[0].role === 'cable', 'R=1 时只保留 1 张数据线且不会崩溃');
+
+const prop5000 = L.createProportionalBox(prizes, 5000);
+assert(prop5000.remaining === 5000 && boxCount(prop5000, 'A') === 1, 'R=5000 时 A 赏期望 0.5 张，按最大余数保留 1 张');
+assert(prop5000.rows.reduce((sum, row) => sum + row.count, 0) === 5000, 'R=5000 时各行合计仍精确等于 5000');
+
+const propTinyLast = L.createProportionalBox(tinyPrizes, 3, {
+  lastPrize: { level: 'Last', name: '自定 Last', refPrice: 8888, realValue: 6000, role: 'last' }
+});
+const propTinyDraw = L.drawFromBox(propTinyLast, 3, { rng: L.createRng(3) });
+assert(propTinyDraw.regularDrawn === 3 && propTinyLast.remaining === 3, '比例构成箱可按设置张数抽完');
+assert(propTinyDraw.lastAwarded === true && propTinyDraw.draws.filter((item) => item.isLast).length === 1, '比例构成箱抽空时 Last 赏边界同样生效且只发一次');
+assert(propTinyDraw.draws[propTinyDraw.draws.length - 1].realValue === 6000, '比例构成箱保留自定义 Last 赏估值');
+
+const compDefault = L.calcBoxComposition(simBox);
+assert(compDefault.total === 9983 && compDefault.counts.cable === 9975 && compDefault.counts.mousePlus === 8 && compDefault.counts.grand === 1, 'calcBoxComposition 汇总初始构成：数据线 9975 / 鼠标以上 8（含 A）/ A 1');
+assertClose(compDefault.cable, 9975 / 9983, 1e-12, 'calcBoxComposition 数据线理论占比按当前构成计算');
+const compAfterDraw = L.calcBoxComposition(drawNResult.box);
+assert(compAfterDraw.total === 9983 && compAfterDraw.counts.grand === 1, '抽奖后 calcBoxComposition 仍按初始构成展示理论占比');
+
 console.log('\n' + (failed === 0 ? '全部通过' : '存在失败') + '：' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);

@@ -8,7 +8,7 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261227b">
+  <link rel="stylesheet" href="style.css?v=20261227c">
 </head>
 <body>
 <div class="container" id="top">
@@ -215,13 +215,24 @@
         </p>
       </div>
     </div>
-    <p class="module-note">模拟箱用默认奖池独立开局，不受下方算账参数影响。点按钮后卡片逐张翻开，已抽发数、总花费、真实估值与净盈亏实时更新；抽到 A 赏或 Last 赏会单独标出来，抽到一排数据线也别惊讶——这箱 99.92% 都是线。</p>
+    <p class="module-note">模拟箱用默认奖池独立开局，不受下方算账参数影响。点按钮后卡片逐张翻开，已抽发数、总花费、真实估值与净盈亏实时更新；也可以在自定义抽数里输入 N 一次抽完（超过 20 发改为批量呈现），或把箱子重置为任意剩余张数。抽到 A 赏或 Last 赏会单独标出来，抽到一排数据线也别惊讶——这箱 99.92% 都是线。</p>
 
     <div class="draw-machine panel">
       <div class="machine-head">
-        <div class="machine-title"><i class="live-dot" aria-hidden="true"></i>B 站一番赏 · 第 1/1 箱 <span class="machine-sub">¥200 / 张</span></div>
+        <div class="machine-title">B 站一番赏 · 第 1/1 箱 <span class="machine-sub">¥200 / 张</span></div>
+        <span class="box-status is-on" id="boxStatus"><i class="live-dot" aria-hidden="true"></i><span id="boxStatusText">A 赏在箱内</span></span>
         <div class="machine-remaining">剩余 <strong class="num" id="drawRemaining">9983</strong> <span>/ 9999 张</span></div>
         <button type="button" class="btn btn-small btn-ghost" id="simResetBtn">重开一箱</button>
+      </div>
+      <div class="machine-tools">
+        <label class="remaining-setter" for="setRemainingInput">
+          <span>设为剩余</span>
+          <input id="setRemainingInput" type="number" min="1" max="9999" step="1" value="9983" inputmode="numeric" aria-describedby="setRemainingNote setRemainingError">
+          <span>张</span>
+        </label>
+        <button type="button" class="btn btn-small" id="applyRemainingBtn">应用</button>
+        <p class="machine-note" id="setRemainingNote">设置规则：按整箱各奖级原始占比等比例保留（最大余数法取整），是模拟从整箱随机抽走后的期望构成，并非真实开奖记录。</p>
+        <p class="machine-error" id="setRemainingError" role="alert" hidden></p>
       </div>
       <div class="box-progress" aria-hidden="true"><div class="box-progress-fill" id="drawProgress"></div></div>
 
@@ -231,17 +242,36 @@
             <div class="stage-idle" id="drawIdle">
               <div class="idle-cards" aria-hidden="true"><span></span><span></span><span></span></div>
               <p>箱子封着，先来一发试试手气。</p>
-              <span>抽 1 发 / 3 发 / 5 发，卡片会逐张翻开。</span>
+              <span>抽 1 / 3 / 5 发或自定义抽 N 发，卡片会逐张翻开；超过 20 发批量呈现。</span>
             </div>
           </div>
           <div class="draw-verdict" id="drawVerdict" role="status" aria-live="polite" hidden></div>
+
+          <div class="draw-status-row">
+            <div class="draw-spend-badge" id="drawSpendBadge" role="status" aria-live="polite">
+              <span>已抽 <strong class="num" id="drawBadgeCount">0</strong> 发</span>
+              <span class="draw-status-sep" aria-hidden="true">/</span>
+              <span>累计 <strong class="num" id="drawBadgeSpent">¥0</strong></span>
+            </div>
+            <span class="draw-status-unit">单抽 ¥200 · 不放回</span>
+          </div>
 
           <div class="draw-controls" role="group" aria-label="抽奖按钮">
             <button type="button" class="draw-btn" data-draw="1"><span class="draw-btn-label">抽 1 发</span><span class="draw-btn-price num">¥200</span></button>
             <button type="button" class="draw-btn" data-draw="3"><span class="draw-btn-label">抽 3 发</span><span class="draw-btn-price num">¥600</span></button>
             <button type="button" class="draw-btn draw-btn-main" data-draw="5"><span class="draw-btn-label">抽 5 发</span><span class="draw-btn-price num">¥1000</span></button>
           </div>
-          <p class="draw-hint" id="drawHint">抽空最后一张时自动赠送 Last 赏，不额外收费。<a class="draw-to-math" href="#calculator">抽爽了？去算账 ↓</a></p>
+
+          <div class="draw-custom-row">
+            <label class="custom-draw-field" for="drawNInput">
+              <span>自定义抽数</span>
+              <input id="drawNInput" type="number" min="1" max="9999" step="1" value="10" inputmode="numeric" aria-describedby="drawNCost drawNError">
+            </label>
+            <button type="button" class="btn btn-draw-n" id="drawNBtn">抽 N 发</button>
+            <span class="draw-n-cost" id="drawNCost">预计 ¥2,000</span>
+          </div>
+          <p class="draw-n-error" id="drawNError" role="alert" hidden></p>
+          <p class="draw-hint" id="drawHint">抽空最后一张时自动赠送 Last 赏，不额外收费。抽 N 发会按当前票价一次结算；超过 20 发改为批量汇总展示。<a class="draw-to-math" href="#calculator">抽爽了？去算账 ↓</a></p>
 
           <div class="cable-wall-wrap">
             <div class="cable-wall-head"><span>你的线墙</span><span id="cableWallSummary">还没抽，先空着</span></div>
@@ -579,6 +609,6 @@
 </noscript>
 
 <script src="logic.js"></script>
-<script src="app.js?v=20261227b"></script>
+<script src="app.js?v=20261227c"></script>
 </body>
 </html>
