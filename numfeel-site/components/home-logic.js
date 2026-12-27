@@ -1,0 +1,596 @@
+/**
+ * home-logic.js — 首页「抽卡探索」纯逻辑（无 DOM，可在浏览器与 Node 中运行）。
+ *
+ * 浏览器中挂到 window.NFHomeLogic；Node 中通过 module.exports 导出，供
+ * components/home-logic.test.js 直接测试。
+ */
+(function(root) {
+  'use strict';
+
+  /**
+   * SSR 名单：来自工单给定的 Umami 历史流量前列。
+   * 只作为卡面稀有度与抽卡权重，不展示任何虚构的热度/已玩人数。
+   */
+  var SSR_SLUGS = Object.freeze([
+    'wealth-button-paradox',
+    'invisible-watermark',
+    'dithering',
+    'browser-fingerprint',
+    'phishing-domain',
+    'anchoring-effect',
+    'seam-carving',
+    'copy-protection',
+    'uuid-collision-lab'
+  ]);
+
+  /**
+   * SR 名单：demos.json 目前没有 featured 字段，这里按「各分类代表作」人工维护。
+   * 若后续数据里出现 featured:true / isFeatured:true，也会自动归入 SR（见 rarityForDemo）。
+   */
+  var SR_SLUGS = Object.freeze([
+    // 概率与统计
+    'monty-hall-simulator',
+    'simpsons-paradox',
+    // 赌博与风险
+    'kelly-criterion',
+    'gamblers-fallacy',
+    // 投资与理财
+    'compound-interest-calculator',
+    'financial-freedom-calculator',
+    // 博弈论
+    'prisoners-dilemma',
+    'braess-paradox',
+    // 数学可视化
+    'mandelbrot',
+    'collatz',
+    // 心理与决策
+    'stroop-effect',
+    'loss-aversion',
+    // 趣味工具
+    'spend-100-million',
+    'tombstone-generator',
+    // 技术演示
+    'qr-logo',
+    'rpc-chain',
+    'compression-limit'
+  ]);
+
+  /** 抽卡权重：SSR/SR 略高于 R，但不至于让 R 绝迹。 */
+  var RARITY_WEIGHTS = Object.freeze({ SSR: 3, SR: 2, R: 1 });
+
+  var RARITY_RANK = Object.freeze({ R: 1, SR: 2, SSR: 3 });
+
+  /**
+   * 从 demo href 推导 slug（与 header.js / promo.js 的 slug 规则一致）。
+   * @param {string} href 例如 pages/foo.html 或 pages/bar/
+   * @returns {string}
+   */
+  function slugFromHref(href) {
+    if (typeof href !== 'string') {
+      return '';
+    }
+    var value = href.trim();
+    var hashAt = value.indexOf('#');
+    if (hashAt !== -1) value = value.slice(0, hashAt);
+    var queryAt = value.indexOf('?');
+    if (queryAt !== -1) value = value.slice(0, queryAt);
+    value = value.replace(/^\/+/, '');
+    if (value.indexOf('pages/') === 0) value = value.slice(6);
+    value = value.replace(/\/+$/, '');
+    if (/\.html$/i.test(value)) value = value.slice(0, -5);
+    return value.toLowerCase();
+  }
+
+  /**
+   * 数据里是否把该 demo 标成精选（兼容常见的几种字段写法）。
+   * @param {Object} demo demos.json 里的单个条目
+   * @returns {boolean}
+   */
+  function isFeaturedDemo(demo) {
+    if (!demo || typeof demo !== 'object') {
+      return false;
+    }
+    var flag = demo.featured;
+    return flag === true || flag === 1 || flag === 'true' || flag === 'featured' ||
+      demo.isFeatured === true;
+  }
+
+  /**
+   * 计算单个 demo 的稀有度：SSR 名单 > 数据精选 / SR 名单 > R。
+   * @param {Object} demo demo 条目
+   * @param {string} [slug] 已推导的 slug（可选）
+   * @returns {'SSR'|'SR'|'R'}
+   */
+  function rarityForDemo(demo, slug) {
+    var key = typeof slug === 'string' ? slug : slugFromHref(demo && demo.href);
+    if (SSR_SLUGS.indexOf(key) !== -1) {
+      return 'SSR';
+    }
+    if (isFeaturedDemo(demo) || SR_SLUGS.indexOf(key) !== -1) {
+      return 'SR';
+    }
+    return 'R';
+  }
+
+  /**
+   * 把按分类组织的 demos.json 扁平化为带稀有度与分类信息的卡片数组。
+   * 不修改传入的数据。
+   * @param {Object} data demos.json 解析结果
+   * @returns {Array<Object>}
+   */
+  function flattenDemos(data) {
+    var result = [];
+    if (!data || !Array.isArray(data.categories)) {
+      return result;
+    }
+    var orderIndex = 0;
+    data.categories.forEach(function(category, categoryIndex) {
+      var demos = Array.isArray(category.demos) ? category.demos : [];
+      demos.forEach(function(demo) {
+        if (!demo || !demo.href) {
+          return;
+        }
+        var slug = slugFromHref(demo.href);
+        var item = {
+          slug: slug,
+          href: demo.href,
+          title: demo.title || '',
+          desc: demo.desc || '',
+          icon: demo.icon || 'ti-sparkles',
+          categoryId: category.id,
+          categoryName: category.name || category.id,
+          categoryIcon: category.icon || 'ti-apps',
+          categoryIndex: categoryIndex,
+          rarity: rarityForDemo(demo, slug),
+          orderIndex: orderIndex,
+          searchText: [
+            demo.title || '',
+            demo.desc || '',
+            category.name || '',
+            slug
+          ].join(' ').toLowerCase()
+        };
+        // 为可选的「最新」排序保留原始日期字段（当前 demos.json 没有该字段）。
+        var rawDate = demo.date || demo.addedAt || demo.createdAt || demo.publishedAt;
+        if (rawDate) {
+          item.date = rawDate;
+          var parsed = Date.parse(rawDate);
+          item.timestamp = isNaN(parsed) ? null : parsed;
+        }
+        result.push(item);
+        orderIndex += 1;
+      });
+    });
+    return result;
+  }
+
+  /**
+   * 统计卡片总数与主题数（分类为空时也按分类条数算主题）。
+   * @param {Array<Object>} demos 扁平化后的 demo
+   * @param {Array<Object>} categories demos.json 的分类
+   * @returns {{total:number, categoryCount:number}}
+   */
+  function countStats(demos, categories) {
+    var total = Array.isArray(demos) ? demos.length : 0;
+    var catCount = Array.isArray(categories) ? categories.length : 0;
+    return { total: total, categoryCount: catCount };
+  }
+
+  /**
+   * 32 位 FNV-1a 字符串哈希（用于日期种子与可选洗牌）。
+   * @param {string} input 输入字符串
+   * @returns {number} 非负整数
+   */
+  function hashString(input) {
+    var str = String(input == null ? '' : input);
+    var hash = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      // 32 位 FNV 乘法用 Math.imul，避免浮点数精度丢失
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash >>> 0;
+  }
+
+  /**
+   * 站点「同一天」的日期 key（按 Asia/Shanghai 计算，保证同一天所有访客一致）。
+   * @param {Date|string} [date] 日期对象或已有 key
+   * @returns {string} YYYY-MM-DD
+   */
+  function dateKey(date) {
+    if (typeof date === 'string' && date) {
+      return date;
+    }
+    var d = date instanceof Date ? date : new Date();
+    try {
+      // en-CA 输出 YYYY-MM-DD；固定站点时区，避免跨时区访客看到不同推荐。
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Shanghai',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(d);
+    } catch (e) {
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+  }
+
+  /**
+   * 按排序模式返回新数组（不修改原数组）。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {'default'|'hot'|'latest'|'random'} [mode] 排序模式
+   * @param {Function} [rng] 随机函数（random 模式与测试使用）
+   * @returns {Array<Object>}
+   */
+  function sortDemos(demos, mode, rng) {
+    var list = Array.isArray(demos) ? demos.slice() : [];
+    var random = typeof rng === 'function' ? rng : Math.random;
+
+    if (mode === 'hot') {
+      return list.sort(function(a, b) {
+        var rankDiff = (RARITY_RANK[b.rarity] || 0) - (RARITY_RANK[a.rarity] || 0);
+        if (rankDiff !== 0) return rankDiff;
+        var orderA = rarityOrder(a);
+        var orderB = rarityOrder(b);
+        if (orderA !== orderB) return orderA - orderB;
+        return a.orderIndex - b.orderIndex;
+      });
+    }
+
+    if (mode === 'latest') {
+      return list.sort(function(a, b) {
+        var ta = typeof a.timestamp === 'number' ? a.timestamp : -Infinity;
+        var tb = typeof b.timestamp === 'number' ? b.timestamp : -Infinity;
+        if (tb !== ta) return tb - ta;
+        return a.orderIndex - b.orderIndex;
+      });
+    }
+
+    if (mode === 'random') {
+      // Fisher-Yates，保证每种排列等概率；可传入固定 rng 复现。
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(random() * (i + 1));
+        var tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
+      }
+      return list;
+    }
+
+    return list.sort(function(a, b) {
+      return a.orderIndex - b.orderIndex;
+    });
+  }
+
+  /**
+   * 稀有度名单序：SSR 按 SSR_SLUGS 顺序，SR 按 SR_SLUGS 顺序，其余按原始顺序。
+   * @param {Object} demo 扁平化 demo
+   * @returns {number}
+   */
+  function rarityOrder(demo) {
+    if (demo.rarity === 'SSR') {
+      var si = SSR_SLUGS.indexOf(demo.slug);
+      return si === -1 ? 999 + demo.orderIndex : si;
+    }
+    if (demo.rarity === 'SR') {
+      var sri = SR_SLUGS.indexOf(demo.slug);
+      return sri === -1 ? 999 + demo.orderIndex : sri;
+    }
+    return demo.orderIndex;
+  }
+
+  /**
+   * 数据里是否有可用的发布日期字段（用于决定是否展示「最新」排序）。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @returns {boolean}
+   */
+  function hasDateData(demos) {
+    return Array.isArray(demos) && demos.some(function(d) {
+      return typeof d.timestamp === 'number';
+    });
+  }
+
+  /**
+   * 今日推荐：以日期为种子，从 SSR/SR 精选池里确定性选取（池空时回落全部）。
+   * 同一天、同一份数据下所有人结果一致。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {Date|string} [date] 日期（默认当前站点日期）
+   * @returns {Object|null}
+   */
+  function pickDailyRecommendation(demos, date) {
+    if (!Array.isArray(demos) || demos.length === 0) {
+      return null;
+    }
+    var ordered = sortDemos(demos, 'hot');
+    var curated = ordered.filter(function(d) {
+      return d.rarity === 'SSR' || d.rarity === 'SR';
+    });
+    var pool = curated.length ? curated : ordered;
+    var key = dateKey(date);
+    var index = hashString('numfeel-daily:' + key) % pool.length;
+    return pool[index];
+  }
+
+  /**
+   * 当前卡的相邻推荐（扇形两侧各 count 张）：在「稀有度+名单序」的卡序里取前后邻卡。
+   * 结果不含当前卡且互不重复；卡池不足时自动少给。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {string} currentSlug 当前中央卡 slug
+   * @param {number} [count=2] 每侧数量
+   * @returns {{left:Array<Object>, right:Array<Object>}}
+   */
+  function getNeighborRecommendations(demos, currentSlug, count) {
+    var perSide = typeof count === 'number' && count > 0 ? Math.floor(count) : 2;
+    var ordered = sortDemos(demos, 'hot');
+    var n = ordered.length;
+    var result = { left: [], right: [] };
+    if (n === 0) {
+      return result;
+    }
+    var idx = -1;
+    for (var i = 0; i < n; i++) {
+      if (ordered[i].slug === currentSlug) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx === -1) {
+      return result;
+    }
+    var seen = {};
+    seen[currentSlug] = true;
+    for (var step = 1; step <= perSide; step++) {
+      var left = ordered[(idx - step + n * step) % n];
+      if (left && !seen[left.slug]) {
+        result.left.push(left);
+        seen[left.slug] = true;
+      }
+      var right = ordered[(idx + step) % n];
+      if (right && !seen[right.slug]) {
+        result.right.push(right);
+        seen[right.slug] = true;
+      }
+    }
+    return result;
+  }
+
+  /**
+   * 按稀有度权重抽一张卡；可排除上一张（避免连续抽到同一张）。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {Function} [rng] 随机函数（返回 [0,1)）
+   * @param {string|null} [excludeSlug] 不希望抽到的 slug（通常是当前中央卡）
+   * @returns {Object|null}
+   */
+  function weightedPick(demos, rng, excludeSlug) {
+    if (!Array.isArray(demos) || demos.length === 0) {
+      return null;
+    }
+    var random = typeof rng === 'function' ? rng : Math.random;
+    var pool = demos.filter(function(d) {
+      return d.slug !== excludeSlug;
+    });
+    if (pool.length === 0) {
+      pool = demos.slice();
+    }
+    var totalWeight = 0;
+    var weights = pool.map(function(d) {
+      var w = RARITY_WEIGHTS[d.rarity] || 1;
+      totalWeight += w;
+      return w;
+    });
+    var target = random() * totalWeight;
+    if (!(target >= 0) || target >= totalWeight) {
+      target = 0;
+    }
+    var acc = 0;
+    for (var i = 0; i < pool.length; i++) {
+      acc += weights[i];
+      if (target < acc) {
+        return pool[i];
+      }
+    }
+    return pool[pool.length - 1];
+  }
+
+  /**
+   * 搜索 + 分类过滤（可组合）。关键词按空白拆词，全部命中才保留。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {{categoryId?:string, query?:string}} [options] 过滤条件
+   * @returns {Array<Object>}
+   */
+  function filterDemos(demos, options) {
+    var opts = options || {};
+    var categoryId = opts.categoryId || 'all';
+    var query = String(opts.query || '').trim().toLowerCase();
+    var terms = query ? query.split(/\s+/).filter(Boolean) : [];
+    if (!Array.isArray(demos)) {
+      return [];
+    }
+    return demos.filter(function(demo) {
+      if (categoryId !== 'all' && demo.categoryId !== categoryId) {
+        return false;
+      }
+      if (terms.length === 0) {
+        return true;
+      }
+      return terms.every(function(term) {
+        return demo.searchText.indexOf(term) !== -1;
+      });
+    });
+  }
+
+  /**
+   * 按 demos.json 的分类顺序把卡片分组（保持组内已排序顺序）。
+   * @param {Array<Object>} demos 已筛选/排序的 demo
+   * @param {Array<Object>} categories demos.json 分类
+   * @returns {Array<Object>} [{id,name,icon,demos}]
+   */
+  function groupDemosByCategory(demos, categories) {
+    var buckets = {};
+    (Array.isArray(demos) ? demos : []).forEach(function(demo) {
+      if (!buckets[demo.categoryId]) buckets[demo.categoryId] = [];
+      buckets[demo.categoryId].push(demo);
+    });
+    var groups = [];
+    (Array.isArray(categories) ? categories : []).forEach(function(cat) {
+      var list = buckets[cat.id] || [];
+      if (list.length > 0) {
+        groups.push({
+          id: cat.id,
+          name: cat.name,
+          icon: cat.icon,
+          demos: list
+        });
+      }
+    });
+    return groups;
+  }
+
+  /**
+   * 解析 localStorage 里的已玩记录，容错字符串数组、对象数组与异常 JSON。
+   * @param {string|null} raw 原始字符串
+   * @returns {Array<{slug:string, at:number}>} 按时间倒序
+   */
+  function parsePlayed(raw) {
+    if (!raw) {
+      return [];
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    var bySlug = {};
+    parsed.forEach(function(entry) {
+      var slug = '';
+      var at = 0;
+      if (typeof entry === 'string') {
+        slug = entry;
+      } else if (entry && typeof entry === 'object' && typeof entry.slug === 'string') {
+        slug = entry.slug;
+        at = typeof entry.at === 'number' && isFinite(entry.at) ? entry.at : 0;
+      }
+      slug = slug.trim().toLowerCase();
+      if (!slug) {
+        return;
+      }
+      if (!bySlug[slug] || at > bySlug[slug].at) {
+        bySlug[slug] = { slug: slug, at: at };
+      }
+    });
+    return Object.keys(bySlug).map(function(key) {
+      return bySlug[key];
+    }).sort(function(a, b) {
+      return b.at - a.at;
+    });
+  }
+
+  /**
+   * 记录一次已玩：把 slug 移到最前并更新时间戳。
+   * @param {Array<{slug:string, at:number}>} list 现有记录
+   * @param {string} slug demo slug
+   * @param {number} [at] 时间戳
+   * @returns {Array<{slug:string, at:number}>} 新数组
+   */
+  function markPlayed(list, slug, at) {
+    var key = typeof slug === 'string' ? slug.trim().toLowerCase() : '';
+    var existing = Array.isArray(list) ? list : [];
+    if (!key) {
+      return existing.slice();
+    }
+    var stamp = typeof at === 'number' && isFinite(at) ? at : Date.now();
+    var next = existing.filter(function(item) {
+      return item && item.slug !== key;
+    }).map(function(item) {
+      return { slug: item.slug, at: item.at };
+    });
+    next.unshift({ slug: key, at: stamp });
+    return next;
+  }
+
+  /**
+   * 最近玩过的卡（按时间倒序截取）。
+   * @param {Array<{slug:string, at:number}>} list 已玩记录
+   * @param {number} [limit=5] 数量上限
+   * @returns {Array<{slug:string, at:number}>}
+   */
+  function recentPlayed(list, limit) {
+    var max = typeof limit === 'number' && limit >= 0 ? Math.floor(limit) : 5;
+    return (Array.isArray(list) ? list : []).slice().sort(function(a, b) {
+      return (b.at || 0) - (a.at || 0);
+    }).slice(0, max);
+  }
+
+  /**
+   * 把文本按关键词切成高亮片段（不生成 HTML，避免注入）。
+   * @param {string} text 原文
+   * @param {string} query 关键词
+   * @returns {Array<{text:string, match:boolean}>}
+   */
+  function splitHighlight(text, query) {
+    var source = String(text == null ? '' : text);
+    var q = String(query == null ? '' : query).trim();
+    if (!q) {
+      return [{ text: source, match: false }];
+    }
+    var terms = q.split(/\s+/).filter(Boolean).map(function(term) {
+      return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    });
+    if (terms.length === 0) {
+      return [{ text: source, match: false }];
+    }
+    var re = new RegExp('(' + terms.join('|') + ')', 'gi');
+    var parts = [];
+    var lastIndex = 0;
+    var match;
+    while ((match = re.exec(source)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push({ text: source.slice(lastIndex, match.index), match: false });
+      }
+      parts.push({ text: match[0], match: true });
+      lastIndex = match.index + match[0].length;
+      if (match[0].length === 0) re.lastIndex += 1;
+    }
+    if (lastIndex < source.length) {
+      parts.push({ text: source.slice(lastIndex), match: false });
+    }
+    return parts.length ? parts : [{ text: source, match: false }];
+  }
+
+  var api = {
+    SSR_SLUGS: SSR_SLUGS,
+    SR_SLUGS: SR_SLUGS,
+    RARITY_WEIGHTS: RARITY_WEIGHTS,
+    RARITY_RANK: RARITY_RANK,
+    slugFromHref: slugFromHref,
+    isFeaturedDemo: isFeaturedDemo,
+    rarityForDemo: rarityForDemo,
+    flattenDemos: flattenDemos,
+    countStats: countStats,
+    hashString: hashString,
+    dateKey: dateKey,
+    sortDemos: sortDemos,
+    hasDateData: hasDateData,
+    pickDailyRecommendation: pickDailyRecommendation,
+    getNeighborRecommendations: getNeighborRecommendations,
+    weightedPick: weightedPick,
+    filterDemos: filterDemos,
+    groupDemosByCategory: groupDemosByCategory,
+    parsePlayed: parsePlayed,
+    markPlayed: markPlayed,
+    recentPlayed: recentPlayed,
+    splitHighlight: splitHighlight
+  };
+
+  root.NFHomeLogic = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

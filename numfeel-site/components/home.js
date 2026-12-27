@@ -1,0 +1,879 @@
+/**
+ * home.js — 首页「抽卡探索」DOM 交互层。
+ * 纯数据逻辑在 components/home-logic.js（可由 Node 单测），这里只做渲染与事件绑定。
+ */
+(function() {
+  'use strict';
+
+  var L = window.NFHomeLogic;
+  if (!L) {
+    return;
+  }
+
+  var PLAYED_KEY = 'nf_played_v1';
+  var COLLECTION_SLOTS = 6;
+  var REPO_URL = 'https://github.com/996ninja/demo-mock-server';
+
+  /** 主题花色文案（编辑性短语，不是数据或热度） */
+  var CATEGORY_TAGLINES = {
+    probability: '你以为的巧合',
+    gambling: '赢与输的错觉',
+    finance: '贪婪与风险',
+    'game-theory': '策略与均衡',
+    math: '隐藏的规律',
+    psychology: '大脑的快捷方式',
+    fun: '手边的小玩具',
+    tech: '机器的心跳'
+  };
+
+  var state = {
+    data: null,
+    categories: [],
+    demos: [],
+    demosBySlug: {},
+    played: [],
+    playedSet: {},
+    central: null,
+    deckMode: 'daily',
+    category: 'all',
+    query: '',
+    sortMode: 'default',
+    busy: false,
+    ready: false
+  };
+
+  var els = {};
+  var reduceMotion = null;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function prefersReducedMotion() {
+    if (!reduceMotion) {
+      reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    }
+    return !!(reduceMotion && reduceMotion.matches);
+  }
+
+  function rarityIcon(rarity) {
+    if (rarity === 'SSR') return 'ti-sparkles';
+    if (rarity === 'SR') return 'ti-diamond';
+    return 'ti-point';
+  }
+
+  function taglineFor(categoryId) {
+    return CATEGORY_TAGLINES[categoryId] || '换个角度看世界';
+  }
+
+  function categoryName(categoryId) {
+    var hit = state.categories.filter(function(cat) { return cat.id === categoryId; })[0];
+    return hit ? hit.name : '';
+  }
+
+  function categoryTotal(categoryId) {
+    var hit = state.categories.filter(function(cat) { return cat.id === categoryId; })[0];
+    return hit && Array.isArray(hit.demos) ? hit.demos.length : 0;
+  }
+
+  function setStatus(text) {
+    if (els.drawStatus) {
+      els.drawStatus.textContent = text;
+    }
+  }
+
+  // ── 已玩记录（localStorage） ────────────────────────────
+
+  function readPlayedRaw() {
+    try {
+      return window.localStorage.getItem(PLAYED_KEY);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function persistPlayed() {
+    try {
+      window.localStorage.setItem(PLAYED_KEY, JSON.stringify(state.played));
+    } catch (e) {
+      // localStorage 不可用时静默降级：本次会话内仍可记录
+    }
+  }
+
+  function loadPlayed() {
+    var parsed = L.parsePlayed(readPlayedRaw());
+    var valid = parsed.filter(function(item) {
+      return item.slug && state.demosBySlug[item.slug];
+    });
+    state.played = valid;
+    var set = {};
+    valid.forEach(function(item) { set[item.slug] = true; });
+    state.playedSet = set;
+    if (parsed.length !== valid.length && readPlayedRaw() !== null) {
+      persistPlayed();
+    }
+  }
+
+  function updateCentralPlayedMarker() {
+    if (!els.deck || !state.central) {
+      return;
+    }
+    var card = els.deck.querySelector('.home-card--center');
+    if (!card) {
+      return;
+    }
+    var played = !!state.playedSet[state.central.slug];
+    var cat = card.querySelector('.home-card-cat');
+    var flag = card.querySelector('.home-card-played');
+    if (played && !flag && cat) {
+      flag = document.createElement('span');
+      flag.className = 'home-card-played';
+      flag.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>已玩';
+      cat.appendChild(flag);
+    } else if (!played && flag) {
+      flag.remove();
+    }
+  }
+
+  function recordPlayed(slug) {
+    if (!slug || !state.demosBySlug[slug]) {
+      return;
+    }
+    state.played = L.markPlayed(state.played, slug, Date.now());
+    var set = {};
+    state.played.forEach(function(item) { set[item.slug] = true; });
+    state.playedSet = set;
+    persistPlayed();
+    updatePlayedMarkers();
+    updateCentralPlayedMarker();
+    // 延后一帧重绘收藏墙，避免点击收藏墙里的链接时在 click 中移除正在跳转的 <a>
+    window.setTimeout(renderCollection, 0);
+  }
+
+  // ── 首屏：扇形卡组 ──────────────────────────────────────
+
+  function centerCardHtml(demo, animClass) {
+    var played = !!state.playedSet[demo.slug];
+    return '' +
+      '<div class="home-deck-center">' +
+        '<article class="home-card home-card--center rarity-' + esc(demo.rarity) + (animClass ? ' ' + animClass : '') + '" data-central-slug="' + esc(demo.slug) + '" data-rarity="' + esc(demo.rarity) + '">' +
+          '<div class="home-card-top">' +
+            '<span class="home-rarity rarity-' + esc(demo.rarity) + '" title="卡牌稀有度">' +
+              '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
+            '</span>' +
+            '<span class="home-card-no">NO.' + String(demo.orderIndex + 1).padStart(3, '0') + '</span>' +
+          '</div>' +
+          '<div class="home-card-cat">' +
+            '<i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' +
+            '<span>' + esc(demo.categoryName) + '</span>' +
+            (played ? '<span class="home-card-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
+          '</div>' +
+          '<h3 class="home-card-title">' + esc(demo.title) + '</h3>' +
+          '<p class="home-card-desc">' + esc(demo.desc) + '</p>' +
+          '<div class="home-card-emblem" aria-hidden="true">' +
+            '<i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i>' +
+          '</div>' +
+          '<div class="home-card-meta">' +
+            '<span><i class="ti ti-player-play" aria-hidden="true"></i>交互实验</span>' +
+            '<span><i class="ti ti-clock" aria-hidden="true"></i>即点即玩</span>' +
+          '</div>' +
+          '<a class="home-card-cta" href="' + esc(demo.href) + '" data-demo-slug="' + esc(demo.slug) + '">' +
+            '<span>开始实验</span>' +
+            '<i class="ti ti-arrow-right" aria-hidden="true"></i>' +
+          '</a>' +
+        '</article>' +
+      '</div>';
+  }
+
+  function peekCardHtml(demo, side, index) {
+    var disabled = state.busy ? ' disabled' : '';
+    return '' +
+      '<button type="button" class="home-peek home-peek--' + side + '-' + index + ' rarity-' + esc(demo.rarity) + '"' +
+        ' data-peek-slug="' + esc(demo.slug) + '"' +
+        ' aria-label="切换到推荐实验：' + esc(demo.title) + '"' + disabled + '>' +
+        '<span class="home-peek-rarity rarity-' + esc(demo.rarity) + '">' +
+          '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
+        '</span>' +
+        '<span class="home-peek-glyph" aria-hidden="true"><i class="ti ti-sparkles"></i></span>' +
+        '<span class="home-peek-title">' + esc(demo.title) + '</span>' +
+        '<span class="home-peek-cat"><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+      '</button>';
+  }
+
+  function renderDeck(options) {
+    var opts = options || {};
+    var demo = state.central;
+    if (!demo || !els.deck) {
+      return;
+    }
+    var neighbors = L.getNeighborRecommendations(state.demos, demo.slug, 2);
+    var animClass = opts.animate === 'deal' ? 'is-dealt' : opts.animate === 'switch' ? 'is-switching' : '';
+
+    if (els.heroLabel) {
+      els.heroLabel.textContent = state.deckMode === 'draw'
+        ? '本次抽中的实验'
+        : state.deckMode === 'peek'
+          ? '相邻推荐实验'
+          : '今日推荐实验';
+    }
+
+    var peeks = [];
+    ['left', 'right'].forEach(function(side) {
+      (neighbors[side] || []).slice(0, 2).forEach(function(item, index) {
+        peeks.push(peekCardHtml(item, side, index + 1));
+      });
+    });
+
+    els.deck.innerHTML = centerCardHtml(demo, animClass) + peeks.join('');
+    els.deck.setAttribute('data-central-slug', demo.slug);
+  }
+
+  function setDeckBusy(busy) {
+    state.busy = !!busy;
+    if (els.deck) {
+      els.deck.classList.toggle('is-busy', !!busy);
+      els.deck.setAttribute('aria-busy', busy ? 'true' : 'false');
+      els.deck.querySelectorAll('.home-peek').forEach(function(btn) {
+        btn.disabled = !!busy;
+      });
+    }
+    if (els.drawBtn) {
+      els.drawBtn.disabled = !!busy || !state.ready;
+    }
+  }
+
+  function announceDeckResult() {
+    if (!state.central) {
+      return;
+    }
+    var prefix = state.deckMode === 'draw' ? '抽到了：' : state.deckMode === 'peek' ? '已切换到：' : '今日推荐：';
+    setStatus(prefix + state.central.title);
+  }
+
+  function drawRandom() {
+    if (state.busy || !state.ready || !state.central) {
+      return;
+    }
+    var next = L.weightedPick(state.demos, Math.random, state.central.slug);
+    if (!next) {
+      return;
+    }
+    var label = els.drawBtn ? els.drawBtn.querySelector('.home-draw-btn-label') : null;
+
+    if (prefersReducedMotion()) {
+      state.central = next;
+      state.deckMode = 'draw';
+      renderDeck();
+      announceDeckResult();
+      return;
+    }
+
+    setDeckBusy(true);
+    if (label) label.textContent = '洗牌中…';
+    els.drawBtn.classList.add('is-drawing');
+    els.deck.classList.add('is-shuffling');
+    setStatus('正在洗牌，抽取一张实验…');
+
+    window.setTimeout(function() {
+      els.deck.classList.remove('is-shuffling');
+      state.central = next;
+      state.deckMode = 'draw';
+      renderDeck({ animate: 'deal' });
+      announceDeckResult();
+      window.setTimeout(function() {
+        setDeckBusy(false);
+        if (label) label.textContent = '抽一张实验';
+        els.drawBtn.classList.remove('is-drawing');
+      }, 420);
+    }, 400);
+  }
+
+  function switchCentral(slug) {
+    if (state.busy || !state.ready) {
+      return;
+    }
+    var next = state.demosBySlug[slug];
+    if (!next || !state.central || next.slug === state.central.slug) {
+      return;
+    }
+    if (prefersReducedMotion()) {
+      state.central = next;
+      state.deckMode = 'peek';
+      renderDeck();
+      announceDeckResult();
+      return;
+    }
+    state.central = next;
+    state.deckMode = 'peek';
+    renderDeck({ animate: 'switch' });
+    setDeckBusy(true);
+    announceDeckResult();
+    window.setTimeout(function() {
+      setDeckBusy(false);
+    }, 440);
+  }
+
+  // ── 主题花色 ────────────────────────────────────────────
+
+  function renderThemes() {
+    if (!els.suits) {
+      return;
+    }
+    els.suits.innerHTML = state.categories.map(function(cat) {
+      var active = state.category === cat.id;
+      var count = Array.isArray(cat.demos) ? cat.demos.length : 0;
+      return '' +
+        '<button type="button" class="home-suit' + (active ? ' is-active' : '') + '" data-suit-category="' + esc(cat.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+          '<span class="home-suit-icon" aria-hidden="true"><i class="ti ' + esc(cat.icon || 'ti-apps') + '"></i></span>' +
+          '<span class="home-suit-name">' + esc(cat.name) + '</span>' +
+          '<span class="home-suit-tag">' + esc(taglineFor(cat.id)) + '</span>' +
+          '<span class="home-suit-count">' + count + ' 张</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  // ── 收藏墙 ──────────────────────────────────────────────
+
+  function lockedSlotHtml() {
+    return '' +
+      '<div class="home-mini-card is-locked" aria-hidden="true">' +
+        '<span class="home-mini-lock"><i class="ti ti-lock"></i></span>' +
+        '<strong>???</strong>' +
+        '<span class="home-mini-cat">未解锁</span>' +
+      '</div>';
+  }
+
+  function playedSlotHtml(demo) {
+    return '' +
+      '<a class="home-mini-card is-played rarity-' + esc(demo.rarity) + '" href="' + esc(demo.href) + '" data-demo-slug="' + esc(demo.slug) + '">' +
+        '<span class="home-mini-top">' +
+          '<span class="home-rarity rarity-' + esc(demo.rarity) + '"><i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) + '</span>' +
+          '<span class="home-mini-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' +
+        '</span>' +
+        '<strong>' + esc(demo.title) + '</strong>' +
+        '<span class="home-mini-cat"><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+      '</a>';
+  }
+
+  function renderCollection() {
+    if (!els.collectionBody) {
+      return;
+    }
+    var total = state.demos.length;
+    var playedDemos = state.played.map(function(item) {
+      return state.demosBySlug[item.slug];
+    }).filter(Boolean);
+    var count = playedDemos.length;
+    var ratio = total > 0 ? count / total : 0;
+
+    var progressHtml = '' +
+      '<div class="home-progress-row">' +
+        '<div class="home-progress-text">' +
+          '<strong>已玩 ' + count + '/' + total + '</strong>' +
+          '<span>' + (count === 0
+            ? '从第一张卡开始，点亮你的收藏墙'
+            : count >= total
+              ? '全部图鉴已点亮'
+              : '再玩 ' + (total - count) + ' 张，解锁完整图鉴') + '</span>' +
+        '</div>' +
+        '<div class="home-progress-track" role="progressbar" aria-label="已玩进度" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + count + '">' +
+          '<span style="transform:scaleX(' + ratio.toFixed(4) + ')"></span>' +
+        '</div>' +
+      '</div>';
+
+    if (count === 0) {
+      var locked = [];
+      for (var i = 0; i < 4; i++) locked.push(lockedSlotHtml());
+      els.collectionBody.innerHTML = progressHtml +
+        '<div class="home-collection-empty">' +
+          '<div class="home-collection-empty-copy">' +
+            '<span class="home-collection-icon" aria-hidden="true"><i class="ti ti-cards"></i></span>' +
+            '<div>' +
+              '<h3>收藏墙还空着</h3>' +
+              '<p>还没有翻开任何卡牌。从今日推荐开始，或者抽一张卡；点进玩过的实验会自动出现在这里。</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="home-collection-actions">' +
+            '<button type="button" class="home-ghost-btn" data-action="draw-first"><i class="ti ti-cards" aria-hidden="true"></i>抽第一张</button>' +
+            '<button type="button" class="home-ghost-btn" data-action="browse-directory"><i class="ti ti-layout-grid" aria-hidden="true"></i>逛逛目录</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="home-collection-slots">' + locked.join('') + '</div>';
+      return;
+    }
+
+    var recent = L.recentPlayed(state.played, 5).map(function(item) {
+      return state.demosBySlug[item.slug];
+    }).filter(Boolean);
+    var slots = recent.map(playedSlotHtml);
+    if (count < total) {
+      var lockCount = Math.max(1, COLLECTION_SLOTS - recent.length);
+      for (var j = 0; j < lockCount; j++) slots.push(lockedSlotHtml());
+    }
+    els.collectionBody.innerHTML = progressHtml +
+      '<div class="home-collection-slots">' + slots.join('') + '</div>';
+  }
+
+  // ── 目录区 ──────────────────────────────────────────────
+
+  function highlightText(text, query) {
+    return L.splitHighlight(text, query).map(function(part) {
+      return part.match ? '<mark>' + esc(part.text) + '</mark>' : esc(part.text);
+    }).join('');
+  }
+
+  function renderFilterTags() {
+    if (!els.filterTags) {
+      return;
+    }
+    var html = '<button type="button" class="filter-tag' + (state.category === 'all' ? ' active' : '') + '" data-filter-category="all" aria-pressed="' + (state.category === 'all' ? 'true' : 'false') + '">' +
+      '<i class="ti ti-apps" aria-hidden="true"></i>全部<span class="filter-count">' + state.demos.length + '</span></button>';
+    html += state.categories.map(function(cat) {
+      var active = state.category === cat.id;
+      var count = Array.isArray(cat.demos) ? cat.demos.length : 0;
+      return '<button type="button" class="filter-tag' + (active ? ' active' : '') + '" data-filter-category="' + esc(cat.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<i class="ti ' + esc(cat.icon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(cat.name) +
+        '<span class="filter-count">' + count + '</span></button>';
+    }).join('');
+    els.filterTags.innerHTML = html;
+  }
+
+  function directoryCardHtml(demo, query) {
+    var played = !!state.playedSet[demo.slug];
+    return '' +
+      '<a class="home-dir-card rarity-' + esc(demo.rarity) + (played ? ' is-played' : '') + '"' +
+        ' href="' + esc(demo.href) + '"' +
+        ' data-dir-slug="' + esc(demo.slug) + '"' +
+        ' data-demo-slug="' + esc(demo.slug) + '"' +
+        ' data-category="' + esc(demo.categoryId) + '"' +
+        ' data-rarity="' + esc(demo.rarity) + '">' +
+        '<div class="home-dir-top">' +
+          '<span class="home-rarity rarity-' + esc(demo.rarity) + '"><i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) + '</span>' +
+          (played ? '<span class="home-dir-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
+        '</div>' +
+        '<span class="home-dir-icon" aria-hidden="true"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></span>' +
+        '<h4 class="home-dir-title">' + highlightText(demo.title, query) + '</h4>' +
+        '<p class="home-dir-desc">' + highlightText(demo.desc, query) + '</p>' +
+        '<div class="home-dir-meta">' +
+          '<span><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+          '<span class="home-dir-go" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>' +
+        '</div>' +
+      '</a>';
+  }
+
+  function updateDirectoryStats(visible) {
+    if (els.visibleCount) els.visibleCount.textContent = String(visible);
+    if (els.totalCount) els.totalCount.textContent = String(state.demos.length);
+    if (els.searchClear) els.searchClear.hidden = !state.query;
+  }
+
+  function renderDirectory() {
+    if (!els.cards) {
+      return;
+    }
+    var filtered = L.filterDemos(state.demos, {
+      categoryId: state.category,
+      query: state.query
+    });
+    var sorted = L.sortDemos(filtered, state.sortMode);
+    var groups = L.groupDemosByCategory(sorted, state.categories);
+    var visible = filtered.length;
+
+    updateDirectoryStats(visible);
+
+    if (visible === 0) {
+      if (els.noResults) {
+        var categoryText = state.category !== 'all' ? '在「' + categoryName(state.category) + '」分类中' : '';
+        var queryText = state.query ? '与「' + state.query + '」匹配' : '';
+        if (els.noResultsText) {
+          els.noResultsText.textContent = '没有找到' + categoryText + queryText + '的实验。换个关键词，或者清除筛选看看全部 ' + state.demos.length + ' 张卡。';
+        }
+        els.noResults.hidden = false;
+      }
+      els.cards.innerHTML = '';
+      return;
+    }
+
+    if (els.noResults) {
+      els.noResults.hidden = true;
+    }
+    els.cards.innerHTML = groups.map(function(group) {
+      var fullCount = categoryTotal(group.id);
+      var countLabel = group.demos.length === fullCount
+        ? group.demos.length + ' 张'
+        : group.demos.length + ' / ' + fullCount + ' 张';
+      return '' +
+        '<section class="home-cat-section" data-category="' + esc(group.id) + '">' +
+          '<div class="home-cat-head">' +
+            '<h3><i class="ti ' + esc(group.icon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(group.name) + '</h3>' +
+            '<span class="home-cat-count">' + countLabel + '</span>' +
+            '<span class="home-cat-note">' + esc(taglineFor(group.id)) + '</span>' +
+          '</div>' +
+          '<div class="home-card-grid">' +
+            group.demos.map(function(demo) { return directoryCardHtml(demo, state.query); }).join('') +
+          '</div>' +
+        '</section>';
+    }).join('');
+  }
+
+  function updatePlayedMarkers() {
+    if (!els.cards) {
+      return;
+    }
+    els.cards.querySelectorAll('.home-dir-card').forEach(function(card) {
+      var slug = card.getAttribute('data-dir-slug');
+      var played = !!state.playedSet[slug];
+      card.classList.toggle('is-played', played);
+      var top = card.querySelector('.home-dir-top');
+      var flag = card.querySelector('.home-dir-played');
+      if (played && !flag && top) {
+        flag = document.createElement('span');
+        flag.className = 'home-dir-played';
+        flag.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i>已玩';
+        top.appendChild(flag);
+      } else if (!played && flag) {
+        flag.remove();
+      }
+    });
+  }
+
+  function setCategory(categoryId, options) {
+    var opts = options || {};
+    if (categoryId !== 'all' && !state.categories.some(function(cat) { return cat.id === categoryId; })) {
+      return;
+    }
+    state.category = categoryId;
+    if (opts.clearQuery) {
+      state.query = '';
+      if (els.search) els.search.value = '';
+    }
+    renderFilterTags();
+    renderThemes();
+    renderDirectory();
+    if (opts.focusSearch && els.search) {
+      els.search.focus();
+    }
+  }
+
+  function clearAllFilters() {
+    state.query = '';
+    if (els.search) els.search.value = '';
+    state.category = 'all';
+    renderFilterTags();
+    renderThemes();
+    renderDirectory();
+    if (els.search) els.search.focus();
+  }
+
+  function scrollToDirectory() {
+    if (!els.directory) return;
+    els.directory.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+
+  function syncSortButtons() {
+    if (!els.sort) return;
+    els.sort.querySelectorAll('.home-sort-btn').forEach(function(btn) {
+      var active = btn.getAttribute('data-sort') === state.sortMode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function ensureDateSortButton() {
+    // 当前 demos.json 没有发布日期字段，因此默认不显示「最新」；未来数据补上后自动出现。
+    if (!L.hasDateData(state.demos) || !els.sort) {
+      return;
+    }
+    if (els.sort.querySelector('[data-sort="latest"]')) {
+      return;
+    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'home-sort-btn';
+    btn.setAttribute('data-sort', 'latest');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = '最新';
+    var randomBtn = els.sort.querySelector('[data-sort="random"]');
+    els.sort.insertBefore(btn, randomBtn || null);
+  }
+
+  // ── 导航修正 ────────────────────────────────────────────
+
+  function polishHeader() {
+    var header = document.querySelector('.site-header');
+    if (header) {
+      header.classList.add('home-header');
+    }
+    document.querySelectorAll('.site-header nav a').forEach(function(link) {
+      var text = (link.textContent || '').trim();
+      var href = link.getAttribute('href') || '';
+      if (text === '源码' || /github\.com/i.test(href)) {
+        link.setAttribute('href', REPO_URL);
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+      }
+    });
+  }
+
+  // ── 初始化与事件 ────────────────────────────────────────
+
+  function parseInlineData() {
+    var node = $('demos-data');
+    if (!node) {
+      throw new Error('缺少首页数据块');
+    }
+    var raw = (node.textContent || '').trim();
+    if (!raw) {
+      throw new Error('首页数据为空');
+    }
+    var data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.categories) || data.categories.length === 0) {
+      throw new Error('首页数据格式不正确');
+    }
+    return data;
+  }
+
+  function showError(message) {
+    if (els.main) els.main.setAttribute('data-home-state', 'error');
+    state.ready = false;
+    state.busy = false;
+    var safe = esc(message || '数据加载失败，请刷新重试');
+    if (els.deck) {
+      els.deck.innerHTML = '<div class="home-error-panel" role="alert">' +
+        '<i class="ti ti-alert-triangle" aria-hidden="true"></i>' +
+        '<h2>实验卡片没能加载出来</h2>' +
+        '<p>' + safe + '</p>' +
+        '<a class="home-ghost-btn" href="">刷新重试</a>' +
+      '</div>';
+    }
+    if (els.drawBtn) els.drawBtn.disabled = true;
+    if (els.suits) els.suits.innerHTML = '<div class="home-inline-loading">主题暂时不可用</div>';
+    if (els.collectionBody) els.collectionBody.innerHTML = '<div class="home-inline-loading">收藏进度暂时不可用</div>';
+    if (els.cards) els.cards.innerHTML = '<div class="home-inline-loading">目录暂时不可用</div>';
+    if (els.filterTags) els.filterTags.innerHTML = '';
+  }
+
+  function bootstrapData() {
+    var data;
+    try {
+      data = parseInlineData();
+    } catch (error) {
+      showError(error && error.message ? error.message : '数据加载失败，请刷新重试');
+      return false;
+    }
+    state.data = data;
+    state.categories = data.categories;
+    state.demos = L.flattenDemos(data);
+    if (state.demos.length === 0) {
+      showError('实验数据为空，请刷新重试');
+      return false;
+    }
+    var bySlug = {};
+    state.demos.forEach(function(demo) { bySlug[demo.slug] = demo; });
+    state.demosBySlug = bySlug;
+
+    loadPlayed();
+
+    var stats = L.countStats(state.demos, state.categories);
+    document.querySelectorAll('[data-demo-total]').forEach(function(node) {
+      node.textContent = String(stats.total);
+    });
+    document.querySelectorAll('[data-category-total]').forEach(function(node) {
+      node.textContent = String(stats.categoryCount);
+    });
+    if (els.totalCount) els.totalCount.textContent = String(stats.total);
+
+    state.central = L.pickDailyRecommendation(state.demos, new Date());
+    state.deckMode = 'daily';
+    return true;
+  }
+
+  function bindEvents() {
+    if (els.drawBtn) {
+      els.drawBtn.addEventListener('click', drawRandom);
+    }
+
+    if (els.deck) {
+      els.deck.addEventListener('click', function(event) {
+        var peek = event.target.closest ? event.target.closest('.home-peek') : null;
+        if (!peek) return;
+        switchCentral(peek.getAttribute('data-peek-slug'));
+      });
+    }
+
+    if (els.suits) {
+      els.suits.addEventListener('click', function(event) {
+        var suit = event.target.closest ? event.target.closest('.home-suit') : null;
+        if (!suit) return;
+        var cat = suit.getAttribute('data-suit-category');
+        setCategory(cat, { clearQuery: true });
+        scrollToDirectory();
+      });
+    }
+
+    if (els.collectionJump) {
+      els.collectionJump.addEventListener('click', scrollToDirectory);
+    }
+
+    if (els.main) {
+      els.main.addEventListener('click', function(event) {
+        var actionEl = event.target.closest ? event.target.closest('[data-action]') : null;
+        if (!actionEl) return;
+        var action = actionEl.getAttribute('data-action');
+        if (action === 'draw-first') {
+          if (els.hero) {
+            els.hero.scrollIntoView({
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+              block: 'start'
+            });
+          }
+          drawRandom();
+        } else if (action === 'browse-directory') {
+          scrollToDirectory();
+        }
+      });
+    }
+
+    if (els.filterTags) {
+      els.filterTags.addEventListener('click', function(event) {
+        var tag = event.target.closest ? event.target.closest('[data-filter-category]') : null;
+        if (!tag) return;
+        setCategory(tag.getAttribute('data-filter-category'));
+      });
+    }
+
+    if (els.sort) {
+      els.sort.addEventListener('click', function(event) {
+        var btn = event.target.closest ? event.target.closest('.home-sort-btn') : null;
+        if (!btn) return;
+        var mode = btn.getAttribute('data-sort');
+        if (!mode) return;
+        state.sortMode = mode;
+        syncSortButtons();
+        renderDirectory();
+      });
+    }
+
+    if (els.search) {
+      els.search.addEventListener('input', function() {
+        state.query = els.search.value.trim();
+        renderDirectory();
+      });
+    }
+
+    if (els.searchClear) {
+      els.searchClear.addEventListener('click', function() {
+        state.query = '';
+        if (els.search) {
+          els.search.value = '';
+          els.search.focus();
+        }
+        renderDirectory();
+      });
+    }
+
+    if (els.clearFilters) {
+      els.clearFilters.addEventListener('click', clearAllFilters);
+    }
+
+    // 从首页点进 demo 即标记已玩（含 Cmd/Ctrl 点击新标签打开）
+    document.addEventListener('click', function(event) {
+      var link = event.target.closest ? event.target.closest('a[data-demo-slug]') : null;
+      if (!link) return;
+      recordPlayed(link.getAttribute('data-demo-slug'));
+    }, true);
+
+    document.addEventListener('auxclick', function(event) {
+      var link = event.target.closest ? event.target.closest('a[data-demo-slug]') : null;
+      if (!link) return;
+      recordPlayed(link.getAttribute('data-demo-slug'));
+    }, true);
+
+    document.addEventListener('keydown', function(event) {
+      if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 'k') {
+        event.preventDefault();
+        if (els.search) {
+          els.directory.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            block: 'start'
+          });
+          els.search.focus();
+        }
+        return;
+      }
+      if (event.key === 'Escape') {
+        if (state.query) {
+          event.preventDefault();
+          state.query = '';
+          if (els.search) {
+            els.search.value = '';
+            els.search.focus();
+          }
+          renderDirectory();
+        } else if (state.category !== 'all') {
+          event.preventDefault();
+          setCategory('all');
+        }
+      }
+    });
+  }
+
+  function cacheElements() {
+    els.main = $('homeMain');
+    els.hero = document.querySelector('.home-hero');
+    els.heroLabel = $('homeHeroLabel');
+    els.deck = $('homeDeck');
+    els.drawBtn = $('homeDrawBtn');
+    els.drawStatus = $('homeDrawStatus');
+    els.suits = $('homeSuits');
+    els.collectionBody = $('homeCollectionBody');
+    els.collectionJump = $('homeCollectionJump');
+    els.directory = $('categoriesContainer');
+    els.visibleCount = $('visibleCount');
+    els.totalCount = $('totalCount');
+    els.search = $('searchInput');
+    els.searchClear = $('searchClear');
+    els.sort = $('homeSort');
+    els.filterTags = $('filterTags');
+    els.noResults = $('noResults');
+    els.noResultsText = $('noResultsText');
+    els.clearFilters = $('clearFilters');
+    els.cards = $('homeCards');
+  }
+
+  function init() {
+    cacheElements();
+    polishHeader();
+    if (!bootstrapData()) {
+      bindEvents();
+      return;
+    }
+    state.ready = true;
+    ensureDateSortButton();
+    syncSortButtons();
+    renderDeck();
+    renderThemes();
+    renderCollection();
+    renderFilterTags();
+    renderDirectory();
+    bindEvents();
+    setDeckBusy(false);
+    if (els.main) els.main.setAttribute('data-home-state', 'ready');
+    setStatus('今日推荐：' + state.central.title);
+  }
+
+  if (document.readyState === 'complete') {
+    init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  }
+})();
