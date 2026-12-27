@@ -571,17 +571,19 @@
   }
 
   /**
-   * 按整箱各奖级原始占比，模拟扣减出「剩余 target 张」的箱子构成。
-   * 采用最大余数法把各奖级期望剩余张数取整，保证各行合计恰好等于 target；
-   * 不会修改传入的 prizes。结果只代表期望构成，不是真实开奖记录。
+   * 从整箱按各奖级原始张数不放回随机抽取 target 张，作为「剩余 target 张」的箱子构成
+   * （超几何抽样）：等价于把整箱随机抽走 total − target 张后剩下的构成。
+   * 每次调用结果可能不同，大奖可能已被抽走；不会修改传入的 prizes。
    * @param {Array<object>} prizes 整箱奖池
    * @param {number} [remaining] 目标剩余张数，缺省为整箱总数
    * @param {object} [options] 参数
    * @param {object} [options.lastPrize] 自定义 Last 赏奖品
+   * @param {Function} [options.rng] 随机数函数，返回 [0,1)，默认 Math.random
    * @returns {object} 抽奖箱状态（rows / remaining / initialRemaining / lastAwarded / lastPrize）
    */
   function createProportionalBox(prizes, remaining, options) {
     const opt = options || {};
+    const rng = typeof opt.rng === 'function' ? opt.rng : Math.random;
     const total = totalCards(prizes);
     const requested = remaining === undefined || remaining === null
       ? total
@@ -600,8 +602,7 @@
           fullCount: count,
           refPrice: nonNegative(row.refPrice),
           realValue: nonNegative(row.realValue),
-          allocated: 0,
-          remainder: 0
+          allocated: 0
         });
       });
     }
@@ -610,23 +611,33 @@
       if (target === sumFull) {
         entries.forEach((entry) => { entry.allocated = entry.fullCount; });
       } else {
-        let assigned = 0;
-        entries.forEach((entry) => {
-          const exact = (entry.fullCount * target) / sumFull;
-          entry.allocated = Math.floor(exact);
-          entry.remainder = exact - entry.allocated;
-          assigned += entry.allocated;
-        });
-        const order = entries.slice().sort((a, b) => {
-          if (b.remainder !== a.remainder) return b.remainder - a.remainder;
-          return a.rowIndex - b.rowIndex;
-        });
-        let left = target - assigned;
-        let cursor = 0;
-        while (left > 0 && order.length > 0) {
-          order[cursor % order.length].allocated += 1;
-          left -= 1;
-          cursor += 1;
+        const counts = entries.map((entry) => entry.fullCount);
+        let poolSize = sumFull;
+        for (let draw = 0; draw < target && poolSize > 0; draw++) {
+          const roll = rng();
+          const safeRoll = Number.isFinite(roll) ? Math.min(0.999999999999, Math.max(0, roll)) : 0;
+          let pick = Math.floor(safeRoll * poolSize);
+          let chosen = -1;
+          for (let i = 0; i < counts.length; i++) {
+            if (counts[i] <= 0) continue;
+            if (pick < counts[i]) {
+              chosen = i;
+              break;
+            }
+            pick -= counts[i];
+          }
+          if (chosen < 0) {
+            for (let i = counts.length - 1; i >= 0; i--) {
+              if (counts[i] > 0) {
+                chosen = i;
+                break;
+              }
+            }
+          }
+          if (chosen < 0) break;
+          counts[chosen] -= 1;
+          entries[chosen].allocated += 1;
+          poolSize -= 1;
         }
       }
     }

@@ -8,7 +8,7 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261227c">
+  <link rel="stylesheet" href="style.css?v=20261227d">
 </head>
 <body>
 <div class="container" id="top">
@@ -231,7 +231,7 @@
           <span>张</span>
         </label>
         <button type="button" class="btn btn-small" id="applyRemainingBtn">应用</button>
-        <p class="machine-note" id="setRemainingNote">设置规则：按整箱各奖级原始占比等比例保留（最大余数法取整），是模拟从整箱随机抽走后的期望构成，并非真实开奖记录。</p>
+        <p class="machine-note" id="setRemainingNote">设置规则：从整箱 9999 张中按各奖级原始张数不放回随机抽取指定张数作为剩余构成（超几何抽样），模拟真实随机抽走后的结果；每次应用结果可能不同，大奖可能已不在。</p>
         <p class="machine-error" id="setRemainingError" role="alert" hidden></p>
       </div>
       <div class="box-progress" aria-hidden="true"><div class="box-progress-fill" id="drawProgress"></div></div>
@@ -608,7 +608,7 @@
   <p class="noscript-note">本页的计算、图表与模拟抽奖需要启用 JavaScript。</p>
 </noscript>
 
-<script src="logic.js"></script>
-<script src="app.js?v=20261227c"></script>
+<script src="logic.js?v=20261227d"></script>
+<script src="app.js?v=20261227d"></script>
 </body>
 </html>

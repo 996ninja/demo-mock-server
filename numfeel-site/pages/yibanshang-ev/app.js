@@ -1818,7 +1818,7 @@
     const comp = L.calcBoxComposition(box);
     applyBoxState(box, {
       showMessage: true,
-      message: '已重置为剩余 ' + fmtNum(check.value) + ' 张（模拟构成）',
+      message: '已重置为剩余 ' + fmtNum(check.value) + ' 张（随机抽取模拟）',
       trackEvent: 'lottery_set_remaining',
       trackProps: { remaining: check.value, grand_present: comp.counts.grand > 0 }
     });

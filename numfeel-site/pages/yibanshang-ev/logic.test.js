@@ -311,7 +311,7 @@ assert(drawOneShort.lastAwarded === false && drawOneShort.box.remaining === 1, '
 const drawLastOne = L.drawFromBox(drawOneShort.box, 1, { rng: () => 0 });
 assert(drawLastOne.draws.length === 2 && drawLastOne.draws[1].isLast === true && drawLastOne.lastAwarded === true, 'Last 赏边界：抽走最后 1 张的抽数触发 Last 赏');
 
-/* ── 设置剩余张数：比例构成与校验 ───────────────────────── */
+/* ── 设置剩余张数：随机抽取构成与校验 ───────────────────── */
 
 assert(L.validateRemainingCount('1').ok === true && L.validateRemainingCount('1').value === 1, '剩余张数允许 1');
 assert(L.validateRemainingCount('9999').ok === true && L.validateRemainingCount('9999').value === 9999, '剩余张数允许 9999');
@@ -320,39 +320,94 @@ assert(L.validateRemainingCount('10000').ok === false, '剩余张数 10000 被�
 assert(L.validateRemainingCount('1.5').ok === false && L.validateRemainingCount('-2').ok === false, '剩余张数小数/负数被拒绝');
 assert(L.validateRemainingCount('').ok === false, '剩余张数空输入被拒绝');
 
-const propFull = L.createProportionalBox(prizes, 9999);
-assert(propFull.remaining === 9999 && boxCount(propFull, 'A') === 1 && boxCount(propFull, 'J') === 9691, 'R=9999 时比例构成与整箱完全一致');
-
-const prop500 = L.createProportionalBox(prizes, 500);
-assert(prop500.remaining === 500 && prop500.initialRemaining === 500, 'R=500 时箱内总数恰为 500');
-assert(prop500.rows.reduce((sum, row) => sum + row.count, 0) === 500, 'R=500 时各行数量之和等于 500');
-assert(prop500.rows.every((row) => Number.isInteger(row.count) && row.count > 0), 'R=500 时各行数量均为正整数');
-assert(boxCount(prop500, 'A') === 0, 'R=500 时 A 赏按期望比例（0.05 张）取整为 0 张');
-assert(boxCount(prop500, 'B') === 0 && boxCount(prop500, 'C-H') === 0, 'R=500 时鼠标档按期望比例取整为 0 张');
-assert(boxCount(prop500, 'I') === 15 && boxCount(prop500, 'J') === 485, 'R=500 时数据线按期望比例分配为 I 15 + J 485');
-prop500.rows.forEach((row) => {
-  const expected = ([1, 1, 6, 300, 9691][row.rowIndex] * 500) / 9999;
-  assert(Math.abs(row.count - expected) < 1, 'R=500 时 ' + row.level + ' 行数量贴近期望比例（' + row.count + ' vs ' + expected.toFixed(3) + '）');
+const propFull = L.createProportionalBox(prizes, 9999, {
+  rng: () => { throw new Error('R=9999 不应消耗随机数'); }
 });
+assert(propFull.remaining === 9999 && boxCount(propFull, 'A') === 1 && boxCount(propFull, 'J') === 9691, 'R=9999 时构成为完整整箱，不消耗随机数');
+assert(propFull.rows.reduce((sum, row) => sum + row.count, 0) === 9999, 'R=9999 时各行合计等于 9999');
 
-const prop269 = L.createProportionalBox(prizes, 269);
-assert(prop269.remaining === 269 && boxCount(prop269, 'A') === 0, 'R=269 时 A 赏按期望比例不在箱内');
-assert(boxCount(prop269, 'I') === 8 && boxCount(prop269, 'J') === 261, 'R=269 时构成为 I 8 + J 261');
+function assertProportionalInvariants(box, remaining, label) {
+  assert(box.remaining === remaining && box.initialRemaining === remaining, label + '：箱内总数等于 ' + remaining);
+  assert(box.rows.reduce((sum, row) => sum + row.count, 0) === remaining, label + '：各行数量之和等于 ' + remaining);
+  assert(
+    box.rows.every((row) => Number.isInteger(row.count) && row.count > 0 && row.count <= prizes[row.rowIndex].count),
+    label + '：各行均为正整数且不超过整箱原始张数'
+  );
+  assert(new Set(box.rows.map((row) => row.rowIndex)).size === box.rows.length, label + '：同一奖级不会重复出现');
+}
 
-const prop1 = L.createProportionalBox(prizes, 1);
-assert(prop1.remaining === 1 && prop1.rows.length === 1 && prop1.rows[0].role === 'cable', 'R=1 时只保留 1 张数据线且不会崩溃');
+const prop500 = L.createProportionalBox(prizes, 500, { rng: L.createRng(20261227) });
+assertProportionalInvariants(prop500, 500, 'R=500 固定 RNG');
+const prop500Repeat = L.createProportionalBox(prizes, 500, { rng: L.createRng(20261227) });
+const prop500Other = L.createProportionalBox(prizes, 500, { rng: L.createRng(20261228) });
+assert(
+  JSON.stringify(prop500.rows) === JSON.stringify(prop500Repeat.rows),
+  '相同随机种子下随机剩余构成可复现'
+);
+assert(
+  JSON.stringify(prop500.rows) !== JSON.stringify(prop500Other.rows),
+  '不同随机种子下随机剩余构成通常不同'
+);
 
-const prop5000 = L.createProportionalBox(prizes, 5000);
-assert(prop5000.remaining === 5000 && boxCount(prop5000, 'A') === 1, 'R=5000 时 A 赏期望 0.5 张，按最大余数保留 1 张');
-assert(prop5000.rows.reduce((sum, row) => sum + row.count, 0) === 5000, 'R=5000 时各行合计仍精确等于 5000');
+const prop269 = L.createProportionalBox(prizes, 269, { rng: L.createRng(269) });
+assertProportionalInvariants(prop269, 269, 'R=269 固定 RNG');
+
+const prop1 = L.createProportionalBox(prizes, 1, { rng: () => 0.999999 });
+assert(prop1.remaining === 1 && prop1.rows.length === 1 && prop1.rows[0].count === 1 && prop1.rows[0].role === 'cable', 'R=1 时只保留 1 张原始奖券且不会崩溃');
+
+const prop5000 = L.createProportionalBox(prizes, 5000, { rng: L.createRng(5000) });
+assertProportionalInvariants(prop5000, 5000, 'R=5000 固定 RNG');
+assert(
+  prop5000.rows.every((row) => row.count <= ([1, 1, 6, 300, 9691][row.rowIndex])),
+  'R=5000 时各奖级数量均不超过整箱原始张数（含 A 赏最多 1 张）'
+);
+
+const propEmpty = L.createProportionalBox(prizes, 0, { rng: () => 0 });
+assert(propEmpty.remaining === 0 && propEmpty.rows.length === 0, 'R=0 时安全返回空箱');
 
 const propTinyLast = L.createProportionalBox(tinyPrizes, 3, {
+  rng: L.createRng(3),
   lastPrize: { level: 'Last', name: '自定 Last', refPrice: 8888, realValue: 6000, role: 'last' }
 });
+assert(propTinyLast.remaining === 3 && propTinyLast.initialRemaining === 3, '小奖池 R=3 时总数正确');
 const propTinyDraw = L.drawFromBox(propTinyLast, 3, { rng: L.createRng(3) });
-assert(propTinyDraw.regularDrawn === 3 && propTinyLast.remaining === 3, '比例构成箱可按设置张数抽完');
-assert(propTinyDraw.lastAwarded === true && propTinyDraw.draws.filter((item) => item.isLast).length === 1, '比例构成箱抽空时 Last 赏边界同样生效且只发一次');
-assert(propTinyDraw.draws[propTinyDraw.draws.length - 1].realValue === 6000, '比例构成箱保留自定义 Last 赏估值');
+assert(propTinyDraw.regularDrawn === 3 && propTinyDraw.box.remaining === 0, '随机构成箱可按设置张数抽完');
+assert(
+  propTinyDraw.draws.length === 4 && propTinyDraw.lastAwarded === true &&
+  propTinyDraw.draws.filter((item) => item.isLast).length === 1,
+  '随机构成箱抽空时 Last 赏边界同样生效且只发一次'
+);
+assert(propTinyDraw.draws[propTinyDraw.draws.length - 1].realValue === 6000, '随机构成箱保留自定义 Last 赏估值');
+
+const propOneTiny = L.createProportionalBox(tinyPrizes, 1, { rng: () => 0.999999 });
+const propOneTinyDraw = L.drawFromBox(propOneTiny, 1, { rng: () => 0 });
+assert(
+  propOneTinyDraw.regularDrawn === 1 && propOneTinyDraw.box.remaining === 0 &&
+  propOneTinyDraw.lastAwarded === true && propOneTinyDraw.draws.length === 2 &&
+  propOneTinyDraw.draws[1].isLast === true,
+  '设置剩余 1 张时抽走最后 1 张立即触发 Last 赏'
+);
+
+const retentionCases = [
+  { remaining: 269, tolerance: 0.025 },
+  { remaining: 5000, tolerance: 0.08 },
+  { remaining: 8000, tolerance: 0.08 }
+];
+const statTrials = 1000;
+retentionCases.forEach(({ remaining, tolerance }) => {
+  const rng = L.createRng(20261227 + remaining);
+  let retained = 0;
+  for (let trial = 0; trial < statTrials; trial++) {
+    const box = L.createProportionalBox(prizes, remaining, { rng });
+    if (boxCount(box, 'A') > 0) retained += 1;
+  }
+  assertClose(
+    retained / statTrials,
+    remaining / 9999,
+    tolerance,
+    '超几何抽样 A 赏留存频率近似 R/9999（R=' + remaining + '，' + statTrials + ' 次抽样）'
+  );
+});
 
 const compDefault = L.calcBoxComposition(simBox);
 assert(compDefault.total === 9983 && compDefault.counts.cable === 9975 && compDefault.counts.mousePlus === 8 && compDefault.counts.grand === 1, 'calcBoxComposition 汇总初始构成：数据线 9975 / 鼠标以上 8（含 A）/ A 1');
