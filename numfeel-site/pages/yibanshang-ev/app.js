@@ -29,13 +29,24 @@
     simSignature: '',
     simSeed: 0,
     toastTimer: null,
-    lastSummary: null
+    lastSummary: null,
+    lottery: {
+      prizes: [],
+      box: null,
+      lastPrize: null,
+      tiers: [],
+      history: [],
+      busy: false,
+      timers: [],
+      idleEl: null,
+      displayed: { drawCount: 0, spent: 0, realValue: 0, net: 0 }
+    }
   };
 
   const PRESETS = {
     default: { remaining: null, grandPresent: true, price: 200, lastValue: 16000 },
     500: { remaining: 500, grandPresent: true },
-    270: { remaining: 270, grandPresent: true },
+    269: { remaining: 269, grandPresent: true },
     200: { remaining: 200, grandPresent: true },
     'no-grand': { remaining: 500, grandPresent: false }
   };
@@ -63,6 +74,7 @@
   function cacheElements() {
     const ids = [
       'heroRef', 'heroReal', 'heroThreshold', 'heroLeak',
+      'heroRemaining', 'heroRemainingBar',
       'poolSummary', 'prizeRows', 'addRowBtn', 'lastValueInput',
       'priceInput', 'remainingInput', 'remainingTotal', 'grandPresent',
       'resetBtn', 'presets', 'paramWarning', 'currentState',
@@ -71,16 +83,21 @@
       'probCable', 'probMouse', 'probGrand', 'probCableBar', 'probMouseBar', 'probGrandBar',
       'thresholdTag', 'thresholdFormula', 'thresholdValue', 'thresholdDetail',
       'thresholdCalc', 'thresholdState',
-      'leakValue', 'leakDetail', 'leakCopy',
+      'leakValue', 'leakDetail', 'leakFormula', 'leakCopy',
       'buyoutChart', 'buyoutFallback', 'buyoutCurrentRemaining', 'buyoutCapStatus',
       'buyoutCurrentProfit', 'buyoutCurrentProfitNote', 'buyoutBreakeven', 'buyoutBreakevenNote',
       'simulateBtn', 'simChart', 'simPlaceholder', 'simFallback', 'simNote', 'simStats',
       'simMean', 'simStd', 'simVar', 'simRange', 'simProfitRate', 'simSeedNote',
+      'drawRemaining', 'drawProgress', 'simResetBtn', 'drawStage', 'drawIdle',
+      'drawVerdict', 'drawHint', 'cableWall', 'cableWallSummary',
+      'simDrawCount', 'simSpent', 'simRealTotal', 'simNet', 'simLedger', 'simLedgerTotal',
+      'simCableBar', 'simRatioNote', 'simLastNote',
       'conclusionLine', 'conclusionSupport', 'copyBtn', 'toast'
     ];
     ids.forEach((id) => { els[id] = $(id); });
     els.viewButtons = Array.from(document.querySelectorAll('.toggle-btn[data-view]'));
     els.presetButtons = Array.from(document.querySelectorAll('.preset-btn[data-preset]'));
+    els.drawButtons = Array.from(document.querySelectorAll('[data-draw]'));
   }
 
   /* ── 格式化 ─────────────────────────────────────────── */
@@ -126,12 +143,49 @@
 
   function fmtThreshold(value) {
     if (!Number.isFinite(value)) return '无上限';
-    if (value <= 0) return '0 张';
-    return String(Math.round(value));
+    if (value <= 0) return '0';
+    return String(Math.floor(value));
   }
 
   function escapeText(text) {
     return String(text == null ? '' : text);
+  }
+
+  function getTierAssets(row) {
+    const role = row && row.role === 'last' ? 'last' : (row && row.role === 'grand' ? 'grand' : (L.getRowRole(row) || 'cable'));
+    const level = String(row && row.level != null ? row.level : '').trim().toUpperCase();
+    const name = String(row && row.name != null ? row.name : '');
+    if (role === 'last') return ['assets/last-iphone.jpg'];
+    if (role === 'grand') return ['assets/a-macstudio.jpg'];
+    if (role === 'cable') return ['assets/cable.jpg'];
+    if (level === 'B') return ['assets/b-mouse.jpg'];
+    if (level.indexOf('C') !== -1 || /GPW/i.test(name)) {
+      return ['assets/mouse-black.jpg', 'assets/mouse-white.jpg', 'assets/mouse-pink.jpg'];
+    }
+    return ['assets/b-mouse.jpg'];
+  }
+
+  function getCardImage(item, index) {
+    if (item.isLast || item.role === 'last') return 'assets/last-iphone.jpg';
+    if (item.role === 'grand') return 'assets/a-macstudio.jpg';
+    if (item.role === 'cable') return 'assets/cable.jpg';
+    if (String(item.level || '').trim().toUpperCase() === 'B') return 'assets/b-mouse.jpg';
+    const palette = ['assets/mouse-black.jpg', 'assets/mouse-white.jpg', 'assets/mouse-pink.jpg'];
+    return palette[Math.abs((index || 0) + state.lottery.history.length) % palette.length];
+  }
+
+  function makeThumbSet(row) {
+    const assets = getTierAssets(row);
+    const wrap = document.createElement('span');
+    wrap.className = 'thumb-set' + (assets.length > 1 ? ' is-multi' : '');
+    assets.forEach((src) => {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.loading = 'lazy';
+      wrap.appendChild(img);
+    });
+    return wrap;
   }
 
   function showToast(message) {
@@ -198,6 +252,15 @@
       const rowEl = document.createElement('div');
       rowEl.className = 'prize-row';
       rowEl.dataset.index = String(index);
+
+      const thumbCell = document.createElement('div');
+      thumbCell.className = 'cell cell-thumb';
+      const thumbLabel = document.createElement('span');
+      thumbLabel.className = 'cell-label';
+      thumbLabel.textContent = '图';
+      thumbCell.appendChild(thumbLabel);
+      thumbCell.appendChild(makeThumbSet(row));
+      rowEl.appendChild(thumbCell);
 
       rowEl.appendChild(makeCell('cell-level', '奖级', makeInput(row, index, 'level', 'text', {
         maxlength: '24',
@@ -457,7 +520,7 @@
           ctx.font = '600 10px "SFMono-Regular", "Menlo", "Consolas", monospace';
           ctx.textBaseline = 'top';
           ctx.textAlign = tx > area.right - 80 ? 'right' : 'left';
-          ctx.fillText('阈值 ' + Math.round(raw), tx + (tx > area.right - 80 ? -5 : 5), area.top + 17);
+          ctx.fillText('阈值 ' + Math.floor(raw), tx + (tx > area.right - 80 ? -5 : 5), area.top + 17);
         }
       }
       ctx.restore();
@@ -825,17 +888,18 @@
     if (els.remainingInput) els.remainingInput.max = String(Math.max(1, total));
 
     // 顶部快照
+    const grandCount = grandAvailable ? prob.counts.grand : 0;
     const thresholdRaw = L.calcThreshold(prizes, price);
     const thresholdUsable = grandAvailable && total > 0 && price > 0 && Number.isFinite(thresholdRaw) && thresholdRaw > 0;
     const thresholdCards = thresholdUsable ? Math.max(0, Math.floor(thresholdRaw)) : 0;
-    const leak = thresholdUsable ? L.calcLeakProbability(total, thresholdCards) : null;
+    const leak = thresholdUsable ? L.calcLeakProbability(total, thresholdCards, grandCount) : null;
 
     if (els.heroRef) els.heroRef.textContent = total > 0 ? fmtHeroMoney(exp.ref) : '—';
     if (els.heroReal) els.heroReal.textContent = total > 0 ? fmtHeroMoney(exp.real) : '—';
     if (els.heroThreshold) {
       els.heroThreshold.textContent = !grandAvailable
         ? '—'
-        : (thresholdUsable ? (Number.isFinite(thresholdRaw) ? '≈ ' + fmtThreshold(thresholdRaw) + ' 张' : '无上限') : '—');
+        : (thresholdUsable ? (Number.isFinite(thresholdRaw) ? '≤ ' + fmtThreshold(thresholdRaw) + ' 张' : '无上限') : '—');
     }
     if (els.heroLeak) {
       els.heroLeak.textContent = !grandAvailable
@@ -877,6 +941,11 @@
     if (els.thresholdFormula) {
       els.thresholdFormula.innerHTML = 'R = (V − k·v<sub>c</sub>) / (c − v<sub>c</sub>)';
     }
+    if (els.leakFormula) {
+      els.leakFormula.textContent = grandCount > 1
+        ? 'P(至少 1 张 A 仍在) = 1 − C(N−R, ' + grandCount + ') / C(N, ' + grandCount + ')'
+        : 'P(A 仍在) = C(N−1, R−1) / C(N, R) = R / N';
+    }
     if (!grandAvailable) {
       if (els.thresholdTag) els.thresholdTag.textContent = 'A 已不在';
       if (els.thresholdValue) els.thresholdValue.textContent = '不适用';
@@ -910,7 +979,7 @@
         els.thresholdState.textContent = '当前票价不高于最低档底价，任意剩余张数下期望都不低于票价。';
         els.thresholdState.className = 'threshold-state is-good';
       }
-      if (els.leakValue) els.leakValue.textContent = fmtPct(L.calcLeakProbability(total, total), 1);
+      if (els.leakValue) els.leakValue.textContent = fmtPct(L.calcLeakProbability(total, total, grandCount), 1);
       if (els.leakDetail) els.leakDetail.textContent = fmtNum(total) + ' / ' + fmtNum(total);
       if (els.leakCopy) els.leakCopy.textContent = '门槛覆盖整箱，A 赏在整箱未动时必然还在。';
     } else if (thresholdRaw <= 0) {
@@ -927,11 +996,11 @@
       if (els.leakCopy) els.leakCopy.textContent = '没有可等待的划算窗口，等漏概率为 0。';
     } else {
       const cards = Math.max(0, Math.floor(thresholdRaw));
-      const leakProb = L.calcLeakProbability(total, cards);
-      if (els.thresholdTag) els.thresholdTag.textContent = 'A 还在前提';
-      if (els.thresholdValue) els.thresholdValue.textContent = '≈ ' + fmtThreshold(thresholdRaw) + ' 张';
+      const leakProb = L.calcLeakProbability(total, cards, grandCount);
+      if (els.thresholdTag) els.thresholdTag.textContent = grandCount > 1 ? 'A 还在前提 · ' + grandCount + ' 张' : 'A 还在前提';
+      if (els.thresholdValue) els.thresholdValue.textContent = '≤ ' + fmtThreshold(thresholdRaw) + ' 张';
       if (els.thresholdDetail) {
-        els.thresholdDetail.textContent = '精确 ' + thresholdRaw.toFixed(1) + ' 张 · 整数门槛 ≤ ' + cards + ' 张';
+        els.thresholdDetail.textContent = '精确 ' + thresholdRaw.toFixed(2) + ' 张 · 整数门槛 ≤ ' + cards + ' 张';
       }
       if (els.thresholdCalc) {
         els.thresholdCalc.textContent = '(' + fmtNum(premium.value) + ' − ' + premium.count + '×' + fmtNum(vc) + ') / (' + fmtNum(price) + ' − ' + fmtNum(vc) + ') = ' + thresholdRaw.toFixed(2);
@@ -948,9 +1017,13 @@
         }
       }
       if (els.leakValue) els.leakValue.textContent = fmtPct(leakProb, 1);
-      if (els.leakDetail) els.leakDetail.textContent = cards + ' / ' + fmtNum(total);
+      if (els.leakDetail) {
+        els.leakDetail.textContent = cards + ' / ' + fmtNum(total) + (grandCount > 1 ? ' · ' + grandCount + ' 张 A' : '');
+      }
       if (els.leakCopy) {
-        els.leakCopy.textContent = '从整箱随机消耗到只剩 ' + cards + ' 张时，A 赏仍留在箱内的概率只有约 ' + fmtPct(leakProb, 1) + '。划算窗口出现时，大奖大多数时候早已被抽走。';
+        els.leakCopy.textContent = grandCount > 1
+          ? '从整箱随机消耗到只剩 ' + cards + ' 张时，至少 1 张 A 赏仍留在箱内的概率约 ' + fmtPct(leakProb, 1) + '。划算窗口出现时，大奖大多数时候早已被抽走。'
+          : '从整箱随机消耗到只剩 ' + cards + ' 张时，A 赏仍留在箱内的概率只有约 ' + fmtPct(leakProb, 1) + '。划算窗口出现时，大奖大多数时候早已被抽走。';
       }
     }
 
@@ -1044,9 +1117,12 @@
     }
     if (els.conclusionSupport) {
       if (grandAvailable && thresholdUsable) {
-        els.conclusionSupport.textContent = '在 A 赏仍在的前提下，剩余张数要降到约 ' + fmtThreshold(thresholdRaw) +
-          ' 张以下，单抽期望才回到 ' + fmtMoney(price) + ' 以上；而箱子自然消耗到 ' + thresholdCards +
-          ' 张时，A 赏仍留在箱内的概率只有 ' + safeLeakText + '。再加上单次包尾上限 200 张，这个窗口既窄又难抓。';
+        const grandText = grandCount > 1
+          ? '至少 1 张 A 赏仍留在箱内的概率'
+          : 'A 赏仍留在箱内的概率';
+        els.conclusionSupport.textContent = '在 A 赏仍在的前提下，剩余张数要降到 ' + thresholdCards +
+          ' 张及以下，单抽期望才回到 ' + fmtMoney(price) + ' 以上；而箱子自然消耗到 ' + thresholdCards +
+          ' 张时，' + grandText + '只有 ' + safeLeakText + '。再加上单次包尾上限 200 张，这个窗口既窄又难抓。';
       } else if (grandAvailable) {
         els.conclusionSupport.textContent = '按当前参数，奖池没有形成正的划算窗口；单抽期望始终低于票价，或票价不高于最低档底价。';
       } else {
@@ -1061,6 +1137,7 @@
       price,
       lastValue,
       grandPresent: grandAvailable,
+      grandCount,
       thresholdRaw,
       thresholdUsable,
       thresholdCards,
@@ -1075,6 +1152,468 @@
     if (state.simResult && sig !== state.simSignature) {
       clearSimulation();
     }
+  }
+
+  /* ── 模拟抽奖（B 站箱子） ───────────────────────────── */
+
+  function clearLotteryTimers() {
+    state.lottery.timers.forEach((timer) => clearTimeout(timer));
+    state.lottery.timers = [];
+  }
+
+  function animateNumber(el, from, to, formatter) {
+    if (!el) return;
+    if (reduceMotion || !Number.isFinite(from) || !Number.isFinite(to) || from === to) {
+      if (el._raf) {
+        cancelAnimationFrame(el._raf);
+        el._raf = 0;
+      }
+      el.textContent = formatter(to);
+      return;
+    }
+    if (el._raf) cancelAnimationFrame(el._raf);
+    const start = performance.now();
+    const duration = 420;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = formatter(from + (to - from) * eased);
+      if (t < 1) {
+        el._raf = requestAnimationFrame(step);
+      } else {
+        el._raf = 0;
+        el.textContent = formatter(to);
+      }
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
+  function getLotterySummary() {
+    return L.summarizeDrawHistory(state.lottery.history, L.DEFAULT_PRICE);
+  }
+
+  function getCableStreak() {
+    const history = state.lottery.history;
+    let streak = 0;
+    for (let i = history.length - 1; i >= 0; i--) {
+      const item = history[i];
+      if (!item || item.isLast) continue;
+      if (item.role === 'cable') {
+        streak += 1;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function updateLotteryRemaining() {
+    const box = state.lottery.box;
+    const remaining = box ? box.remaining : 0;
+    const pct = L.DEFAULT_REMAINING > 0
+      ? Math.max(0, Math.min(100, (remaining / L.DEFAULT_REMAINING) * 100))
+      : 0;
+    if (els.drawRemaining) els.drawRemaining.textContent = fmtNum(remaining);
+    if (els.drawProgress) els.drawProgress.style.width = pct.toFixed(3) + '%';
+    if (els.heroRemaining) els.heroRemaining.textContent = fmtNum(remaining);
+    if (els.heroRemainingBar) els.heroRemainingBar.style.width = pct.toFixed(3) + '%';
+  }
+
+  function updateLotteryButtons() {
+    const box = state.lottery.box;
+    const remaining = box ? box.remaining : 0;
+    els.drawButtons.forEach((btn) => {
+      const n = Number(btn.dataset.draw) || 1;
+      btn.disabled = state.lottery.busy || remaining < n;
+    });
+    if (els.simResetBtn) els.simResetBtn.disabled = false;
+  }
+
+  function setCounterText(el, value, formatter, animate) {
+    if (!el) return;
+    const hasPrev = el.dataset.value !== undefined;
+    const prev = hasPrev ? Number(el.dataset.value) : 0;
+    el.dataset.value = String(value);
+    if (animate && !reduceMotion && hasPrev && prev !== value) {
+      animateNumber(el, prev, value, formatter);
+      el.classList.remove('is-bump');
+      void el.offsetWidth;
+      el.classList.add('is-bump');
+    } else {
+      if (el._raf) {
+        cancelAnimationFrame(el._raf);
+        el._raf = 0;
+      }
+      el.textContent = formatter(value);
+    }
+  }
+
+  function updateLotteryCounters(summary, animate) {
+    setCounterText(els.simDrawCount, summary.regularCount, (v) => fmtNum(Math.round(v)), animate);
+    setCounterText(els.simSpent, summary.spent, (v) => fmtMoney(Math.round(v)), animate);
+    setCounterText(els.simRealTotal, summary.realValueTotal, (v) => fmtMoney(Math.round(v)), animate);
+    setCounterText(els.simNet, summary.net, (v) => fmtSignedMoney(Math.round(v)), animate);
+    if (els.simNet) {
+      els.simNet.classList.toggle('is-neg', summary.net < 0);
+      els.simNet.classList.toggle('is-pos', summary.net > 0);
+    }
+  }
+
+  function updateLotteryMeta(summary) {
+    const streak = getCableStreak();
+    if (els.simLedgerTotal) els.simLedgerTotal.textContent = '合计 ' + fmtMoney(summary.realValueTotal);
+    if (els.simCableBar) {
+      const width = summary.regularCount > 0 ? summary.cableRatio * 100 : 99.92;
+      els.simCableBar.style.width = Math.max(1, Math.min(100, width)).toFixed(2) + '%';
+    }
+    if (els.simRatioNote) {
+      els.simRatioNote.textContent = summary.regularCount > 0
+        ? '你抽的 ' + fmtNum(summary.regularCount) + ' 发里，数据线 ' + fmtNum(summary.cableCount) + ' 根（' + fmtPct(summary.cableRatio, 1) +
+          '），鼠标以上 ' + fmtNum(summary.mousePlusCount) + ' 张；整箱理论数据线 99.92%。'
+        : '整箱理论：数据线 99.92%，鼠标以上 0.08%，A 赏 0.01%。';
+    }
+    if (els.cableWallSummary) {
+      if (summary.regularCount > 0) {
+        els.cableWallSummary.textContent = '已抽 ' + fmtNum(summary.regularCount) + ' 发 · 数据线 ' + fmtNum(summary.cableCount) +
+          ' 根（' + fmtPct(summary.cableRatio, 1) + '）' + (streak > 1 ? ' · 连续 ' + fmtNum(streak) + ' 张数据线' : '');
+      } else {
+        els.cableWallSummary.textContent = '还没抽，先空着';
+      }
+    }
+    if (els.simLastNote) {
+      if (summary.lastCount > 0) {
+        els.simLastNote.textContent = 'Last 赏：预售 iPhone 已随最后一抽到手（真实估值 ¥16,000）。';
+        els.simLastNote.classList.add('is-won');
+      } else {
+        els.simLastNote.textContent = 'Last 赏：预售 iPhone（真实估值 ¥16,000）——还在箱底，抽空最后一张才送。';
+        els.simLastNote.classList.remove('is-won');
+      }
+    }
+  }
+
+  function renderLotteryLedger(summary) {
+    const wrap = els.simLedger;
+    if (!wrap) return;
+    if (!state.lottery.history.length) {
+      const p = document.createElement('p');
+      p.className = 'ledger-empty';
+      p.textContent = '还没出手，奖品清单是空的。';
+      wrap.replaceChildren(p);
+      return;
+    }
+    const groups = new Map();
+    state.lottery.history.forEach((item) => {
+      const key = item.isLast ? 'last' : ('r' + item.rowIndex);
+      let group = groups.get(key);
+      if (!group) {
+        group = { item, count: 0 };
+        groups.set(key, group);
+      }
+      group.count += 1;
+    });
+    const order = state.lottery.tiers.map((tier) => 'r' + tier.rowIndex);
+    const entries = Array.from(groups.entries()).sort((a, b) => {
+      const ai = a[0] === 'last' ? 9999 : order.indexOf(a[0]);
+      const bi = b[0] === 'last' ? 9999 : order.indexOf(b[0]);
+      return ai - bi;
+    });
+    const frag = document.createDocumentFragment();
+    entries.forEach(([, group]) => {
+      const item = group.item;
+      const row = document.createElement('div');
+      row.className = 'ledger-row' + (item.isLast ? ' is-last' : '') + (item.role === 'grand' ? ' is-grand' : '');
+      const thumb = document.createElement('span');
+      thumb.className = 'ledger-thumb';
+      const img = document.createElement('img');
+      img.src = getTierAssets(item)[0];
+      img.alt = '';
+      thumb.appendChild(img);
+      const info = document.createElement('span');
+      info.className = 'ledger-info';
+      const title = document.createElement('strong');
+      title.textContent = (item.isLast ? 'Last 赏' : (item.level + ' 赏')) + ' ' + item.name;
+      const sub = document.createElement('small');
+      sub.textContent = '×' + group.count + ' · 真实估值 ' + fmtMoney(item.realValue) + ' / 件';
+      info.appendChild(title);
+      info.appendChild(sub);
+      const amount = document.createElement('b');
+      amount.className = 'num';
+      amount.textContent = fmtMoney(group.count * item.realValue);
+      row.appendChild(thumb);
+      row.appendChild(info);
+      row.appendChild(amount);
+      frag.appendChild(row);
+    });
+    wrap.replaceChildren(frag);
+  }
+
+  function appendWallTile(item, animate) {
+    const wall = els.cableWall;
+    if (!wall) return;
+    const tile = document.createElement('span');
+    const rare = item.isLast || item.role !== 'cable';
+    tile.className = 'wall-tile' + (rare ? ' is-rare' : '') +
+      (item.isLast ? ' is-last' : '') +
+      (item.role === 'grand' ? ' is-grand' : '') +
+      (animate && !reduceMotion ? ' is-new' : '');
+    if (item.isLast) {
+      tile.textContent = 'Last';
+    } else if (item.role === 'grand') {
+      tile.textContent = 'A';
+    } else if (rare) {
+      tile.textContent = String(item.level || 'M');
+    } else {
+      const img = document.createElement('img');
+      img.src = 'assets/cable.jpg';
+      img.alt = '';
+      tile.appendChild(img);
+    }
+    wall.insertBefore(tile, wall.firstChild);
+    while (wall.children.length > 72) wall.removeChild(wall.lastElementChild);
+  }
+
+  function buildDrawCard(item, index) {
+    const card = document.createElement('div');
+    card.className = 'draw-card';
+    card.dataset.role = item.role || 'cable';
+    if (item.isLast) card.dataset.last = 'true';
+    const inner = document.createElement('div');
+    inner.className = 'draw-card-inner';
+    const back = document.createElement('div');
+    back.className = 'draw-card-face draw-card-back';
+    const stamp = document.createElement('span');
+    stamp.className = 'back-stamp';
+    stamp.textContent = '赏';
+    const word = document.createElement('span');
+    word.className = 'back-word';
+    word.textContent = 'B 站一番赏';
+    back.appendChild(stamp);
+    back.appendChild(word);
+
+    const front = document.createElement('div');
+    front.className = 'draw-card-face draw-card-front';
+    const tier = document.createElement('span');
+    tier.className = 'card-tier';
+    tier.textContent = item.isLast ? 'LAST 赏' : (item.level + ' 赏');
+    const media = document.createElement('div');
+    media.className = 'card-media';
+    const img = document.createElement('img');
+    img.src = getCardImage(item, index + state.lottery.history.length);
+    img.alt = (item.isLast ? 'Last 赏 ' : (item.level + ' 赏 ')) + item.name;
+    media.appendChild(img);
+    const name = document.createElement('span');
+    name.className = 'card-name';
+    name.textContent = item.name;
+    const val = document.createElement('span');
+    val.className = 'card-val num';
+    val.textContent = '估值 ' + fmtMoney(item.realValue);
+    front.appendChild(tier);
+    front.appendChild(media);
+    front.appendChild(name);
+    front.appendChild(val);
+
+    inner.appendChild(back);
+    inner.appendChild(front);
+    card.appendChild(inner);
+    return card;
+  }
+
+  function renderDrawVerdict(result) {
+    if (!els.drawVerdict) return;
+    const regular = result.draws.filter((item) => !item.isLast);
+    const hasLast = result.draws.some((item) => item.isLast);
+    const hasGrand = regular.some((item) => item.role === 'grand');
+    const mice = regular.filter((item) => item.role !== 'cable' && item.role !== 'grand' && item.role !== 'last');
+    const cableCount = regular.filter((item) => item.role === 'cable').length;
+    const gain = result.draws.reduce((sum, item) => sum + (Number(item.realValue) || 0), 0);
+    let title = '';
+    let sub = '';
+    let cls = 'draw-verdict';
+
+    if (hasLast && hasGrand) {
+      title = '清箱！A 赏 Mac Studio + Last 赏 iPhone 一起落袋';
+      sub = '最后 ' + regular.length + ' 张全部抽完，Last 赏跟着最后一抽免费送；这一把真实估值 +' + fmtMoney(gain) + '。';
+      cls += ' is-jackpot';
+    } else if (hasLast) {
+      title = '清箱！Last 赏 iPhone 到手';
+      sub = '抽走最后一张，额外拿到 Last 赏（真实估值 ¥16,000）；这一把共 '+ regular.length + ' 张，真实估值 +' + fmtMoney(gain) + '。';
+      cls += ' is-jackpot';
+    } else if (hasGrand) {
+      title = 'A 赏！Mac Studio 到手';
+      sub = '0.01% 的那张被你摸出来了，真实估值 +' + fmtMoney(gain) + (cableCount ? '；另外 ' + cableCount + ' 张还是数据线。' : '。');
+      cls += ' is-jackpot';
+    } else if (mice.length > 0) {
+      const mouseNames = Array.from(new Set(mice.map((item) => (item.level ? item.level + ' 赏 ' : '') + item.name))).join('、');
+      title = '抽到鼠标 ×' + mice.length;
+      sub = mouseNames + '；这一把真实估值 +' + fmtMoney(gain) + (cableCount ? '，另外 ' + cableCount + ' 张是数据线。' : '。');
+      cls += ' is-mouse';
+    } else {
+      title = cableCount === 1 ? '又是 1 根数据线' : '全是数据线 ×' + cableCount;
+      sub = cableCount === 1
+        ? '整箱 99.92% 都是线，下一发大概率还是。'
+        : cableCount + ' 张里 0 张鼠标以上——整箱 99.92% 都是线，这才是常态。';
+      cls += ' is-cables';
+    }
+
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    const span = document.createElement('span');
+    span.textContent = sub;
+    els.drawVerdict.replaceChildren(strong, span);
+    els.drawVerdict.className = cls;
+    els.drawVerdict.hidden = false;
+  }
+
+  function finalizeDraw(result) {
+    const summary = getLotterySummary();
+    state.lottery.busy = false;
+    updateLotteryCounters(summary, true);
+    updateLotteryMeta(summary);
+    renderLotteryLedger(summary);
+    updateLotteryRemaining();
+    updateLotteryButtons();
+    renderDrawVerdict(result);
+    if (els.drawStage) {
+      const rare = result.draws.some((item) => item.isLast || item.role === 'grand');
+      els.drawStage.classList.toggle('is-jackpot', rare);
+    }
+  }
+
+  function performDraw(requested) {
+    if (!L || state.lottery.busy) return;
+    const box = state.lottery.box;
+    if (!box) return;
+    if (box.remaining <= 0) {
+      showToast('箱子已经空了，点「重开一箱」再抽');
+      return;
+    }
+    const count = requested === 3 || requested === 5 ? requested : 1;
+    if (box.remaining < count) {
+      showToast('箱底只剩 ' + fmtNum(box.remaining) + ' 张，先抽小一点的连抽');
+      return;
+    }
+    const result = L.drawFromBox(box, count, { rng: Math.random });
+    if (!result.regularDrawn) return;
+    state.lottery.box = result.box;
+    state.lottery.history.push(...result.draws);
+    state.lottery.busy = true;
+    clearLotteryTimers();
+    updateLotteryRemaining();
+    updateLotteryButtons();
+    if (els.drawVerdict) {
+      els.drawVerdict.hidden = true;
+      els.drawVerdict.textContent = '';
+      els.drawVerdict.className = 'draw-verdict';
+    }
+    const stage = els.drawStage;
+    if (stage) {
+      stage.classList.remove('is-jackpot');
+      stage.dataset.count = String(result.draws.length);
+      const cards = result.draws.map((item, index) => buildDrawCard(item, index));
+      stage.replaceChildren(...cards);
+      if (reduceMotion) {
+        cards.forEach((card, index) => {
+          card.classList.add('is-revealed');
+          if (result.draws[index].isLast || result.draws[index].role === 'grand') card.classList.add('is-jackpot');
+        });
+        result.draws.forEach((item) => appendWallTile(item, false));
+        finalizeDraw(result);
+      } else {
+        let index = 0;
+        const revealNext = () => {
+          if (index >= cards.length) {
+            finalizeDraw(result);
+            return;
+          }
+          const card = cards[index];
+          const item = result.draws[index];
+          card.classList.add('is-revealed');
+          if (item.isLast || item.role === 'grand') card.classList.add('is-jackpot');
+          appendWallTile(item, true);
+          index += 1;
+          state.lottery.timers.push(setTimeout(revealNext, 170));
+        };
+        state.lottery.timers.push(setTimeout(revealNext, 150));
+      }
+    } else {
+      finalizeDraw(result);
+    }
+    track('lottery_draw', {
+      count: count,
+      regular: result.regularDrawn,
+      last: !!result.lastAwarded,
+      remaining: result.box.remaining
+    });
+  }
+
+  function resetLottery(showMessage) {
+    clearLotteryTimers();
+    const lot = state.lottery;
+    lot.busy = false;
+    lot.history = [];
+    lot.box = L.createBox(lot.prizes, L.DEFAULT_SIM_REMAINING, { lastPrize: lot.lastPrize });
+    lot.tiers = lot.box.rows.map((row) => ({
+      rowIndex: row.rowIndex,
+      level: row.level,
+      name: row.name,
+      role: row.role,
+      realValue: row.realValue
+    }));
+    if (els.cableWall) els.cableWall.replaceChildren();
+    if (els.drawStage) {
+      els.drawStage.dataset.count = '0';
+      els.drawStage.classList.remove('is-jackpot');
+      if (lot.idleEl) els.drawStage.replaceChildren(lot.idleEl);
+    }
+    if (els.drawVerdict) {
+      els.drawVerdict.hidden = true;
+      els.drawVerdict.textContent = '';
+      els.drawVerdict.className = 'draw-verdict';
+    }
+    ['simDrawCount', 'simSpent', 'simRealTotal', 'simNet'].forEach((id) => {
+      const el = els[id];
+      if (!el) return;
+      if (el._raf) {
+        cancelAnimationFrame(el._raf);
+        el._raf = 0;
+      }
+      delete el.dataset.value;
+      el.classList.remove('is-bump');
+    });
+    const summary = getLotterySummary();
+    updateLotteryCounters(summary, false);
+    updateLotteryMeta(summary);
+    renderLotteryLedger(summary);
+    updateLotteryRemaining();
+    updateLotteryButtons();
+    if (showMessage) {
+      showToast('已重开一箱：9983 张，Last 赏回到箱底');
+      track('lottery_reset', {});
+    }
+  }
+
+  function initLottery() {
+    const lot = state.lottery;
+    lot.idleEl = els.drawIdle || null;
+    lot.prizes = L.cloneDefaultPrizes();
+    lot.lastPrize = { ...L.DEFAULT_LAST_PRIZE };
+    lot.box = L.createBox(lot.prizes, L.DEFAULT_SIM_REMAINING, { lastPrize: lot.lastPrize });
+    lot.tiers = lot.box.rows.map((row) => ({
+      rowIndex: row.rowIndex,
+      level: row.level,
+      name: row.name,
+      role: row.role,
+      realValue: row.realValue
+    }));
+    lot.history = [];
+    lot.busy = false;
+    lot.timers = [];
+    const summary = getLotterySummary();
+    updateLotteryCounters(summary, false);
+    updateLotteryMeta(summary);
+    renderLotteryLedger(summary);
+    updateLotteryRemaining();
+    updateLotteryButtons();
   }
 
   /* ── 蒙特卡洛模拟 ───────────────────────────────────── */
@@ -1181,7 +1720,7 @@
       '按参考价单抽期望：' + fmtMoney(s.exp.ref, 2),
       '按真实估值单抽期望：' + fmtMoney(s.exp.real, 2),
       '抽中数据线 / 鼠标以上 / A 赏：' + fmtPct(s.prob.cable, 2) + ' / ' + fmtPct(s.prob.mousePlus, 3) + ' / ' + fmtPct(s.prob.grand, 3),
-      '划算阈值（A 还在）：' + (s.thresholdUsable ? '约 ' + fmtThreshold(s.thresholdRaw) + ' 张（精确 ' + s.thresholdRaw.toFixed(2) + ' 张）' : '不适用'),
+      '划算阈值（A 还在）：' + (s.thresholdUsable ? '≤ ' + fmtThreshold(s.thresholdRaw) + ' 张（精确 ' + s.thresholdRaw.toFixed(2) + ' 张）' : '不适用'),
       '等漏概率：' + (s.leak === null ? '—' : fmtPct(s.leak, 1)),
       '包尾盈亏平衡：' + (Number.isFinite(s.breakeven) ? '约 ' + fmtNum(Math.round(s.breakeven)) + ' 张' : '无上限'),
       '当前剩余：' + fmtNum(s.effectiveRemaining) + ' 张，包尾利润：' + (s.buyoutProfit === null ? '无法估算' : fmtSignedMoney(s.buyoutProfit)),
@@ -1303,6 +1842,22 @@
       });
     });
 
+    els.drawButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const count = Number(btn.dataset.draw) || 1;
+        if (btn.closest('.hero-draw-row')) {
+          const target = document.getElementById('draw');
+          if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          const delay = reduceMotion ? 0 : 320;
+          const timer = setTimeout(() => performDraw(count), delay);
+          state.lottery.timers.push(timer);
+          return;
+        }
+        performDraw(count);
+      });
+    });
+    if (els.simResetBtn) els.simResetBtn.addEventListener('click', () => resetLottery(true));
+
     if (els.simulateBtn) els.simulateBtn.addEventListener('click', runSimulation);
     if (els.copyBtn) els.copyBtn.addEventListener('click', copySummary);
   }
@@ -1320,6 +1875,7 @@
     renderPrizeTable();
     syncParamInputs();
     initCharts();
+    initLottery();
     bindEvents();
     setPresetActive('default');
     recalculate();

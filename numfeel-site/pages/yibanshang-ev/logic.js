@@ -28,6 +28,18 @@
   /** 收整箱单次上限（张） */
   const DEFAULT_BUYOUT_CAP = 200;
 
+  /** 模拟抽奖默认剩余张数（对应 B 站截图里的 9983 / 9999 张） */
+  const DEFAULT_SIM_REMAINING = 9983;
+
+  /** 默认 Last 赏奖品（最后一张额外赠送，不占常规奖券） */
+  const DEFAULT_LAST_PRIZE = Object.freeze({
+    level: 'Last',
+    name: '预售 iPhone',
+    refPrice: DEFAULT_LAST_REF_PRICE,
+    realValue: DEFAULT_LAST_VALUE,
+    role: 'last'
+  });
+
   /** 默认奖池：A–J 共 9999 张常规奖券（Last 赏为额外赠品，不计入） */
   const DEFAULT_PRIZES = [
     { level: 'A', name: 'Mac Studio', count: 1, refPrice: 49999, realValue: 45000, role: 'grand' },
@@ -234,17 +246,31 @@
   }
 
   /**
-   * 等漏概率：从整箱随机消耗到只剩 threshold 张时，A 赏仍留在箱内的概率。
-   * 等价于 A 赏落在最后 threshold 张中：C(N-1, R-1) / C(N, R) = R / N。
+   * 等漏概率：从整箱随机消耗到只剩 threshold 张时，至少一张 A 赏仍留在箱内的概率。
+   * 箱内共有 K 张 A 赏时，全被抽走的概率为 C(N−R, K) / C(N, K)，
+   * 因此 P(至少一张 A 仍在) = 1 − C(N−R, K) / C(N, K)；
+   * 当 K=1 时退化为 C(N−1, R−1) / C(N, R) = R / N。
    * @param {number} total 整箱总张数 N
    * @param {number} threshold 剩余张数 R
+   * @param {number} [grandCount=1] 箱内 A 赏张数 K
    * @returns {number} 概率（0–1）
    */
-  function calcLeakProbability(total, threshold) {
+  function calcLeakProbability(total, threshold, grandCount) {
     const n = Math.floor(toFinite(total, 0));
     if (n <= 0) return 0;
+    const k = grandCount === undefined ? 1 : Math.floor(toFinite(grandCount, 0));
+    if (k <= 0) return 0;
     const r = Math.min(n, Math.max(0, toFinite(threshold, 0)));
-    return r / n;
+    if (r <= 0) return 0;
+    if (r >= n) return 1;
+    const drawn = n - r;
+    if (drawn < k) return 1;
+    let noneInRemaining = 1;
+    for (let i = 0; i < k; i++) {
+      noneInRemaining *= (n - r - i) / (n - i);
+    }
+    const leak = 1 - noneInRemaining;
+    return Math.min(1, Math.max(0, leak));
   }
 
   /**
@@ -485,12 +511,211 @@
     };
   }
 
+  /**
+   * 按剩余张数与奖池构成初始化一个模拟抽奖箱。
+   * 不足整箱时从最低真实估值档开始扣减（默认 9999 → 9983 先从 J 赏扣 16 张），
+   * 保证 A 赏与鼠标档完整保留。不会修改传入的 prizes。
+   * @param {Array<object>} prizes 奖池
+   * @param {number} [remaining] 初始剩余张数，缺省为整箱总张数
+   * @param {object} [options] 参数
+   * @param {object} [options.lastPrize] 自定义 Last 赏奖品
+   * @returns {object} 抽奖箱状态（rows / remaining / initialRemaining / lastAwarded / lastPrize）
+   */
+  function createBox(prizes, remaining, options) {
+    const opt = options || {};
+    const total = totalCards(prizes);
+    const requested = remaining === undefined || remaining === null
+      ? total
+      : Math.floor(toFinite(remaining, total));
+    const target = Math.min(total, Math.max(0, requested));
+    const rows = [];
+    if (Array.isArray(prizes)) {
+      prizes.forEach((row, index) => {
+        const count = rowCount(row);
+        if (count <= 0) return;
+        rows.push({
+          rowIndex: index,
+          level: String(row.level == null ? '' : row.level),
+          name: String(row.name == null ? '' : row.name),
+          role: getRowRole(row),
+          count,
+          initialCount: count,
+          refPrice: nonNegative(row.refPrice),
+          realValue: nonNegative(row.realValue)
+        });
+      });
+    }
+    let toRemove = total - target;
+    if (toRemove > 0) {
+      const order = rows.slice().sort((a, b) => {
+        if (a.realValue !== b.realValue) return a.realValue - b.realValue;
+        return b.rowIndex - a.rowIndex;
+      });
+      order.forEach((row) => {
+        if (toRemove <= 0) return;
+        const take = Math.min(row.count, toRemove);
+        row.count -= take;
+        toRemove -= take;
+      });
+    }
+    const lastPrize = opt.lastPrize ? { ...opt.lastPrize } : { ...DEFAULT_LAST_PRIZE };
+    return {
+      rows: rows.filter((row) => row.count > 0),
+      remaining: target,
+      initialRemaining: target,
+      lastAwarded: false,
+      lastPrize
+    };
+  }
+
+  /**
+   * 从箱中不放回抽 count 张；若抽到箱底最后一张，自动追加一次 Last 赏。
+   * Last 赏永远只在常规奖券剩余归零的那一抽发放，不占常规张数、不计费。
+   * 返回新箱状态，不修改传入的 box。
+   * @param {object} box createBox 返回的抽奖箱
+   * @param {number} count 请求抽取张数（超过剩余时按剩余张数抽完）
+   * @param {object} [options] 参数
+   * @param {Function} [options.rng] 随机数函数，返回 [0,1)，默认 Math.random
+   * @returns {{box:object,draws:Array<object>,regularDrawn:number,lastAwarded:boolean}} 抽取结果
+   */
+  function drawFromBox(box, count, options) {
+    const opt = options || {};
+    const rng = typeof opt.rng === 'function' ? opt.rng : Math.random;
+    const source = box && Array.isArray(box.rows)
+      ? box
+      : { rows: [], remaining: 0, initialRemaining: 0, lastAwarded: true, lastPrize: { ...DEFAULT_LAST_PRIZE } };
+    const nextBox = {
+      rows: source.rows.map((row) => ({ ...row })),
+      remaining: Math.max(0, Math.floor(toFinite(source.remaining, 0))),
+      initialRemaining: Math.max(0, Math.floor(toFinite(
+        source.initialRemaining === undefined ? source.remaining : source.initialRemaining,
+        source.remaining || 0
+      ))),
+      lastAwarded: !!source.lastAwarded,
+      lastPrize: source.lastPrize ? { ...source.lastPrize } : { ...DEFAULT_LAST_PRIZE }
+    };
+    const requested = Math.max(0, Math.floor(toFinite(count, 0)));
+    const draws = [];
+    let regularDrawn = 0;
+    let lastAwardedNow = false;
+
+    for (let d = 0; d < requested && nextBox.remaining > 0; d++) {
+      const roll = rng();
+      const safeRoll = Number.isFinite(roll) ? Math.min(0.999999999999, Math.max(0, roll)) : 0;
+      let pick = Math.floor(safeRoll * nextBox.remaining);
+      let chosen = null;
+      for (let i = 0; i < nextBox.rows.length; i++) {
+        const row = nextBox.rows[i];
+        if (row.count <= 0) continue;
+        if (pick < row.count) {
+          chosen = row;
+          break;
+        }
+        pick -= row.count;
+      }
+      if (!chosen) {
+        for (let i = nextBox.rows.length - 1; i >= 0; i--) {
+          if (nextBox.rows[i].count > 0) {
+            chosen = nextBox.rows[i];
+            break;
+          }
+        }
+      }
+      if (!chosen) break;
+      chosen.count -= 1;
+      nextBox.remaining -= 1;
+      regularDrawn += 1;
+      draws.push({
+        rowIndex: chosen.rowIndex,
+        level: chosen.level,
+        name: chosen.name,
+        role: chosen.role,
+        refPrice: chosen.refPrice,
+        realValue: chosen.realValue,
+        isLast: false
+      });
+      if (nextBox.remaining === 0 && !nextBox.lastAwarded) {
+        const last = nextBox.lastPrize;
+        draws.push({
+          rowIndex: -1,
+          level: last.level || 'Last',
+          name: last.name || 'Last 赏',
+          role: 'last',
+          refPrice: nonNegative(last.refPrice),
+          realValue: nonNegative(last.realValue),
+          isLast: true
+        });
+        nextBox.lastAwarded = true;
+        lastAwardedNow = true;
+      }
+    }
+
+    return {
+      box: nextBox,
+      draws,
+      regularDrawn,
+      lastAwarded: lastAwardedNow
+    };
+  }
+
+  /**
+   * 汇总抽奖历史：抽数、花费、真实/参考估值、净盈亏与档位计数。
+   * Last 赏为额外赠送，不计入 regularCount / 花费，但其估值计入真实估值合计。
+   * @param {Array<object>} draws 历史抽奖条目（drawFromBox 的 draws 累积）
+   * @param {number} [price=200] 单抽票价
+   * @returns {object} 汇总结果
+   */
+  function summarizeDrawHistory(draws, price) {
+    const list = Array.isArray(draws) ? draws : [];
+    const singlePrice = nonNegative(price === undefined ? DEFAULT_PRICE : price);
+    let regularCount = 0;
+    let lastCount = 0;
+    let cableCount = 0;
+    let mousePlusCount = 0;
+    let grandCount = 0;
+    let realValueTotal = 0;
+    let refValueTotal = 0;
+    list.forEach((item) => {
+      if (!item) return;
+      if (item.isLast) {
+        lastCount += 1;
+      } else {
+        regularCount += 1;
+        const role = item.role || 'cable';
+        if (role === 'cable') {
+          cableCount += 1;
+        } else {
+          mousePlusCount += 1;
+          if (role === 'grand') grandCount += 1;
+        }
+      }
+      realValueTotal += nonNegative(item.realValue);
+      refValueTotal += nonNegative(item.refPrice);
+    });
+    const spent = regularCount * singlePrice;
+    return {
+      regularCount,
+      lastCount,
+      awardCount: regularCount + lastCount,
+      spent,
+      realValueTotal,
+      refValueTotal,
+      net: realValueTotal - spent,
+      cableCount,
+      mousePlusCount,
+      grandCount,
+      cableRatio: regularCount > 0 ? cableCount / regularCount : 0
+    };
+  }
+
   const api = {
     DEFAULT_PRICE,
     DEFAULT_REMAINING,
     DEFAULT_LAST_VALUE,
     DEFAULT_LAST_REF_PRICE,
     DEFAULT_BUYOUT_CAP,
+    DEFAULT_SIM_REMAINING,
+    DEFAULT_LAST_PRIZE,
     DEFAULT_PRIZES,
     DEFAULT_CONFIG,
     cloneDefaultPrizes,
@@ -507,7 +732,10 @@
     calcBuyoutBreakeven,
     buildBuyoutCurve,
     createRng,
-    simulateDraws
+    simulateDraws,
+    createBox,
+    drawFromBox,
+    summarizeDrawHistory
   };
 
   if (typeof window !== 'undefined') {

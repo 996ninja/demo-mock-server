@@ -79,7 +79,7 @@ assert(
 
 const threshold = L.calcThreshold(prizes, 200);
 assertClose(threshold, 269.6216, 0.001, '阈值公式 R=(50000-8×15)/(200-15)=269.62');
-assertClose(threshold, 270, 0.5, '¥200 票价下划算阈值约 270 张');
+assertClose(threshold, 269.62, 0.05, '¥200 票价下划算阈值精确 269.62 张');
 assert(Math.floor(threshold) === 269, '严格满足单抽期望 ≥ ¥200 的最大整数剩余张数为 269');
 
 const custom = [
@@ -102,6 +102,14 @@ assert(L.calcLeakProbability(9999, 0) === 0, '剩余 0 张时 A 不可能还在'
 assert(L.calcLeakProbability(9999, 9999) === 1, '整箱未动时 A 一定还在');
 assert(L.calcLeakProbability(9999, 12000) === 1, '剩余数超过总数时截断为 1');
 assert(L.calcLeakProbability(0, 270) === 0, '总张数为 0 时安全返回 0');
+
+const leakK2 = 1 - (9730 * 9729) / (9999 * 9998);
+assertClose(L.calcLeakProbability(9999, 269, 2), leakK2, 1e-12, 'A 赏 2 张时等漏概率按超几何 1−C(N−R,K)/C(N,K) 计算');
+assertClose(L.calcLeakProbability(9999, 269, 2) * 100, 5.31, 0.02, 'A 赏 2 张、剩 269 张时至少 1 张 A 仍在的概率约 5.31%');
+assertClose(L.calcLeakProbability(10, 8, 2), 44 / 45, 1e-12, 'A 赏 2 张、10 张剩 8 张时至少 1 张仍在的概率 44/45');
+assert(L.calcLeakProbability(10, 9, 2) === 1, '只抽走 1 张时 2 张 A 赏不可能全部离箱');
+assert(L.calcLeakProbability(9999, 269, 0) === 0, 'A 赏 0 张时等漏概率为 0');
+assertClose(L.calcLeakProbability(9999, 269, 1), 269 / 9999, 1e-12, 'A 赏 1 张与旧公式 R/N 完全一致');
 
 /* ── 包尾利润 ───────────────────────────────────────────── */
 
@@ -180,6 +188,92 @@ assert(smallSim.bins.reduce((sum, bin) => sum + bin.count, 0) === 20, '零方差
 
 const emptySim = L.simulateDraws([], { draws: 1000, trials: 10 });
 assert(emptySim.draws === 0 && emptySim.bins.length === 0, '空奖池模拟安全返回空结果');
+
+/* ── 模拟抽奖：奖池初始化与不放回抽 ─────────────────────── */
+
+function boxCount(box, level) {
+  return box.rows.filter((row) => row.level === level).reduce((sum, row) => sum + row.count, 0);
+}
+
+const simBox = L.createBox(prizes, L.DEFAULT_SIM_REMAINING);
+assert(L.DEFAULT_SIM_REMAINING === 9983, '模拟箱默认剩余 9983 张（对应 B 站截图时点）');
+assert(simBox.remaining === 9983 && simBox.initialRemaining === 9983, 'createBox 按 9983 张初始化');
+assert(
+  boxCount(simBox, 'A') === 1 && boxCount(simBox, 'B') === 1 && boxCount(simBox, 'C-H') === 6 &&
+  boxCount(simBox, 'I') === 300 && boxCount(simBox, 'J') === 9675,
+  '9983 张开局：A 1 / B 1 / C-H 6 / I 300 / J 9675（先从最低档 J 扣 16 张，大奖全保留）'
+);
+assert(simBox.rows.reduce((sum, row) => sum + row.count, 0) === simBox.remaining, '箱内各行数量之和等于剩余张数');
+assert(simBox.lastAwarded === false && simBox.lastPrize.realValue === 16000, 'Last 赏初始未发放且估值 ¥16,000');
+
+const fullBox = L.createBox(prizes);
+assert(fullBox.remaining === 9999 && boxCount(fullBox, 'J') === 9691, '不传 remaining 时按整箱 9999 张初始化');
+assert(L.createBox(prizes, 12000).remaining === 9999, 'remaining 超过总数时截断为整箱');
+assert(L.createBox(prizes, 0).remaining === 0 && L.createBox(prizes, 0).rows.length === 0, 'remaining=0 时得到空箱');
+assert(L.createBox([]).remaining === 0, '空奖池初始化安全返回空箱');
+
+const draw1 = L.drawFromBox(simBox, 1, { rng: L.createRng(42) });
+assert(draw1.regularDrawn === 1 && draw1.draws.length === 1 && draw1.draws[0].isLast === false, '单抽只出 1 张常规奖券');
+assert(draw1.box.remaining === 9982, '单抽后剩余张数减 1');
+assert(draw1.box.rows.reduce((sum, row) => sum + row.count, 0) === 9982, '单抽后各行合计与剩余张数一致');
+assert(draw1.lastAwarded === false && draw1.box.lastAwarded === false, '未到箱底不会发 Last 赏');
+assert(simBox.remaining === 9983, 'drawFromBox 不修改传入的原箱（纯函数）');
+
+const drawA = L.drawFromBox(simBox, 3, { rng: L.createRng(42) });
+const drawB = L.drawFromBox(simBox, 3, { rng: L.createRng(42) });
+assert(
+  JSON.stringify(drawA.draws) === JSON.stringify(drawB.draws) && drawA.box.remaining === drawB.box.remaining,
+  '相同随机种子下不放回抽取结果可复现'
+);
+assert(drawA.draws.length === 3 && drawA.regularDrawn === 3 && drawA.box.remaining === 9980, '三连抽不放回抽 3 张');
+
+const tinyPrizes = [
+  { level: 'A', name: '大奖', count: 1, refPrice: 1000, realValue: 1000, role: 'grand' },
+  { level: 'J', name: '线', count: 9, refPrice: 10, realValue: 10, role: 'cable' }
+];
+const tinyBox = L.createBox(tinyPrizes, 10);
+const tinyDraw = L.drawFromBox(tinyBox, 10, { rng: L.createRng(7) });
+assert(tinyDraw.regularDrawn === 10 && tinyDraw.box.remaining === 0, '抽空整箱时普通奖券全部抽完');
+assert(tinyDraw.draws.length === 11, '抽空整箱：10 张常规奖券 + 1 张 Last 赏');
+assert(tinyDraw.draws.filter((item) => item.isLast).length === 1 && tinyDraw.draws[10].isLast === true, 'Last 赏只在最后一张之后追加一次');
+assert(tinyDraw.draws.filter((item) => !item.isLast).length === 10, '常规抽奖条目不含 Last 赏');
+assert(tinyDraw.lastAwarded === true && tinyDraw.box.lastAwarded === true, '箱底清空时标记 Last 已发放');
+const extraDraw = L.drawFromBox(tinyDraw.box, 5);
+assert(extraDraw.draws.length === 0 && extraDraw.lastAwarded === false && extraDraw.regularDrawn === 0, '空箱再抽返回空数组且不重复发 Last');
+assert(extraDraw.box.lastAwarded === true, '空箱抽奖后仍保持 Last 已发放状态');
+
+const twoBox = L.createBox([{ level: 'J', name: '线', count: 2, realValue: 15, role: 'cable' }], 2);
+const twoStep1 = L.drawFromBox(twoBox, 1, { rng: () => 0 });
+assert(twoStep1.draws.length === 1 && twoStep1.draws[0].isLast === false && twoStep1.lastAwarded === false, '剩 2 张抽 1 张不发 Last');
+const twoStep2 = L.drawFromBox(twoStep1.box, 1, { rng: () => 0 });
+assert(twoStep2.draws.length === 2 && twoStep2.draws[0].isLast === false && twoStep2.draws[1].isLast === true, '最后 1 张抽完才附赠 Last 赏');
+assert(twoStep2.draws[1].level === 'Last' && twoStep2.draws[1].realValue === 16000, 'Last 赏奖品信息与估值正确');
+const overDraw = L.drawFromBox(twoBox, 5, { rng: () => 0 });
+assert(overDraw.regularDrawn === 2 && overDraw.draws.length === 3 && overDraw.draws[2].isLast === true, '请求张数超过剩余时抽完剩余并附 Last 赏');
+
+const customLast = L.createBox(tinyPrizes, 1, {
+  lastPrize: { level: 'Last', name: '自定 Last', refPrice: 8888, realValue: 6000, role: 'last' }
+});
+const customLastDraw = L.drawFromBox(customLast, 1, { rng: () => 0 });
+assert(customLastDraw.draws[1].isLast === true && customLastDraw.draws[1].realValue === 6000, 'createBox 支持自定义 Last 赏估值');
+
+/* ── 模拟抽奖：历史汇总 ─────────────────────────────────── */
+
+const history = [
+  { level: 'J', name: '线', role: 'cable', realValue: 15, refPrice: 200, isLast: false },
+  { level: 'A', name: '大奖', role: 'grand', realValue: 45000, refPrice: 49999, isLast: false },
+  { level: 'J', name: '线', role: 'cable', realValue: 15, refPrice: 200, isLast: false },
+  { level: 'Last', name: '预售 iPhone', role: 'last', realValue: 16000, refPrice: 20499, isLast: true }
+];
+const summary = L.summarizeDrawHistory(history, 200);
+assert(summary.regularCount === 3 && summary.lastCount === 1 && summary.awardCount === 4, '汇总抽数：3 张常规 + 1 张 Last');
+assert(summary.spent === 600, '总花费只按常规抽数计费（Last 赏免费赠送）');
+assert(summary.realValueTotal === 61030 && summary.refValueTotal === 70898, '真实/参考估值合计包含 Last 赏');
+assert(summary.net === 60430, '当前净盈亏 = 真实估值合计 − 总花费');
+assert(summary.cableCount === 2 && summary.mousePlusCount === 1 && summary.grandCount === 1, '档位计数：数据线 / 鼠标以上 / A 赏');
+assertClose(summary.cableRatio, 2 / 3, 1e-12, '数据线占比按常规抽数计算（Last 不压低占比）');
+const emptySummary = L.summarizeDrawHistory([], 200);
+assert(emptySummary.regularCount === 0 && emptySummary.spent === 0 && emptySummary.net === 0, '空历史汇总全为 0');
 
 console.log('\n' + (failed === 0 ? '全部通过' : '存在失败') + '：' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);
