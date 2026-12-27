@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="一番赏期望值计算器：9999 张、¥200 一抽，参考价单抽期望 ¥211.5，真实估值只剩 ¥20.7。可编辑奖池与参数，实时计算划算阈值、等漏概率、包尾利润曲线与 1000 抽蒙特卡洛收益分布。">
+  <title>一番赏期望值计算器：参考价陷阱与包尾利润 | 数字直觉</title>
+  <script src="../../components/header.js" defer></script>
+  <link rel="stylesheet" href="../../components/header.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261227">
+</head>
+<body>
+<div class="container" id="top">
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-main">
+      <div class="kicker"><span class="kicker-mark" aria-hidden="true"></span> NUMFEEL / 期望值实验室 · 一番赏</div>
+      <h1 id="pageTitle">一番赏<br><span class="title-accent">期望值计算器</span></h1>
+      <p class="hero-deck">
+        9999 张票、¥200 一抽。商家把参考价堆成 ¥211.5 的单抽期望，但奖品真正能卖多少钱？改奖池、改参数，看数学什么时候站在你这边。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#calculator">改参数看结果</a>
+        <a class="btn btn-ghost" href="#buyout">看包尾利润曲线</a>
+      </div>
+    </div>
+
+    <aside class="hero-snapshot" aria-label="默认案例结果快照">
+      <div class="snapshot-head">
+        <span>默认案例快照</span>
+        <span class="snapshot-id">9999 张 / ¥200</span>
+      </div>
+      <dl class="snapshot-grid">
+        <div>
+          <dt>按参考价单抽期望</dt>
+          <dd class="num snap-ref" id="heroRef">¥211.5</dd>
+        </div>
+        <div>
+          <dt>按真实估值单抽期望</dt>
+          <dd class="num snap-real" id="heroReal">¥20.7</dd>
+        </div>
+        <div>
+          <dt>划算阈值（A 还在）</dt>
+          <dd class="num" id="heroThreshold">≈ 270 张</dd>
+        </div>
+        <div>
+          <dt>等漏概率</dt>
+          <dd class="num" id="heroLeak">2.7%</dd>
+        </div>
+      </dl>
+      <p class="snapshot-note">默认数据即时计算；修改下方任意字段，全页同步重算。</p>
+    </aside>
+  </section>
+
+  <!-- ═══════════ 01 奖池与参数 ═══════════ -->
+  <section class="section" id="calculator" aria-labelledby="calcTitle">
+    <div class="section-head">
+      <span class="section-num" aria-hidden="true">01</span>
+      <div class="section-heading">
+        <p class="eyebrow">POOL &amp; PARAMETERS</p>
+        <h2 id="calcTitle">奖池与参数</h2>
+        <p class="section-deck">所有数值都可以改。Last 赏是最后一张额外赠送的奖品，不占 9999 张票，也不计入单抽期望。</p>
+      </div>
+    </div>
+    <p class="module-note">操作方式：直接修改表格里的奖级、奖品、数量、参考价或真实估值，可增删行；右侧调整票价、剩余张数、A 赏是否还在与 Last 赏估值。点典型时点可一键切换场景。</p>
+
+    <div class="calc-grid">
+      <article class="panel pool-panel">
+        <div class="panel-head">
+          <h3>常规奖池 <span class="panel-meta" id="poolSummary">9999 张</span></h3>
+          <button type="button" class="btn btn-small btn-ghost" id="addRowBtn">+ 添加奖级</button>
+        </div>
+        <div class="last-ribbon">
+          <div><span class="ribbon-label">LAST 赏</span><strong>预售 iPhone</strong></div>
+          <div class="ribbon-meta">参考价 ¥20,499 · 最后一张赠 · 包尾时计入一次</div>
+        </div>
+        <div class="prize-table" id="prizeTable">
+          <div class="prize-head" aria-hidden="true">
+            <span>奖级</span>
+            <span>奖品</span>
+            <span>数量</span>
+            <span>参考价 ¥</span>
+            <span>真实估值 ¥</span>
+            <span></span>
+          </div>
+          <div class="prize-rows" id="prizeRows"></div>
+        </div>
+        <p class="panel-note">「鼠标以上」= A 赏与鼠标档；「数据线」= 其余线材奖级。新增行按奖级 / 名称归类：含「线 / Cable / Type-C」算数据线，奖级 A 算大奖，其余算鼠标档。</p>
+      </article>
+
+      <aside class="panel params-panel" aria-label="参数设置">
+        <div class="panel-head">
+          <h3>当前参数</h3>
+          <button type="button" class="text-btn" id="resetBtn">恢复默认</button>
+        </div>
+        <div class="param-list">
+          <label class="param-field" for="priceInput">
+            <span>票价（元 / 张）</span>
+            <div class="input-wrap">
+              <span class="input-prefix">¥</span>
+              <input id="priceInput" type="number" min="1" step="1" value="200" inputmode="numeric">
+            </div>
+          </label>
+          <label class="param-field" for="remainingInput">
+            <span>剩余张数</span>
+            <div class="input-wrap">
+              <input id="remainingInput" type="number" min="1" max="9999" step="1" value="9999" inputmode="numeric">
+              <span class="input-suffix" id="remainingTotal">/ 9999</span>
+            </div>
+          </label>
+          <label class="check-field" for="grandPresent">
+            <input id="grandPresent" type="checkbox" checked>
+            <span><strong>A 赏还在箱内</strong><small>关掉后，划算阈值不成立</small></span>
+          </label>
+          <label class="param-field" for="lastValueInput">
+            <span>Last 赏估值（真实）</span>
+            <div class="input-wrap">
+              <span class="input-prefix">¥</span>
+              <input id="lastValueInput" type="number" min="0" step="100" value="16000" inputmode="numeric">
+            </div>
+          </label>
+        </div>
+
+        <div class="preset-block">
+          <p class="preset-title">典型时点</p>
+          <div class="presets" id="presets">
+            <button type="button" class="preset-btn is-active" data-preset="default">整箱 9999 张</button>
+            <button type="button" class="preset-btn" data-preset="500">剩 500 张</button>
+            <button type="button" class="preset-btn" data-preset="270">临界 270 张</button>
+            <button type="button" class="preset-btn" data-preset="200">上限 200 张</button>
+            <button type="button" class="preset-btn" data-preset="no-grand">A 已被抽走</button>
+          </div>
+        </div>
+
+        <p class="param-warning" id="paramWarning" role="alert" hidden></p>
+        <div class="param-foot">
+          <span>当前状态</span>
+          <strong id="currentState">整箱未动</strong>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════════ 02 核心指标 ═══════════ -->
+  <section class="section" id="metrics" aria-labelledby="metricsTitle">
+    <div class="section-head">
+      <span class="section-num" aria-hidden="true">02</span>
+      <div class="section-heading">
+        <p class="eyebrow">EXPECTATION &amp; TRAP</p>
+        <h2 id="metricsTitle">参考价看起来很美，<span class="em-accent">真实估值只有零头</span></h2>
+        <p class="section-deck">同一箱奖券，按商家参考价算单抽期望约 ¥211.5，按二手真实成交估值只剩约 ¥20.7。票价却是 ¥200。</p>
+      </div>
+    </div>
+    <p class="module-note">先看两张单抽期望的差距，再看整箱概率、划算阈值和 A 赏能撑到那一刻的概率。全部指标随上方数据实时更新。</p>
+
+    <div class="metrics-grid">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <h3>单抽期望对比</h3>
+          <span class="panel-tag" id="evRatioTag">参考价 ×10.2</span>
+        </div>
+        <div class="chart-box chart-box-sm">
+          <canvas id="evChart" role="img" aria-label="单抽期望对比条形图：按参考价约 211.5 元，按真实估值约 20.7 元。"></canvas>
+        </div>
+        <p class="chart-fallback" id="evFallback" hidden></p>
+        <p class="panel-note" id="evNote">参考价把单抽期望放大了约 10.2 倍。参考价只是商家的标价，真实估值才是你转手能拿到的钱；而且 Last 赏只在最后一张才发，不在这份单抽期望里。</p>
+      </article>
+
+      <article class="panel prob-panel">
+        <div class="panel-head">
+          <h3>整箱单抽概率</h3>
+          <span class="panel-tag" id="probTag">9999 张</span>
+        </div>
+        <div class="prob-rows">
+          <div class="prob-row">
+            <div class="prob-label"><span>抽中数据线</span><small id="probCableCount">I + J · 9991 张</small></div>
+            <div class="prob-track"><div class="prob-fill prob-cable" id="probCableBar"></div></div>
+            <b class="num" id="probCable">99.92%</b>
+          </div>
+          <div class="prob-row">
+            <div class="prob-label"><span>抽中鼠标以上</span><small id="probMouseCount">A–H · 8 张</small></div>
+            <div class="prob-track"><div class="prob-fill prob-mouse" id="probMouseBar"></div></div>
+            <b class="num" id="probMouse">0.080%</b>
+          </div>
+          <div class="prob-row">
+            <div class="prob-label"><span>抽中 A 赏</span><small id="probGrandCount">Mac Studio · 1 张</small></div>
+            <div class="prob-track"><div class="prob-fill prob-grand" id="probGrandBar"></div></div>
+            <b class="num" id="probGrand">0.010%</b>
+          </div>
+        </div>
+        <p class="panel-note">概率按当前编辑后的整箱张数计算：绝大多数时候抽到的是数据线，鼠标以上合计不到千分之一。</p>
+      </article>
+
+      <article class="panel threshold-panel">
+        <div class="panel-head">
+          <h3>划算阈值</h3>
+          <span class="panel-tag" id="thresholdTag">A 还在前提</span>
+        </div>
+        <div class="threshold-formula" id="thresholdFormula">R = (V − k·v<sub>c</sub>) / (c − v<sub>c</sub>)</div>
+        <div class="threshold-main">
+          <strong class="num" id="thresholdValue">≈ 270 张</strong>
+          <span id="thresholdDetail">精确 269.6 张 · 整数门槛 ≤ 269 张</span>
+        </div>
+        <div class="threshold-calc" id="thresholdCalc">(50,000 − 8×15) / (200 − 15) = 269.62</div>
+        <p class="threshold-state" id="thresholdState">当前剩余 9999 张：还需再抽掉约 9730 张，单抽期望才回到票价以上。</p>
+        <p class="panel-note">V = 鼠标以上大奖真实估值合计，k = 大奖张数，v<sub>c</sub> = 最低档数据线估值，c = 票价；按题设不含 Last 赏。</p>
+      </article>
+
+      <article class="panel leak-panel">
+        <div class="panel-head">
+          <h3>等漏概率</h3>
+          <span class="panel-tag">超几何</span>
+        </div>
+        <div class="leak-main">
+          <strong class="num" id="leakValue">2.7%</strong>
+          <span id="leakDetail">269 / 9999</span>
+        </div>
+        <div class="leak-formula">P(A 仍在) = C(N−1, R−1) / C(N, R) = R / N</div>
+        <p class="leak-copy" id="leakCopy">从整箱随机消耗到只剩约 270 张时，A 赏仍留在箱内的概率只有约 2.7%。划算窗口出现时，大奖大多数时候早已被抽走。</p>
+        <p class="panel-note">按整箱随机顺序计算；若已知 A 赏当前已被抽走，实际概率就是 0。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ 03 包尾利润 ═══════════ -->
+  <section class="section" id="buyout" aria-labelledby="buyoutTitle">
+    <div class="section-head">
+      <span class="section-num" aria-hidden="true">03</span>
+      <div class="section-heading">
+        <p class="eyebrow">BUYOUT &amp; CONSTRAINTS</p>
+        <h2 id="buyoutTitle">包尾利润曲线：<span class="em-accent">越低越赚，窗口很窄</span></h2>
+        <p class="section-deck">把剩余票全部买下就是「包尾」，能一次拿走剩余奖品，并在买到最后一张时拿到 Last 赏。但单次收整箱上限 200 张。</p>
+      </div>
+    </div>
+    <p class="module-note">曲线横轴是剩余张数，纵轴是包尾净收益；实线计入 Last 赏，虚线不计入。红色虚线标出单次上限 200 张，蓝色虚线标出划算阈值。</p>
+
+    <div class="buyout-layout">
+      <article class="panel chart-panel buyout-panel">
+        <div class="panel-head">
+          <h3>剩余张数 vs 包尾利润</h3>
+          <div class="view-toggle" role="group" aria-label="曲线横轴范围">
+            <button type="button" class="toggle-btn is-active" data-view="zoom">0–500 张</button>
+            <button type="button" class="toggle-btn" data-view="full">整箱 0–9999</button>
+          </div>
+        </div>
+        <div class="chart-box chart-box-lg">
+          <canvas id="buyoutChart" role="img" aria-label="包尾利润折线图：剩余越少利润越高，200 张以上超出单次包尾上限，约 356 张处利润归零。"></canvas>
+        </div>
+        <p class="chart-fallback" id="buyoutFallback" hidden></p>
+        <div class="chart-legend" aria-hidden="true">
+          <span><i class="key key-solid"></i>包尾利润（含 Last 赏）</span>
+          <span><i class="key key-dash"></i>不含 Last 赏</span>
+          <span><i class="key key-cap"></i>单次上限 200 张</span>
+          <span><i class="key key-threshold"></i>划算阈值</span>
+        </div>
+        <p class="panel-note">模型假设剩余票中 A–H 鼠标以上大奖都还在，其余按最低档数据线 ¥15 估值。Last 赏只在买到最后一张时兑现一次（两条线的差值就是它）；剩余超过 200 张时受单次上限约束，不能一次包尾。</p>
+      </article>
+
+      <aside class="buyout-summary" aria-label="包尾摘要">
+        <div class="panel stat-panel">
+          <span class="stat-label">当前剩余张数</span>
+          <strong class="num" id="buyoutCurrentRemaining">9,999 张</strong>
+          <span class="stat-sub" id="buyoutCapStatus">超过单次上限 200 张，无法一次包尾</span>
+        </div>
+        <div class="panel stat-panel">
+          <span class="stat-label">当前设定包尾利润</span>
+          <strong class="num" id="buyoutCurrentProfit">—</strong>
+          <span class="stat-sub" id="buyoutCurrentProfitNote">按当前模型估算</span>
+        </div>
+        <div class="panel stat-panel">
+          <span class="stat-label">包尾盈亏平衡点</span>
+          <strong class="num" id="buyoutBreakeven">≈ 356 张</strong>
+          <span class="stat-sub" id="buyoutBreakevenNote">低于此张数，包尾理论上开始赚钱</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════════ 04 蒙特卡洛 ═══════════ -->
+  <section class="section" id="simulation" aria-labelledby="simTitle">
+    <div class="section-head">
+      <span class="section-num" aria-hidden="true">04</span>
+      <div class="section-heading">
+        <p class="eyebrow">MONTE CARLO</p>
+        <h2 id="simTitle">模拟抽 1000 次，<span class="em-accent">方差比直觉大</span></h2>
+        <p class="section-deck">每轮从整箱不放回连抽 1000 张，重复 2000 轮，统计净收益的分布。看均值、标准差和直方图，别只看一句「期望」。</p>
+      </div>
+    </div>
+    <p class="module-note">点击按钮重新跑一轮模拟。每轮抽 1000 张，票款按上方当前票价计算；净收益采用真实估值，横轴为净收益，纵轴为出现轮数。</p>
+
+    <div class="sim-layout">
+      <article class="panel chart-panel sim-panel">
+        <div class="panel-head">
+          <h3>1000 抽净收益分布</h3>
+          <button type="button" class="btn btn-primary" id="simulateBtn">模拟抽 1000 次</button>
+        </div>
+        <div class="chart-box chart-box-lg" id="simChartBox">
+          <canvas id="simChart" role="img" aria-label="蒙特卡洛模拟直方图：点击按钮生成 1000 抽净收益分布。"></canvas>
+          <div class="chart-placeholder" id="simPlaceholder">
+            <p>还没有模拟结果</p>
+            <span>点击「模拟抽 1000 次」，跑 2000 轮看净收益分布。</span>
+          </div>
+        </div>
+        <p class="chart-fallback" id="simFallback" hidden></p>
+        <p class="panel-note" id="simNote">真实估值口径，未计入最后一张才有的 Last 赏（1000 抽远未到箱底）。</p>
+      </article>
+
+      <aside class="sim-stats" id="simStats" hidden aria-label="模拟统计结果">
+        <div class="stat-row"><span>平均净收益</span><strong class="num" id="simMean">—</strong></div>
+        <div class="stat-row"><span>标准差</span><strong class="num" id="simStd">—</strong></div>
+        <div class="stat-row"><span>方差</span><strong class="num" id="simVar">—</strong></div>
+        <div class="stat-row"><span>最差 / 最好</span><strong class="num" id="simRange">—</strong></div>
+        <div class="stat-row"><span>盈利概率</span><strong class="num" id="simProfitRate">—</strong></div>
+        <p class="stat-note" id="simSeedNote"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═══════════ 结论 ═══════════ -->
+  <section class="conclusion" id="conclusion" aria-labelledby="conclusionLine">
+    <p class="eyebrow">VERDICT</p>
+    <p class="conclusion-line" id="conclusionLine">划算的时点存在，但大概率遇不到。</p>
+    <p class="conclusion-support" id="conclusionSupport">
+      在 A 赏仍在的前提下，剩余张数要降到约 270 张以下，单抽期望才回到 ¥200 以上；而箱子自然消耗到 270 张时，A 赏仍留在箱内的概率只有 2.7%。再加上单次包尾上限 200 张，这个窗口既窄又难抓。
+    </p>
+    <div class="conclusion-actions">
+      <button type="button" class="btn btn-ghost" id="copyBtn">复制当前结论</button>
+      <a class="btn btn-ghost" href="#calculator">回到参数区</a>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    <p>口径说明：Last 赏为最后一张额外赠品，不计入 9999 张常规票与单抽期望，只在包尾模型里计入一次；划算阈值与包尾曲线假设鼠标以上大奖都还在，其余按最低档数据线估值；参考价仅用于对照商家标价，不代表实际成交价值。</p>
+    <p class="foot-links">
+      <a href="../../index.html">数字直觉</a>
+      <span>·</span>
+      <a href="#top">回到顶部</a>
+    </p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p class="noscript-note">本页的计算、图表与模拟需要启用 JavaScript。</p>
+</noscript>
+
+<script src="logic.js"></script>
+<script src="app.js?v=20261227"></script>
+</body>
+</html>

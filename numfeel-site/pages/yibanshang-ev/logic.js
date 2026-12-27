@@ -1,0 +1,519 @@
+/**
+ * 一番赏期望值计算器 · 纯逻辑层
+ *
+ * 不操作 DOM、不发起网络请求；浏览器通过 window.YibanshangEv 使用，
+ * Node 测试通过 require 加载。
+ *
+ * 口径说明：
+ * - Last 赏为「最后一张赠」，不计入常规奖券张数与单抽期望，只在包尾时计入一次。
+ * - 单抽期望按常规奖池（A–J）计算；参考价是商家标价，真实估值是可变现价值。
+ * - 划算阈值沿用题设模型：假设「鼠标以上」大奖（A–H）都还在，
+ *   其余剩余券按最低档数据线（J 赏真实估值）作底价，不含 Last 赏。
+ */
+(function (root) {
+  'use strict';
+
+  /** 默认票价（元/张） */
+  const DEFAULT_PRICE = 200;
+
+  /** 默认剩余张数（整箱 9999 张） */
+  const DEFAULT_REMAINING = 9999;
+
+  /** 默认 Last 赏真实估值 */
+  const DEFAULT_LAST_VALUE = 16000;
+
+  /** 默认 Last 赏参考价 */
+  const DEFAULT_LAST_REF_PRICE = 20499;
+
+  /** 收整箱单次上限（张） */
+  const DEFAULT_BUYOUT_CAP = 200;
+
+  /** 默认奖池：A–J 共 9999 张常规奖券（Last 赏为额外赠品，不计入） */
+  const DEFAULT_PRIZES = [
+    { level: 'A', name: 'Mac Studio', count: 1, refPrice: 49999, realValue: 45000, role: 'grand' },
+    { level: 'B', name: '罗技鼠标', count: 1, refPrice: 1499, realValue: 1100, role: 'mouse' },
+    { level: 'C-H', name: 'GPW4 鼠标', count: 6, refPrice: 899, realValue: 650, role: 'mouse' },
+    { level: 'I', name: 'Type-C 线', count: 300, refPrice: 400, realValue: 40, role: 'cable' },
+    { level: 'J', name: 'Type-C 线', count: 9691, refPrice: 200, realValue: 15, role: 'cable' }
+  ];
+
+  /** 默认案例参数 */
+  const DEFAULT_CONFIG = Object.freeze({
+    price: DEFAULT_PRICE,
+    remaining: DEFAULT_REMAINING,
+    grandPresent: true,
+    lastValue: DEFAULT_LAST_VALUE,
+    lastRefPrice: DEFAULT_LAST_REF_PRICE,
+    buyoutCap: DEFAULT_BUYOUT_CAP
+  });
+
+  /**
+   * 复制默认奖池，避免调用方修改内置常量。
+   * @returns {Array<object>} 默认奖池行的副本
+   */
+  function cloneDefaultPrizes() {
+    return DEFAULT_PRIZES.map((row) => ({ ...row }));
+  }
+
+  /**
+   * 安全转数字，非有限值回退。
+   * @param {*} value 原始值
+   * @param {number} [fallback=0] 回退值
+   * @returns {number} 有限数字
+   */
+  function toFinite(value, fallback) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : (fallback === undefined ? 0 : fallback);
+  }
+
+  /**
+   * 非负数值。
+   * @param {*} value 原始值
+   * @returns {number} 非负有限数字
+   */
+  function nonNegative(value) {
+    return Math.max(0, toFinite(value, 0));
+  }
+
+  /**
+   * 单行张数（非负整数）。
+   * @param {object} row 奖品行
+   * @returns {number} 张数
+   */
+  function rowCount(row) {
+    if (!row) return 0;
+    return Math.floor(nonNegative(row.count));
+  }
+
+  /**
+   * 识别奖品行类别：grand（A 赏）、mouse（鼠标档）、cable（数据线）。
+   * 显式 role 优先；用户新增行按奖级/名称文本推断。
+   * @param {object} row 奖品行
+   * @returns {'grand'|'mouse'|'cable'} 类别
+   */
+  function getRowRole(row) {
+    if (!row) return 'cable';
+    if (row.role === 'grand' || row.role === 'mouse' || row.role === 'cable') {
+      return row.role;
+    }
+    const level = String(row.level == null ? '' : row.level).trim();
+    const text = level + ' ' + String(row.name == null ? '' : row.name);
+    if (/线|cable|type[-\s]?c/i.test(text)) return 'cable';
+    if (/^a(?:\s*赏)?$/i.test(level) || /^a\b/i.test(level) || /mac\s*studio/i.test(text)) return 'grand';
+    return 'mouse';
+  }
+
+  /**
+   * 奖池总张数（常规奖券，不含 Last 赏）。
+   * @param {Array<object>} prizes 奖池
+   * @returns {number} 总张数
+   */
+  function totalCards(prizes) {
+    if (!Array.isArray(prizes)) return 0;
+    return prizes.reduce((sum, row) => sum + rowCount(row), 0);
+  }
+
+  /**
+   * 奖池总估值。
+   * @param {Array<object>} prizes 奖池
+   * @param {'refPrice'|'realValue'} [field='realValue'] 取值字段
+   * @returns {number} 总估值
+   */
+  function totalValue(prizes, field) {
+    if (!Array.isArray(prizes)) return 0;
+    const key = field === 'refPrice' ? 'refPrice' : 'realValue';
+    return prizes.reduce((sum, row) => sum + rowCount(row) * nonNegative(row && row[key]), 0);
+  }
+
+  /**
+   * 单抽期望（按参考价与真实估值）。
+   * @param {Array<object>} prizes 奖池
+   * @returns {{total:number,totalRef:number,totalReal:number,ref:number,real:number,ratio:number}} 期望结果
+   */
+  function calcExpectations(prizes) {
+    const total = totalCards(prizes);
+    const totalRef = totalValue(prizes, 'refPrice');
+    const totalReal = totalValue(prizes, 'realValue');
+    const ref = total > 0 ? totalRef / total : 0;
+    const real = total > 0 ? totalReal / total : 0;
+    const ratio = real > 0 ? ref / real : 0;
+    return { total, totalRef, totalReal, ref, real, ratio };
+  }
+
+  /**
+   * 整箱单抽概率：数据线、鼠标以上、A 赏。
+   * @param {Array<object>} prizes 奖池
+   * @returns {{total:number,counts:{cable:number,mousePlus:number,grand:number},cable:number,mousePlus:number,grand:number}} 概率结果
+   */
+  function calcDrawProbabilities(prizes) {
+    const total = totalCards(prizes);
+    const counts = { cable: 0, mousePlus: 0, grand: 0 };
+    if (Array.isArray(prizes)) {
+      prizes.forEach((row) => {
+        const count = rowCount(row);
+        if (count === 0) return;
+        const role = getRowRole(row);
+        if (role === 'cable') {
+          counts.cable += count;
+        } else {
+          counts.mousePlus += count;
+          if (role === 'grand') counts.grand += count;
+        }
+      });
+    }
+    return {
+      total,
+      counts,
+      cable: total > 0 ? counts.cable / total : 0,
+      mousePlus: total > 0 ? counts.mousePlus / total : 0,
+      grand: total > 0 ? counts.grand / total : 0
+    };
+  }
+
+  /**
+   * 汇总「鼠标以上」大奖（A 赏 + 鼠标档）的数量与真实估值。
+   * @param {Array<object>} prizes 奖池
+   * @param {boolean} [includeGrand=true] 是否计入 A 赏
+   * @returns {{count:number,value:number}} 大奖汇总
+   */
+  function getPremiumStats(prizes, includeGrand) {
+    const withGrand = includeGrand !== false;
+    const stats = { count: 0, value: 0 };
+    if (!Array.isArray(prizes)) return stats;
+    prizes.forEach((row) => {
+      const count = rowCount(row);
+      if (count === 0) return;
+      const role = getRowRole(row);
+      if (role === 'cable') return;
+      if (role === 'grand' && !withGrand) return;
+      stats.count += count;
+      stats.value += count * nonNegative(row && row.realValue);
+    });
+    return stats;
+  }
+
+  /**
+   * 最低档底价 vc：优先取有库存数据线中的最低真实估值（默认 J 赏 ¥15）；
+   * 若没有数据线行，再退回全部有库存奖品的最低真实估值。
+   * @param {Array<object>} prizes 奖池
+   * @returns {number} 底价
+   */
+  function getBaselineValue(prizes) {
+    if (!Array.isArray(prizes)) return 0;
+    let minCable = Infinity;
+    let minAll = Infinity;
+    prizes.forEach((row) => {
+      if (rowCount(row) === 0) return;
+      const value = nonNegative(row && row.realValue);
+      if (value < minAll) minAll = value;
+      if (getRowRole(row) === 'cable' && value < minCable) minCable = value;
+    });
+    if (Number.isFinite(minCable)) return minCable;
+    return Number.isFinite(minAll) ? minAll : 0;
+  }
+
+  /**
+   * 划算阈值原始值：单抽期望 ≥ 票价的临界剩余张数。
+   * 通用公式 R = (V - k·vc) / (c - vc)，其中 V/k 为鼠标以上大奖总真实估值/张数，
+   * vc 为最低档底价，c 为票价。题设前提下要求 A 赏仍在箱内（由调用方判断）。
+   * @param {Array<object>} prizes 奖池
+   * @param {number} price 票价
+   * @returns {number} 临界剩余张数（未取整；无解返回 0，始终划算返回 Infinity）
+   */
+  function calcThreshold(prizes, price) {
+    const c = toFinite(price, 0);
+    if (c <= 0) return 0;
+    const premium = getPremiumStats(prizes, true);
+    const vc = getBaselineValue(prizes);
+    const extra = premium.value - premium.count * vc;
+    const denom = c - vc;
+    if (premium.count <= 0) return 0;
+    if (denom <= 0) return Infinity;
+    if (extra <= 0) return 0;
+    return extra / denom;
+  }
+
+  /**
+   * 等漏概率：从整箱随机消耗到只剩 threshold 张时，A 赏仍留在箱内的概率。
+   * 等价于 A 赏落在最后 threshold 张中：C(N-1, R-1) / C(N, R) = R / N。
+   * @param {number} total 整箱总张数 N
+   * @param {number} threshold 剩余张数 R
+   * @returns {number} 概率（0–1）
+   */
+  function calcLeakProbability(total, threshold) {
+    const n = Math.floor(toFinite(total, 0));
+    if (n <= 0) return 0;
+    const r = Math.min(n, Math.max(0, toFinite(threshold, 0)));
+    return r / n;
+  }
+
+  /**
+   * 包尾利润：把当前剩余 R 张全部买下时的理论净收益。
+   * 假设剩余券里鼠标以上大奖都还在，其余 R-k 张按最低档底价 vc 估值；
+   * Last 赏仅在买下最后一张时发放一次。R 小于大奖张数时返回 null（模型不成立）。
+   * @param {Array<object>} prizes 奖池
+   * @param {number} remaining 剩余张数 R
+   * @param {object} [options] 参数
+   * @param {number} [options.price=200] 票价 c
+   * @param {number} [options.lastValue=0] Last 赏真实估值
+   * @param {boolean} [options.includeGrand=true] 是否假设 A 赏仍在
+   * @returns {number|null} 包尾利润（元）
+   */
+  function calcBuyoutProfit(prizes, remaining, options) {
+    const opt = options || {};
+    const price = nonNegative(opt.price === undefined ? DEFAULT_PRICE : opt.price);
+    const lastValue = nonNegative(opt.lastValue === undefined ? 0 : opt.lastValue);
+    const includeGrand = opt.includeGrand !== false;
+    const r = Math.floor(toFinite(remaining, 0));
+    if (r <= 0) return 0;
+    const premium = getPremiumStats(prizes, includeGrand);
+    if (r < premium.count) return null;
+    const vc = getBaselineValue(prizes);
+    const lastBonus = r > 0 ? lastValue : 0;
+    return premium.value + (r - premium.count) * vc + lastBonus - r * price;
+  }
+
+  /**
+   * 包尾盈亏平衡剩余张数（利润为 0 时的 R）。
+   * @param {Array<object>} prizes 奖池
+   * @param {object} [options] 参数
+   * @param {number} [options.price=200] 票价
+   * @param {number} [options.lastValue=0] Last 赏真实估值
+   * @param {boolean} [options.includeGrand=true] 是否假设 A 赏仍在
+   * @returns {number} 盈亏平衡张数（无解返回 Infinity 或 0）
+   */
+  function calcBuyoutBreakeven(prizes, options) {
+    const opt = options || {};
+    const price = nonNegative(opt.price === undefined ? DEFAULT_PRICE : opt.price);
+    const lastValue = nonNegative(opt.lastValue === undefined ? 0 : opt.lastValue);
+    const includeGrand = opt.includeGrand !== false;
+    const premium = getPremiumStats(prizes, includeGrand);
+    const vc = getBaselineValue(prizes);
+    const denom = price - vc;
+    const numerator = premium.value - premium.count * vc + lastValue;
+    if (denom <= 0) return numerator > 0 ? Infinity : 0;
+    if (numerator <= 0) return 0;
+    return numerator / denom;
+  }
+
+  /**
+   * 生成包尾利润曲线采样点。
+   * @param {Array<object>} prizes 奖池
+   * @param {object} [options] 参数
+   * @param {number} [options.maxRemaining] 最大剩余张数，默认整箱总张数
+   * @param {number} [options.points=240] 采样点数量
+   * @param {number} [options.price=200] 票价
+   * @param {number} [options.lastValue=0] Last 赏估值
+   * @param {boolean} [options.includeGrand=true] 是否假设 A 赏仍在
+   * @returns {Array<{remaining:number,profit:number}>} 曲线点
+   */
+  function buildBuyoutCurve(prizes, options) {
+    const opt = options || {};
+    const total = totalCards(prizes);
+    const max = Math.max(0, Math.floor(toFinite(opt.maxRemaining, total)));
+    const premium = getPremiumStats(prizes, opt.includeGrand !== false);
+    const start = Math.max(1, premium.count);
+    if (max < start) return [];
+    const pointCount = Math.max(2, Math.floor(toFinite(opt.points, 240)));
+    const values = new Set();
+    if (max === start) {
+      values.add(start);
+    } else {
+      for (let i = 0; i <= pointCount; i++) {
+        const r = Math.round(start + ((max - start) * i) / pointCount);
+        values.add(r);
+      }
+    }
+    if (Array.isArray(opt.extraPoints)) {
+      opt.extraPoints.forEach((point) => {
+        const r = Math.round(toFinite(point, 0));
+        if (r >= start && r <= max) values.add(r);
+      });
+    }
+    return Array.from(values)
+      .sort((a, b) => a - b)
+      .map((remaining) => ({
+        remaining,
+        profit: calcBuyoutProfit(prizes, remaining, {
+          price: opt.price,
+          lastValue: opt.lastValue,
+          includeGrand: opt.includeGrand
+        })
+      }))
+      .filter((point) => point.profit !== null);
+  }
+
+  /**
+   * mulberry32 确定性伪随机数生成器。
+   * @param {number} seed 种子
+   * @returns {Function} 返回 [0,1) 随机数的函数
+   */
+  function createRng(seed) {
+    let state = (Number(seed) >>> 0) || 1;
+    return function () {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * 蒙特卡洛模拟：每轮从整箱不放回抽 draws 张，重复 trials 轮，统计真实估值净收益分布。
+   * @param {Array<object>} prizes 奖池
+   * @param {object} [options] 参数
+   * @param {number} [options.draws=1000] 每轮抽几张
+   * @param {number} [options.trials=2000] 模拟轮数
+   * @param {number} [options.price=200] 票价
+   * @param {number} [options.lastValue=0] 整箱抽空时计入的 Last 赏估值
+   * @param {number} [options.seed=20261227] 随机种子
+   * @param {number} [options.bins=24] 直方图分箱数
+   * @returns {object} 模拟统计结果
+   */
+  function simulateDraws(prizes, options) {
+    const opt = options || {};
+    const total = totalCards(prizes);
+    const price = nonNegative(opt.price === undefined ? DEFAULT_PRICE : opt.price);
+    const lastValue = nonNegative(opt.lastValue === undefined ? 0 : opt.lastValue);
+    const requestedDraws = Math.max(1, Math.floor(toFinite(opt.draws, 1000)));
+    const draws = total > 0 ? Math.min(requestedDraws, total) : 0;
+    const trials = Math.max(1, Math.floor(toFinite(opt.trials, 2000)));
+    const binCount = Math.max(1, Math.floor(toFinite(opt.bins, 24)));
+    const rng = createRng(opt.seed === undefined ? 20261227 : opt.seed);
+    const cost = draws * price;
+
+    const pool = [];
+    if (Array.isArray(prizes)) {
+      prizes.forEach((row) => {
+        const count = rowCount(row);
+        if (count > 0) pool.push({ count, value: nonNegative(row && row.realValue) });
+      });
+    }
+
+    if (draws === 0 || pool.length === 0) {
+      return {
+        draws: 0,
+        trials,
+        price,
+        cost: 0,
+        mean: 0,
+        variance: 0,
+        std: 0,
+        min: 0,
+        max: 0,
+        bins: [],
+        binWidth: 0,
+        profitRate: 0,
+        theoreticalMean: 0
+      };
+    }
+
+    const nets = new Array(trials);
+    for (let t = 0; t < trials; t++) {
+      const counts = pool.map((item) => item.count);
+      let remaining = total;
+      let sum = 0;
+      for (let d = 0; d < draws; d++) {
+        let pick = rng() * remaining;
+        let chosen = 0;
+        for (let i = 0; i < counts.length; i++) {
+          pick -= counts[i];
+          if (pick < 0) {
+            chosen = i;
+            break;
+          }
+          if (i === counts.length - 1) chosen = i;
+        }
+        counts[chosen] -= 1;
+        remaining -= 1;
+        sum += pool[chosen].value;
+      }
+      if (draws === total && total > 0) sum += lastValue;
+      nets[t] = sum - cost;
+    }
+
+    const mean = nets.reduce((sum, value) => sum + value, 0) / trials;
+    const variance = nets.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) / trials;
+    const std = Math.sqrt(variance);
+    let min = Infinity;
+    let max = -Infinity;
+    let profitCount = 0;
+    nets.forEach((value) => {
+      if (value < min) min = value;
+      if (value > max) max = value;
+      if (value > 0) profitCount += 1;
+    });
+
+    const span = max - min;
+    const binWidth = span > 0 ? span / binCount : 1;
+    const bins = [];
+    for (let i = 0; i < binCount; i++) {
+      const low = span > 0 ? min + i * binWidth : min;
+      const high = span > 0 ? min + (i + 1) * binWidth : max;
+      bins.push({
+        low,
+        high,
+        center: (low + high) / 2,
+        count: 0
+      });
+    }
+    nets.forEach((value) => {
+      const idx = span > 0
+        ? Math.min(binCount - 1, Math.max(0, Math.floor((value - min) / binWidth)))
+        : 0;
+      bins[idx].count += 1;
+    });
+
+    const expectedPerCard = total > 0 ? totalValue(prizes, 'realValue') / total : 0;
+    const theoreticalMean = expectedPerCard * draws - cost + (draws === total ? lastValue : 0);
+
+    return {
+      draws,
+      trials,
+      price,
+      cost,
+      mean,
+      variance,
+      std,
+      min,
+      max,
+      bins,
+      binWidth,
+      profitRate: profitCount / trials,
+      theoreticalMean
+    };
+  }
+
+  const api = {
+    DEFAULT_PRICE,
+    DEFAULT_REMAINING,
+    DEFAULT_LAST_VALUE,
+    DEFAULT_LAST_REF_PRICE,
+    DEFAULT_BUYOUT_CAP,
+    DEFAULT_PRIZES,
+    DEFAULT_CONFIG,
+    cloneDefaultPrizes,
+    getRowRole,
+    totalCards,
+    totalValue,
+    calcExpectations,
+    calcDrawProbabilities,
+    getPremiumStats,
+    getBaselineValue,
+    calcThreshold,
+    calcLeakProbability,
+    calcBuyoutProfit,
+    calcBuyoutBreakeven,
+    buildBuyoutCurve,
+    createRng,
+    simulateDraws
+  };
+
+  if (typeof window !== 'undefined') {
+    window.YibanshangEv = api;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

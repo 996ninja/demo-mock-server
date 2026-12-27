@@ -277,6 +277,12 @@
       "icon": "ti-cards",
       "demos": [
         {
+          "href": "pages/yibanshang-ev/",
+          "icon": "ti-ticket",
+          "title": "一番赏期望值计算器：参考价 ¥211.5，真实只剩 ¥20.7",
+          "desc": "9999 张一番赏、¥200 一抽：按参考价单抽期望 ¥211.5，按真实估值只剩 ¥20.7。改奖池实时算划算阈值、等漏概率、包尾利润曲线与 1000 抽蒙特卡洛分布。"
+        },
+        {
           "href": "pages/wealth-button-paradox/",
           "icon": "ti-coin",
           "title": "50%财富按钮悖论",
