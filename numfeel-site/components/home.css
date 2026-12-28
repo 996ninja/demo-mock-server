@@ -447,15 +447,15 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   will-change: transform, rotate;
 }
 
-/* 主题卡面素材：4 张图按相近主题复用，用滤镜/取景做区分；不拉伸、不重复铺贴 */
+/* 主题卡面素材：8 个主题各用各的专属图，只做轻微明暗/取景微调；不拉伸、不重复铺贴 */
 .theme-probability {
   --art-filter: saturate(1.06) brightness(0.96);
   --art-pos: 50% 46%;
 }
 
 .theme-gambling {
-  --art-filter: sepia(0.22) hue-rotate(-16deg) saturate(1.22) brightness(0.93);
-  --art-pos: 50% 52%;
+  --art-filter: saturate(1.04) brightness(0.98);
+  --art-pos: 50% 50%;
 }
 
 .theme-finance {
@@ -464,13 +464,13 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 }
 
 .theme-game-theory {
-  --art-filter: sepia(0.32) hue-rotate(168deg) saturate(0.82) brightness(0.88);
-  --art-pos: 50% 36%;
+  --art-filter: saturate(1.03) brightness(0.98);
+  --art-pos: 50% 50%;
 }
 
 .theme-math {
-  --art-filter: sepia(0.5) hue-rotate(205deg) saturate(0.86) brightness(0.9);
-  --art-pos: 50% 44%;
+  --art-filter: saturate(1.04) brightness(0.98);
+  --art-pos: 50% 50%;
 }
 
 .theme-psychology {
@@ -479,8 +479,8 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 }
 
 .theme-fun {
-  --art-filter: hue-rotate(18deg) saturate(1.18) brightness(1.06);
-  --art-pos: 50% 48%;
+  --art-filter: saturate(1.03) brightness(1.0);
+  --art-pos: 50% 50%;
 }
 
 .theme-tech {
@@ -2146,10 +2146,36 @@ body.numfeel-shell.home-page.home-gacha .footer.home-footer {
   opacity: 0.45;
 }
 
-/* 广告位 band（promo.js 挂载）落在收藏墙与目录之间，不在首屏 */
-body.numfeel-shell.home-page.home-gacha .nf-promo-band {
-  margin: 32px 0 0;
-  border-radius: 18px;
+/* 广告位 band（promo.js 挂载）：桌面端是右侧固定悬浮小卡，打开时给主内容让出右侧空间，
+   保证不压住卡牌扇形区与抽卡按钮；窄屏降级为收藏墙与目录之间的内容流小卡。 */
+body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-main {
+  width: min(1220px, calc(100vw - 282px));
+  max-width: none;
+  margin-left: max(16px, calc((100vw - 1502px) / 2));
+  margin-right: auto;
+}
+
+/* 顶部导航同步收进左侧内容区，和主体左缘对齐，也不被右侧悬浮卡压住 */
+body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .site-header-inner {
+  width: min(1172px, calc(100vw - 330px));
+  max-width: none;
+  margin-left: max(16px, calc((100vw - 1502px) / 2));
+  margin-right: auto;
+}
+
+@media (max-width: 1023px) {
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-main {
+    width: 100%;
+    max-width: 1220px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .site-header-inner {
+    width: auto;
+    max-width: 1220px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* ── 焦点态（键盘可达） ─────────────────────────────────── */

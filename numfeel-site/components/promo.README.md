@@ -5,7 +5,7 @@
 
 - 组件：`components/promo.js`（挂载 + 三个槽位 + tab 切换）、`components/promo.css`（样式）
 - 本文位置：`components/promo.README.md`（与组件同目录，改物料前先读）
-- 测试：`node components/promo.test.js`（纯逻辑，117 条）
+- 测试：`node components/promo.test.js`（纯逻辑，122 条）
 - 物料：`images/workbuddy/`（960×540）、`images/tencent-cloud/`（640×343）
 - 投放链接：腾讯云官方 CPS 跳转，带 `cps_key`，**不要改参数**
 
@@ -46,7 +46,7 @@ lines: []
 | --- | --- | --- | --- |
 | `rail` | 全部 demo 详情页右侧 sticky 侧栏，第三张卡 | 桌面端（≥1281px） | 页面壳建好即渲染 |
 | `inline` | 详情页「继续探索」**之后**的横向卡 | 全设备（含手机） | 「继续探索」渲染完成后插入 |
-| `band` | 首页「精选」行之后、分类列表之前 | 全设备 | 首页壳建好即渲染 |
+| `band` | 首页右侧悬浮竖版小卡（≥1024px）；<1024px 降级为收藏墙与目录之间的内容流小卡 | 全设备（桌面侧边 / 窄屏内容流） | 首页壳建好即渲染 |
 
 表格里的三个槽位都会渲染 tab；线上效果与「不要放的位置」见第二节，换文案/换链接见第四节。
 
@@ -72,11 +72,11 @@ lines: []
 | demo 交互区内部（卡片之间、图表旁） | ❌ | 打断「拖一下→看见结果」的主线，收益远低于掉的那些互动数据 |
 | 正文末尾（「继续探索」之后） | ✅ | 读者已经拿到答案，这是唯一不打断任何流程的位置 |
 | 侧栏第三张卡 | ✅ | 和站内其它 rail 卡同一套视觉，滚动时常驻，不抢占内容 |
-| 首页分类列表之前 | ✅ | 首页只有一个入口页的作用，一条横幅不伤结构（放在页脚等于没人看见，见下） |
+| 首页右侧悬浮小卡 / 窄屏内容流小卡 | ✅ | 不占正文注意力，桌面给内容让出右侧空间；放在页脚等于没人看见，见下 |
 | 导航栏 | ❌ | 导航是工具，塞推广会让整站看起来像导流站，也挡了「排行榜/博客」的入口 |
 | 搜索中 / 搜索结果 / 排行榜页 | ❌ | 用户带着明确任务来，插入即干扰；且这三类页面曝光本来就少 |
 
-**首页为什么不放页脚**：首页 8 个分类、247 张卡片，页脚在 3 万像素之后（实测 `#nf-promo-band` 原位置 `top≈32445px`）。贴在页脚等于 0 曝光。所以 `mountBand()` 默认插在 `#categoriesContainer` 之前（约第一屏末），页脚只做兜底。
+**首页为什么不放页脚**：首页 8 个分类、251 张卡片，页脚在 3 万像素之后（实测 `#nf-promo-band` 原位置 `top≈32445px`）。贴在页脚等于 0 曝光。`mountBand()` 在 DOM 上仍插在 `#categoriesContainer` 之前：桌面端由 CSS 固定到页面右侧下部（不占文档流），窄屏则就地成为一张内容流小卡，页脚只做兜底。
 
 **移动端为什么要单独保证**：≤1280px 时 `.site-rail` 在详情页直接 `display:none`（header.css 移动端规则），所以只做侧栏卡片等于丢掉手机流量——而中文技术读者的入口大量来自手机。`inline` 就是为这个补的：手机实测 362px 宽、无横向滚动、按钮高 38px 可点。
 
@@ -94,14 +94,17 @@ lines: []
 
 - 插在 `.related-footer` 之后（`nf:related-ready` 事件触发），**不是**插在正文中间
 - 右侧 300px 创意图（`banner.jpg`），窄屏不渲染图（`matchMedia('(min-width: 900px)')` + CSS 双保险），手机只留文字 + 按钮
-- 带关闭按钮：点掉后 `localStorage` 记 7 天（`nf_promo_dismiss_workbuddy`），期间不再出现；侧栏卡不受影响
+- 带关闭按钮：点掉后 `localStorage` 记 7 天（`nf_promo_dismiss`），期间不再出现；侧栏卡不受影响（首页 `band` 共用同一关闭态 key）
 - 横卡进视野（≥30%）时侧栏那张淡出（`yieldRailToInline`），同一屏不重复出现同一份物料；滚回去侧栏卡自动恢复
 - 链接 `rel="sponsored noopener noreferrer"`、`target="_blank"`——联盟链接的标准写法，也是搜索引擎要求的标注
 
-### band — 首页横幅
+### band — 首页侧边悬浮小卡 / 窄屏内容流小卡
 
-- 插在「精选」行之后、分类列表之前
-- 和 `inline` 同一套 DOM 结构，只是更宽（`grid-template-columns: 1fr 360px`），不重复写样式
+- 桌面端（≥1024px）：固定右侧下部悬浮，宽 216px（要求 200-240px），图上文下竖版排布；`z-index: 60` 低于分享弹窗（2000）和 toast（2100）
+- 打开时 `body` 加 `nf-promo-side-open`，`home.css` 给 `.home-main` 留出右侧空间，不遮挡卡牌扇形区与抽卡按钮
+- 窄屏（<1024px）：不悬浮，就地降级为收藏墙与目录之间的内容流紧凑小卡（图文左右排，高度约 160px）
+- 可关闭，沿用 `nf_promo_dismiss` 7 天免打扰；保留两条物料 tab 切换
+- 埋点 `slot` 仍为 `band`（不拆新口径），`promo_view` / `promo_click` / `promo_tab` / `promo_dismiss` 原有字段全部保留
 
 ### 事件时序（为什么不会闪、不会漏）
 
@@ -150,7 +153,7 @@ var OFFERS = [
 | 全站撤掉 | `CONFIG.enabled = false` |
 | 换某页的默认物料 / 文案 | `CONTEXT['<demo-slug>']`，slug 规则同 `NFTrack`（`/pages/x.html` → `x`，`/pages/x/` → `x`） |
 
-改完跑 `node components/promo.test.js`，120 条全绿再提交。
+改完跑 `node components/promo.test.js`，122 条全绿再提交。
 
 ### 强相关页面（已经配好的）
 

@@ -28,15 +28,15 @@
     tech: '机器的心跳'
   };
 
-  /** 主题花色到卡面素材图的映射：4 张图按相近主题复用，色调由 CSS .theme-* 区分。 */
+  /** 主题花色到卡面素材图的映射：8 个主题各用各的专属图，不用再靠滤镜区分。 */
   var CATEGORY_ART = {
     probability: 'probability',
-    gambling: 'probability',
+    gambling: 'gambling',
     finance: 'finance',
-    'game-theory': 'psychology',
-    math: 'finance',
+    'game-theory': 'game-theory',
+    math: 'math',
     psychology: 'psychology',
-    fun: 'probability',
+    fun: 'fun',
     tech: 'tech'
   };
 

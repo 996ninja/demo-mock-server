@@ -147,15 +147,15 @@
     var style = global.document.createElement('style');
     style.id = 'zhihu-link-style';
     style.textContent =
-      '.zhihu-link-card{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:14px 16px;border-radius:20px;border:1px solid rgba(242,228,207,.12);background:linear-gradient(150deg,rgba(201,107,51,.14),rgba(20,15,12,.6));box-shadow:0 14px 34px rgba(0,0,0,.16);color:#f2e4cf;text-decoration:none;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s}'
-      + '.zhihu-link-card:hover{transform:translate3d(0,-2px,0);border-color:rgba(201,107,51,.4)}'
-      + '.zhihu-link-icon{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:#0e6ff2;color:#fff}'
+      '.zhihu-link-card{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:14px 16px;border-radius:16px;border:1px solid rgba(228,193,124,.2);background:radial-gradient(circle at 92% 6%,rgba(228,193,124,.10),transparent 40%),linear-gradient(150deg,rgba(24,18,38,.9),rgba(10,8,17,.82));box-shadow:0 14px 34px rgba(0,0,0,.26);color:#f2eadb;text-decoration:none;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s}'
+      + '.zhihu-link-card:hover{transform:translate3d(0,-2px,0);border-color:rgba(228,193,124,.46)}'
+      + '.zhihu-link-icon{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#0e6ff2;color:#fff}'
       + '.zhihu-link-icon iconify-icon{font-size:22px}'
       + '.zhihu-link-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}'
-      + '.zhihu-link-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,228,207,.5)}'
-      + '.zhihu-link-title{font-size:14px;font-weight:600;color:#f2e4cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.zhihu-link-arrow{flex-shrink:0;font-size:15px;color:rgba(242,228,207,.35);transition:transform .2s,color .2s}'
-      + '.zhihu-link-card:hover .zhihu-link-arrow{color:#c96b33;transform:translateX(3px)}'
+      + '.zhihu-link-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(228,193,124,.62)}'
+      + '.zhihu-link-title{font-size:14px;font-weight:600;color:#f2eadb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.zhihu-link-arrow{flex-shrink:0;font-size:15px;color:rgba(242,234,219,.4);transition:transform .2s,color .2s}'
+      + '.zhihu-link-card:hover .zhihu-link-arrow{color:#f8e4b0;transform:translateX(3px)}'
       + '@media(max-width:640px){.zhihu-link-card{flex-wrap:wrap}.zhihu-link-title{white-space:normal}}';
     global.document.head.appendChild(style);
   }

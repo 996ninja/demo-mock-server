@@ -9,13 +9,13 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <style>
     :root {
-      --nf-bg: #120d0a;
-      --nf-panel: rgba(35, 25, 19, 0.78);
-      --nf-paper: #f2e4cf;
-      --nf-muted: rgba(242, 228, 207, 0.68);
-      --nf-line: rgba(242, 228, 207, 0.12);
-      --nf-accent: #c96b33;
-      --nf-accent-soft: rgba(201, 107, 51, 0.18);
+      --nf-bg: #07060c;
+      --nf-panel: rgba(16, 12, 26, 0.78);
+      --nf-paper: #f2eadb;
+      --nf-muted: rgba(242, 234, 219, 0.68);
+      --nf-line: rgba(228, 193, 124, 0.16);
+      --nf-accent: #e4c17c;
+      --nf-accent-soft: rgba(228, 193, 124, 0.14);
       --nf-moss: #88954a;
     }
 
@@ -25,13 +25,13 @@
       margin: 0;
       min-height: 100vh;
       overflow: hidden;
-      font-family: "Inter", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--nf-paper);
       background:
-        radial-gradient(circle at 20% 30%, rgba(201, 107, 51, 0.18), transparent 35%),
-        radial-gradient(circle at 80% 70%, rgba(136, 149, 74, 0.14), transparent 30%),
-        radial-gradient(circle at 50% 50%, rgba(227, 157, 92, 0.08), transparent 40%),
-        linear-gradient(160deg, #130e0b 0%, #1a130e 50%, #0f0b09 100%);
+        radial-gradient(ellipse 72% 44% at 50% -12%, rgba(74, 42, 112, 0.30), transparent 64%),
+        radial-gradient(ellipse 42% 34% at 88% 16%, rgba(116, 80, 42, 0.10), transparent 72%),
+        radial-gradient(ellipse 50% 42% at 6% 58%, rgba(39, 25, 68, 0.22), transparent 72%),
+        linear-gradient(180deg, #08060e 0%, #0a0712 46%, #07060c 100%);
     }
 
     canvas#starfield {
@@ -75,13 +75,13 @@
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.04em;
-      background: linear-gradient(135deg, var(--nf-accent) 0%, #e39d5c 50%, var(--nf-accent) 100%);
+      background: linear-gradient(135deg, #f8e4b0 0%, #e4c17c 50%, #b4884c 100%);
       background-size: 200% 200%;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      filter: drop-shadow(0 0 60px rgba(201, 107, 51, 0.5))
-              drop-shadow(0 0 120px rgba(201, 107, 51, 0.25));
+      filter: drop-shadow(0 0 60px rgba(228, 193, 124, 0.40))
+              drop-shadow(0 0 120px rgba(228, 193, 124, 0.20));
       opacity: 0;
       transform: translateY(60px);
     }
@@ -93,7 +93,7 @@
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 1;
-      color: rgba(201, 107, 51, 0.15);
+      color: rgba(228, 193, 124, 0.15);
       opacity: 0;
       pointer-events: none;
       filter: blur(8px);
@@ -145,7 +145,7 @@
     .home-link:hover {
       filter: brightness(1.2);
       transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(201, 107, 51, 0.35);
+      box-shadow: 0 8px 32px rgba(228, 193, 124, 0.28);
     }
 
     .links-row {
