@@ -135,6 +135,81 @@ assert(!sameOrder, '随机洗牌确实改变了顺序');
 assertEqual(logic.hasDateData(demos), false, '当前 demos.json 无日期字段，不提供最新排序');
 assertEqual(logic.sortDemos([{ slug: 'a', orderIndex: 0, timestamp: 1 }, { slug: 'b', orderIndex: 1, timestamp: 2 }], 'latest')[0].slug, 'b', '若未来有日期字段，latest 排序可用');
 
+// 随机排序稳定表：搜索/过滤时不应重新洗牌
+var rankRngValues = [0.2, 0.8, 0.4, 0.6, 0.1];
+var rankK = 0;
+var ranks = logic.createShuffleRanks(demos, function() {
+  var v = rankRngValues[rankK % rankRngValues.length];
+  rankK++;
+  return v;
+});
+assertEqual(Object.keys(ranks).length, demos.length, '随机排名表覆盖全部卡片');
+assertEqual(new Set(Object.values(ranks)).size, demos.length, '随机排名表每个名次唯一');
+var sortedByRank = logic.sortDemosByRanks(demos, ranks);
+var sortedByRankAgain = logic.sortDemosByRanks(demos, ranks);
+assertEqual(
+  sortedByRank.map(function(d) { return d.slug; }).join(','),
+  sortedByRankAgain.map(function(d) { return d.slug; }).join(','),
+  '同一份随机排名表重复排序结果稳定'
+);
+var rankPercentile = {};
+sortedByRank.forEach(function(d, idx) { rankPercentile[d.slug] = idx; });
+var filteredByRank = logic.sortDemosByRanks(
+  logic.filterDemos(demos, { categoryId: 'probability', query: '概率' }),
+  ranks
+);
+assert(filteredByRank.length > 0, '随机排序下搜索仍有结果');
+assert(filteredByRank.every(function(d, idx) {
+  if (idx === 0) return true;
+  return rankPercentile[filteredByRank[idx - 1].slug] < rankPercentile[d.slug];
+}), '搜索过滤后仍保持随机洗牌的相对顺序，不会重洗');
+var ranks2 = logic.createShuffleRanks(demos, function() { return 0; });
+var sortedByRank2 = logic.sortDemosByRanks(demos, ranks2);
+assert(!sortedByRank.every(function(d, idx) { return d.slug === sortedByRank2[idx].slug; }), '再次洗牌可得到不同顺序');
+var rankless = [{ slug: 'a', orderIndex: 2 }, { slug: 'b', orderIndex: 0 }, { slug: 'c', orderIndex: 1 }];
+assertEqual(logic.sortDemosByRanks(rankless, { c: 0 }).map(function(d) { return d.slug; }).join(','), 'c,b,a', '未在排名表中的卡按原顺序稳定排列');
+
+// ── 滑动切换手势判断 ──────────────────────────────────────
+var fastSwipeSamples = [{ x: 0, t: 0 }, { x: -14, t: 8 }, { x: -28, t: 16 }];
+assertEqual(logic.computeSwipeVelocityX(fastSwipeSamples), -1.75, '快速轻扫按最近样本计算横向速度');
+var pausedSwipeSamples = [{ x: 0, t: 0 }, { x: -14, t: 8 }, { x: -28, t: 16 }, { x: -28, t: 616 }];
+assertEqual(logic.computeSwipeVelocityX(pausedSwipeSamples), 0, '停顿 600ms 后松手，速度样本过期并清零');
+assertEqual(
+  logic.resolveSwipeDirection({ dx: -28, dy: 2, vx: logic.computeSwipeVelocityX(pausedSwipeSamples), cardWidth: 300 }),
+  null,
+  '短距离拖后停顿再松手不误触发切换'
+);
+assertEqual(
+  logic.resolveSwipeDirection({ dx: -28, dy: 2, vx: logic.computeSwipeVelocityX(fastSwipeSamples), cardWidth: 300 }),
+  'next',
+  '短距离快速左扫（松手样本紧邻）仍触发切换'
+);
+assertEqual(logic.computeSwipeVelocityX([{ x: 0, t: 0 }]), 0, '样本不足时速度返回 0');
+assertEqual(logic.computeSwipeVelocityX(null), 0, '空样本速度容错返回 0');
+assertEqual(logic.resolveSwipeDirection({ dx: 0, dy: 0, vx: 0, cardWidth: 300 }), null, '原地点击不触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: 12, dy: 2, vx: 0.1, cardWidth: 300 }), null, '慢速小幅拖动不触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: 0, dy: 80, vx: 0, cardWidth: 300 }), null, '纵向滚动不触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: 30, dy: 60, vx: 0.9, cardWidth: 300 }), null, '斜向但纵向占优不触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: -60, dy: 8, vx: -0.5, cardWidth: 300 }), 'next', '向左滑过阈值切换到右侧相邻卡');
+assertEqual(logic.resolveSwipeDirection({ dx: 60, dy: 8, vx: 0.5, cardWidth: 300 }), 'prev', '向右滑过阈值切换到左侧相邻卡');
+assertEqual(logic.resolveSwipeDirection({ dx: -25, dy: 2, vx: -0.8, cardWidth: 300 }), 'next', '短距离快速左扫（惯性）触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: 25, dy: 2, vx: 0.8, cardWidth: 300 }), 'prev', '短距离快速右扫（惯性）触发切换');
+assertEqual(logic.resolveSwipeDirection({ dx: -25, dy: 2, vx: 0.8, cardWidth: 300 }), null, '速度方向与位移相反时不误判轻扫');
+assertEqual(logic.resolveSwipeDirection({ dx: -70, dy: 4, vx: 0, cardWidth: 300 }), 'next', '慢速但拖过阈值仍然切换');
+assertEqual(logic.resolveSwipeDirection({ dx: -60, dy: 4, vx: 0, cardWidth: 500 }), null, '宽卡按比例提高距离阈值');
+assertEqual(logic.resolveSwipeDirection({ dx: -90, dy: 4, vx: 0, cardWidth: 300 }, { minDistance: 80 }), 'next', '支持自定义距离阈值');
+assertEqual(logic.resolveSwipeDirection({ dx: -10, dy: 0, vx: -1, cardWidth: 300 }, { minFlickDistance: 4, minVelocity: 0.2 }), 'next', '支持自定义轻扫阈值');
+assertEqual(logic.resolveSwipeDirection(null), null, '空手势容错');
+assertEqual(logic.resolveSwipeDirection({ dx: NaN, dy: 0, vx: 0 }), null, '非法数值容错');
+assertEqual(logic.clampDragOffset(50, true, true, 300), 50, '有相邻卡时位移 1:1 跟手');
+assertEqual(logic.clampDragOffset(-50, true, true, 300), -50, '向左有相邻卡时位移 1:1 跟手');
+var edgeDrag = logic.clampDragOffset(120, false, true, 300);
+assert(edgeDrag > 0 && edgeDrag < 120 && edgeDrag <= 300, '边缘拖拽施加阻尼且小于原始位移');
+var edgeDragLeft = logic.clampDragOffset(-120, true, false, 300);
+assert(edgeDragLeft < 0 && Math.abs(edgeDragLeft) < 120, '左侧边缘拖拽同样施加阻尼');
+assertEqual(logic.clampDragOffset(0, true, true, 300), 0, '零位移返回 0');
+assertEqual(logic.clampDragOffset(NaN, true, true, 300), 0, '非法位移容错返回 0');
+
 // ── 搜索 / 分类 / 分组 ────────────────────────────────────
 assertEqual(logic.filterDemos(demos, { categoryId: 'all', query: '' }).length, 251, '空查询返回全部 251 张');
 var monty = logic.filterDemos(demos, { categoryId: 'all', query: '蒙提霍尔' });

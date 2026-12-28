@@ -358,6 +358,152 @@
   }
 
   /**
+   * 为「随机洗牌」生成一次性的稳定排序表（slug → 排名）。
+   * 只要不重新调用，后续过滤/搜索都不会改变已洗好的相对顺序。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {Function} [rng] 随机函数（返回 [0,1)）
+   * @returns {Object<string, number>} slug 到排名的映射
+   */
+  function createShuffleRanks(demos, rng) {
+    var shuffled = sortDemos(demos, 'random', rng);
+    var ranks = {};
+    shuffled.forEach(function(demo, index) {
+      if (demo && demo.slug) {
+        ranks[demo.slug] = index;
+      }
+    });
+    return ranks;
+  }
+
+  /**
+   * 按预先洗好的排名表排序（不修改原数组）；未在排名表中的卡回落到原顺序。
+   * @param {Array<Object>} demos 待排序的 demo（通常是搜索/分类过滤后的子集）
+   * @param {Object<string, number>} ranks createShuffleRanks 生成或维护的排名表
+   * @returns {Array<Object>}
+   */
+  function sortDemosByRanks(demos, ranks) {
+    var list = Array.isArray(demos) ? demos.slice() : [];
+    var map = ranks && typeof ranks === 'object' ? ranks : {};
+    return list.sort(function(a, b) {
+      var aHas = Object.prototype.hasOwnProperty.call(map, a.slug);
+      var bHas = Object.prototype.hasOwnProperty.call(map, b.slug);
+      var ra = aHas ? map[a.slug] : Number.MAX_SAFE_INTEGER;
+      var rb = bHas ? map[b.slug] : Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      return (a.orderIndex || 0) - (b.orderIndex || 0);
+    });
+  }
+
+  /**
+   * 根据最近 120ms 的指针样本估算横向速度（像素/毫秒）。
+   * 松手时应把松手时刻也作为样本追加进去，停顿后再松手会因超过时间窗口而得到 0，
+   * 避免继续沿用停顿前的过期速度误判轻扫。
+   * @param {Array<{x:number, t:number}>} samples 按时间升序的指针样本
+   * @returns {number}
+   */
+  function computeSwipeVelocityX(samples) {
+    if (!Array.isArray(samples) || samples.length < 2) {
+      return 0;
+    }
+    var last = samples[samples.length - 1];
+    if (!last || !isFinite(last.x) || !isFinite(last.t)) {
+      return 0;
+    }
+    var first = last;
+    for (var i = samples.length - 2; i >= 0; i--) {
+      var sample = samples[i];
+      if (!sample || !isFinite(sample.x) || !isFinite(sample.t)) {
+        continue;
+      }
+      if (sample.t <= last.t && last.t - sample.t <= 120) {
+        first = sample;
+      } else {
+        break;
+      }
+    }
+    var dt = last.t - first.t;
+    if (dt <= 0) {
+      return 0;
+    }
+    return (last.x - first.x) / dt;
+  }
+
+  /**
+   * 判断一次横向拖拽是否应该切换卡片。
+   * 约定：dx > 0（向右滑）返回 'prev'，dx < 0（向左滑）返回 'next'。
+   * 既支持「拖过距离阈值」，也支持「短距离快速轻扫」。
+   * @param {{dx:number, dy?:number, vx?:number, cardWidth?:number}} gesture 手势数据（dx 像素、vx 像素/毫秒）
+   * @param {{minDistance?:number, distanceRatio?:number, minVelocity?:number, minFlickDistance?:number, verticalDominance?:number}} [options]
+   * @returns {'prev'|'next'|null}
+   */
+  function resolveSwipeDirection(gesture, options) {
+    if (!gesture || typeof gesture !== 'object') {
+      return null;
+    }
+    var dx = Number(gesture.dx);
+    var dy = Number(gesture.dy) || 0;
+    var vx = Number(gesture.vx) || 0;
+    var cardWidth = Number(gesture.cardWidth) > 0 ? Number(gesture.cardWidth) : 300;
+    if (!isFinite(dx) || !isFinite(dy) || !isFinite(vx)) {
+      return null;
+    }
+    var absX = Math.abs(dx);
+    var absY = Math.abs(dy);
+    if (absX < 1) {
+      return null;
+    }
+    var opts = options || {};
+    var verticalDominance = typeof opts.verticalDominance === 'number' && opts.verticalDominance > 0
+      ? opts.verticalDominance
+      : 0.9;
+    if (absY > absX * verticalDominance) {
+      return null;
+    }
+    var distanceRatio = typeof opts.distanceRatio === 'number' && opts.distanceRatio > 0
+      ? opts.distanceRatio
+      : 0.16;
+    var minDistance = typeof opts.minDistance === 'number' && opts.minDistance >= 0
+      ? opts.minDistance
+      : Math.max(36, cardWidth * distanceRatio);
+    var minVelocity = typeof opts.minVelocity === 'number' && opts.minVelocity >= 0
+      ? opts.minVelocity
+      : 0.45;
+    var minFlickDistance = typeof opts.minFlickDistance === 'number' && opts.minFlickDistance >= 0
+      ? opts.minFlickDistance
+      : 16;
+    var movedEnough = absX >= minDistance;
+    var flicked = Math.abs(vx) >= minVelocity && absX >= minFlickDistance && vx * dx > 0;
+    if (!movedEnough && !flicked) {
+      return null;
+    }
+    return dx > 0 ? 'prev' : 'next';
+  }
+
+  /**
+   * 拖拽位移阻尼：对应方向有相邻卡时 1:1 跟手；已经到边缘时施加橡皮筋阻尼。
+   * @param {number} dx 手指/鼠标的横向位移（像素）
+   * @param {boolean} hasPrev 左侧是否有相邻卡（dx > 0 时可用）
+   * @param {boolean} hasNext 右侧是否有相邻卡（dx < 0 时可用）
+   * @param {number} [cardWidth=300] 卡片宽度（用于决定阻尼上限）
+   * @returns {number}
+   */
+  function clampDragOffset(dx, hasPrev, hasNext, cardWidth) {
+    var value = Number(dx);
+    if (!isFinite(value) || value === 0) {
+      return 0;
+    }
+    var canMove = value > 0 ? !!hasPrev : !!hasNext;
+    if (canMove) {
+      return value;
+    }
+    var width = Number(cardWidth) > 0 ? Number(cardWidth) : 300;
+    var limit = width * 0.34;
+    var distance = Math.abs(value);
+    var resisted = limit * (1 - Math.exp(-distance / limit));
+    return value > 0 ? resisted : -resisted;
+  }
+
+  /**
    * 按稀有度权重抽一张卡；可排除上一张（避免连续抽到同一张）。
    * @param {Array<Object>} demos 扁平化 demo
    * @param {Function} [rng] 随机函数（返回 [0,1)）
@@ -577,6 +723,11 @@
     hashString: hashString,
     dateKey: dateKey,
     sortDemos: sortDemos,
+    createShuffleRanks: createShuffleRanks,
+    sortDemosByRanks: sortDemosByRanks,
+    computeSwipeVelocityX: computeSwipeVelocityX,
+    resolveSwipeDirection: resolveSwipeDirection,
+    clampDragOffset: clampDragOffset,
     hasDateData: hasDateData,
     pickDailyRecommendation: pickDailyRecommendation,
     getNeighborRecommendations: getNeighborRecommendations,

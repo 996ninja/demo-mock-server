@@ -13,6 +13,8 @@
   var PLAYED_KEY = 'nf_played_v1';
   var COLLECTION_SLOTS = 6;
   var REPO_URL = 'https://github.com/996ninja/demo-mock-server';
+  /** 与 home.css 中 .home-deck-center / .home-card 的 0.34s 过渡时长保持一致 */
+  var DECK_SWIPE_ANIM_MS = 340;
 
   /** 主题花色文案（编辑性短语，不是数据或热度） */
   var CATEGORY_TAGLINES = {
@@ -24,6 +26,18 @@
     psychology: '大脑的快捷方式',
     fun: '手边的小玩具',
     tech: '机器的心跳'
+  };
+
+  /** 主题花色到卡面素材图的映射：4 张图按相近主题复用，色调由 CSS .theme-* 区分。 */
+  var CATEGORY_ART = {
+    probability: 'probability',
+    gambling: 'probability',
+    finance: 'finance',
+    'game-theory': 'psychology',
+    math: 'finance',
+    psychology: 'psychology',
+    fun: 'probability',
+    tech: 'tech'
   };
 
   var state = {
@@ -38,12 +52,29 @@
     category: 'all',
     query: '',
     sortMode: 'default',
+    randomRanks: null,
     busy: false,
     ready: false
   };
 
   var els = {};
   var reduceMotion = null;
+  var swipe = {
+    pointerId: null,
+    down: false,
+    axis: null,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    cardWidth: 300,
+    samples: [],
+    neighbors: null,
+    suppressClick: false,
+    suppressTimer: 0,
+    releasing: false
+  };
 
   function $(id) {
     return document.getElementById(id);
@@ -70,6 +101,11 @@
 
   function taglineFor(categoryId) {
     return CATEGORY_TAGLINES[categoryId] || '换个角度看世界';
+  }
+
+  function artForCategory(categoryId) {
+    var name = CATEGORY_ART[categoryId];
+    return name ? 'images/home-cards/' + name + '.webp' : null;
   }
 
   function categoryName(categoryId) {
@@ -160,9 +196,17 @@
 
   function centerCardHtml(demo, animClass) {
     var played = !!state.playedSet[demo.slug];
+    var art = artForCategory(demo.categoryId);
+    var themeClass = demo.categoryId ? ' theme-' + esc(demo.categoryId) : '';
     return '' +
       '<div class="home-deck-center">' +
-        '<article class="home-card home-card--center rarity-' + esc(demo.rarity) + (animClass ? ' ' + animClass : '') + '" data-central-slug="' + esc(demo.slug) + '" data-rarity="' + esc(demo.rarity) + '">' +
+        '<article class="home-card home-card--center rarity-' + esc(demo.rarity) + themeClass + (animClass ? ' ' + animClass : '') + '" data-central-slug="' + esc(demo.slug) + '" data-rarity="' + esc(demo.rarity) + '">' +
+          (art
+            ? '<div class="home-card-art-wrap" aria-hidden="true">' +
+                '<img class="home-card-art" src="' + esc(art) + '" alt="" draggable="false" decoding="async" loading="eager">' +
+              '</div>' +
+              '<div class="home-card-scrim" aria-hidden="true"></div>'
+            : '') +
           '<div class="home-card-top">' +
             '<span class="home-rarity rarity-' + esc(demo.rarity) + '" title="卡牌稀有度">' +
               '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
@@ -174,11 +218,11 @@
             '<span>' + esc(demo.categoryName) + '</span>' +
             (played ? '<span class="home-card-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
           '</div>' +
+          '<div class="home-card-art-space" aria-hidden="true">' +
+            (art ? '' : '<div class="home-card-emblem"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></div>') +
+          '</div>' +
           '<h3 class="home-card-title">' + esc(demo.title) + '</h3>' +
           '<p class="home-card-desc">' + esc(demo.desc) + '</p>' +
-          '<div class="home-card-emblem" aria-hidden="true">' +
-            '<i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i>' +
-          '</div>' +
           '<div class="home-card-meta">' +
             '<span><i class="ti ti-player-play" aria-hidden="true"></i>交互实验</span>' +
             '<span><i class="ti ti-clock" aria-hidden="true"></i>即点即玩</span>' +
@@ -193,17 +237,64 @@
 
   function peekCardHtml(demo, side, index) {
     var disabled = state.busy ? ' disabled' : '';
+    var art = artForCategory(demo.categoryId);
+    var themeClass = demo.categoryId ? ' theme-' + esc(demo.categoryId) : '';
     return '' +
-      '<button type="button" class="home-peek home-peek--' + side + '-' + index + ' rarity-' + esc(demo.rarity) + '"' +
+      '<button type="button" class="home-peek home-peek--' + side + '-' + index + ' rarity-' + esc(demo.rarity) + themeClass + '"' +
         ' data-peek-slug="' + esc(demo.slug) + '"' +
         ' aria-label="切换到推荐实验：' + esc(demo.title) + '"' + disabled + '>' +
+        (art
+          ? '<img class="home-peek-art" src="' + esc(art) + '" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy">'
+          : '<span class="home-peek-glyph" aria-hidden="true"><i class="ti ti-sparkles"></i></span>') +
         '<span class="home-peek-rarity rarity-' + esc(demo.rarity) + '">' +
           '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
         '</span>' +
-        '<span class="home-peek-glyph" aria-hidden="true"><i class="ti ti-sparkles"></i></span>' +
         '<span class="home-peek-title">' + esc(demo.title) + '</span>' +
         '<span class="home-peek-cat"><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
       '</button>';
+  }
+
+  function captureDeckFocus() {
+    var active = document.activeElement;
+    if (!active || !els.deck || !els.deck.contains(active)) {
+      return null;
+    }
+    if (active.classList && active.classList.contains('home-card-cta')) {
+      return { type: 'cta' };
+    }
+    if (active.classList && active.classList.contains('home-peek')) {
+      return {
+        type: 'peek',
+        side: active.classList.contains('home-peek--left-1') || active.classList.contains('home-peek--left-2') ? 'left' : 'right',
+        index: active.classList.contains('home-peek--left-2') || active.classList.contains('home-peek--right-2') ? 2 : 1
+      };
+    }
+    return { type: 'other' };
+  }
+
+  function focusDeckTarget(target) {
+    if (!els.deck) {
+      return;
+    }
+    var node = null;
+    if (target && target.type === 'peek') {
+      node = els.deck.querySelector('.home-peek--' + target.side + '-' + target.index);
+    }
+    if (!node) {
+      node = els.deck.querySelector('.home-card-cta');
+    }
+    if (node && typeof node.focus === 'function') {
+      node.focus({ preventScroll: true });
+    }
+  }
+
+  function resetDeckDragVisual() {
+    if (!els.deck) {
+      return;
+    }
+    els.deck.classList.remove('is-dragging', 'is-releasing', 'is-committing');
+    els.deck.style.removeProperty('--deck-drag-x');
+    els.deck.style.removeProperty('--deck-drag-rot');
   }
 
   function renderDeck(options) {
@@ -212,8 +303,15 @@
     if (!demo || !els.deck) {
       return;
     }
+    var focusInfo = opts.focusInfo !== undefined ? opts.focusInfo : captureDeckFocus();
     var neighbors = L.getNeighborRecommendations(state.demos, demo.slug, 2);
-    var animClass = opts.animate === 'deal' ? 'is-dealt' : opts.animate === 'switch' ? 'is-switching' : '';
+    var animMap = {
+      deal: 'is-dealt',
+      switch: 'is-switching',
+      'slide-next': 'is-slide-from-right',
+      'slide-prev': 'is-slide-from-left'
+    };
+    var animClass = opts.animate ? (animMap[opts.animate] || '') : '';
 
     if (els.heroLabel) {
       els.heroLabel.textContent = state.deckMode === 'draw'
@@ -230,8 +328,15 @@
       });
     });
 
+    resetDeckDragVisual();
     els.deck.innerHTML = centerCardHtml(demo, animClass) + peeks.join('');
     els.deck.setAttribute('data-central-slug', demo.slug);
+
+    if (opts.focusCta || (focusInfo && focusInfo.type === 'peek')) {
+      focusDeckTarget({ type: 'cta' });
+    } else if (focusInfo) {
+      focusDeckTarget(focusInfo);
+    }
   }
 
   function setDeckBusy(busy) {
@@ -294,29 +399,353 @@
     }, 400);
   }
 
-  function switchCentral(slug) {
+  function switchCentral(slug, options) {
+    var opts = options || {};
     if (state.busy || !state.ready) {
-      return;
+      return false;
     }
     var next = state.demosBySlug[slug];
     if (!next || !state.central || next.slug === state.central.slug) {
-      return;
+      return false;
     }
+    var focusInfo = opts.focusInfo !== undefined ? opts.focusInfo : captureDeckFocus();
+    var direction = opts.direction || '';
     if (prefersReducedMotion()) {
       state.central = next;
       state.deckMode = 'peek';
-      renderDeck();
+      renderDeck({
+        focusInfo: focusInfo,
+        focusCta: opts.focusCta === true || !!(focusInfo && focusInfo.type === 'peek')
+      });
       announceDeckResult();
-      return;
+      return true;
     }
     state.central = next;
     state.deckMode = 'peek';
-    renderDeck({ animate: 'switch' });
+    var animate = direction === 'next' ? 'slide-next' : direction === 'prev' ? 'slide-prev' : 'switch';
+    renderDeck({
+      animate: animate,
+      focusInfo: focusInfo,
+      focusCta: opts.focusCta === true || !!(focusInfo && focusInfo.type === 'peek')
+    });
     setDeckBusy(true);
     announceDeckResult();
     window.setTimeout(function() {
       setDeckBusy(false);
     }, 440);
+    return true;
+  }
+
+  function switchRelative(direction) {
+    if (state.busy || !state.ready || !state.central) {
+      return false;
+    }
+    var neighbors = L.getNeighborRecommendations(state.demos, state.central.slug, 1);
+    var target = direction === 'prev' ? neighbors.left[0] : neighbors.right[0];
+    if (!target) {
+      return false;
+    }
+    var focusInfo = captureDeckFocus();
+    return switchCentral(target.slug, {
+      direction: direction,
+      focusInfo: focusInfo
+    });
+  }
+
+  // ── 卡组横向拖拽 / 轻扫 ─────────────────────────────────
+
+  function pointerNow() {
+    return window.performance && typeof window.performance.now === 'function'
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  function suppressDeckClick() {
+    swipe.suppressClick = true;
+    if (swipe.suppressTimer) {
+      window.clearTimeout(swipe.suppressTimer);
+    }
+    swipe.suppressTimer = window.setTimeout(function() {
+      swipe.suppressClick = false;
+      swipe.suppressTimer = 0;
+    }, 80);
+  }
+
+  function clearSwipeTracking() {
+    swipe.down = false;
+    swipe.pointerId = null;
+    swipe.axis = null;
+    swipe.moved = false;
+    swipe.samples = [];
+  }
+
+  function applyDeckDragVisual(dx, cardWidth) {
+    if (!els.deck || prefersReducedMotion()) {
+      return;
+    }
+    var neighbors = swipe.neighbors || { left: [], right: [] };
+    var hasPrev = !!(neighbors.left && neighbors.left[0]);
+    var hasNext = !!(neighbors.right && neighbors.right[0]);
+    var visualX = L.clampDragOffset(dx, hasPrev, hasNext, cardWidth);
+    var rot = Math.max(-5, Math.min(5, (visualX / cardWidth) * 7));
+    els.deck.style.setProperty('--deck-drag-x', visualX.toFixed(2) + 'px');
+    els.deck.style.setProperty('--deck-drag-rot', rot.toFixed(2) + 'deg');
+  }
+
+  function snapDeckBack() {
+    if (prefersReducedMotion()) {
+      resetDeckDragVisual();
+      return;
+    }
+    if (!els.deck) {
+      return;
+    }
+    els.deck.classList.remove('is-dragging');
+    els.deck.classList.add('is-releasing');
+    swipe.releasing = true;
+    els.deck.style.setProperty('--deck-drag-x', '0px');
+    els.deck.style.setProperty('--deck-drag-rot', '0deg');
+    window.setTimeout(function() {
+      resetDeckDragVisual();
+      swipe.releasing = false;
+    }, DECK_SWIPE_ANIM_MS);
+  }
+
+  function commitDeckSwipe(direction, target) {
+    if (!els.deck || !target) {
+      resetDeckDragVisual();
+      return;
+    }
+    if (prefersReducedMotion()) {
+      resetDeckDragVisual();
+      swipe.releasing = false;
+      switchCentral(target.slug, { direction: direction, focusCta: false });
+      return;
+    }
+    var cardWidth = swipe.cardWidth || 300;
+    var outX = Math.max(190, cardWidth * 0.86);
+    var signedX = direction === 'next' ? -outX : outX;
+    var outRot = direction === 'next' ? -7 : 7;
+    swipe.releasing = true;
+    els.deck.classList.remove('is-dragging');
+    els.deck.classList.add('is-committing');
+    els.deck.style.setProperty('--deck-drag-x', signedX.toFixed(0) + 'px');
+    els.deck.style.setProperty('--deck-drag-rot', outRot + 'deg');
+    // 等旧卡滑出过渡真正结束再重新渲染，避免中途打断造成跳变
+    var center = els.deck.querySelector('.home-deck-center');
+    var finished = false;
+    var fallbackTimer = 0;
+    function finishCommit() {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      if (center) {
+        center.removeEventListener('transitionend', onCommitTransitionEnd);
+      }
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
+      resetDeckDragVisual();
+      swipe.releasing = false;
+      if (!els.deck) {
+        return;
+      }
+      var switched = switchCentral(target.slug, { direction: direction });
+      if (!switched) {
+        swipe.releasing = false;
+      }
+    }
+    function onCommitTransitionEnd(event) {
+      if (event.target === center && event.propertyName === 'translate') {
+        finishCommit();
+      }
+    }
+    if (center) {
+      center.addEventListener('transitionend', onCommitTransitionEnd);
+    }
+    fallbackTimer = window.setTimeout(finishCommit, DECK_SWIPE_ANIM_MS + 180);
+  }
+
+  function onDeckPointerDown(event) {
+    if (!els.deck || !state.ready || state.busy || swipe.releasing || swipe.down) {
+      return;
+    }
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+    if (event.isPrimary === false) {
+      return;
+    }
+    if (!state.central) {
+      return;
+    }
+    swipe.pointerId = event.pointerId;
+    swipe.down = true;
+    swipe.axis = null;
+    swipe.moved = false;
+    swipe.startX = event.clientX;
+    swipe.startY = event.clientY;
+    swipe.lastX = event.clientX;
+    swipe.lastY = event.clientY;
+    swipe.samples = [{ x: event.clientX, t: pointerNow() }];
+    swipe.neighbors = L.getNeighborRecommendations(state.demos, state.central.slug, 1);
+    var card = els.deck.querySelector('.home-card--center');
+    swipe.cardWidth = card ? Math.max(1, card.getBoundingClientRect().width) : 300;
+  }
+
+  function onDeckPointerMove(event) {
+    if (!swipe.down || event.pointerId !== swipe.pointerId) {
+      return;
+    }
+    var x = event.clientX;
+    var y = event.clientY;
+    swipe.lastX = x;
+    swipe.lastY = y;
+    var dx = x - swipe.startX;
+    var dy = y - swipe.startY;
+    if (!swipe.axis) {
+      var absX = Math.abs(dx);
+      var absY = Math.abs(dy);
+      if (Math.max(absX, absY) < 6) {
+        return;
+      }
+      if (absX > absY * 1.15) {
+        swipe.axis = 'x';
+        swipe.moved = true;
+        if (els.deck.setPointerCapture && event.pointerId !== undefined) {
+          try {
+            els.deck.setPointerCapture(event.pointerId);
+          } catch (e) {
+            // 某些触摸环境不支持 pointer capture，继续用普通事件
+          }
+        }
+        if (!prefersReducedMotion()) {
+          els.deck.classList.add('is-dragging');
+        }
+      } else {
+        // 纵向滚动交给浏览器，不拦截，也不触发点击抑制
+        clearSwipeTracking();
+        return;
+      }
+    }
+    if (swipe.axis !== 'x') {
+      return;
+    }
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+    swipe.moved = true;
+    swipe.samples.push({ x: x, t: pointerNow() });
+    if (swipe.samples.length > 6) {
+      swipe.samples.shift();
+    }
+    applyDeckDragVisual(dx, swipe.cardWidth || 300);
+  }
+
+  function abandonSwipeGesture() {
+    if (!swipe.down) {
+      return;
+    }
+    var wasHorizontal = swipe.axis === 'x';
+    var pointerId = swipe.pointerId;
+    clearSwipeTracking();
+    if (wasHorizontal && els.deck && els.deck.releasePointerCapture && pointerId !== null) {
+      try {
+        els.deck.releasePointerCapture(pointerId);
+      } catch (e) {
+        // 指针已释放
+      }
+    }
+    if (wasHorizontal) {
+      snapDeckBack();
+    }
+  }
+
+  function onDeckPointerAbort(event) {
+    if (!swipe.down) {
+      return;
+    }
+    if (event && event.pointerId !== undefined && event.pointerId !== null &&
+        event.pointerId !== swipe.pointerId) {
+      return;
+    }
+    abandonSwipeGesture();
+  }
+
+  function onDeckLostPointerCapture(event) {
+    // 触摸指针最初隐式捕获在卡片子节点上，转移到 deck 时子节点的 lostpointercapture 会冒泡上来，忽略它
+    if (event && event.target !== els.deck) {
+      return;
+    }
+    onDeckPointerAbort(event);
+  }
+
+  function onDeckPointerUp(event) {
+    if (!swipe.down || (event && event.pointerId !== swipe.pointerId)) {
+      return;
+    }
+    var pointerId = swipe.pointerId;
+    var wasHorizontal = swipe.axis === 'x';
+    var wasMoved = swipe.moved;
+    var cancelled = event && event.type === 'pointercancel';
+    var endX = event && !cancelled && typeof event.clientX === 'number' ? event.clientX : swipe.lastX;
+    var endY = event && !cancelled && typeof event.clientY === 'number' ? event.clientY : swipe.lastY;
+    var dx = endX - swipe.startX;
+    var dy = endY - swipe.startY;
+    if (!cancelled && swipe.samples && swipe.samples.length) {
+      // 追加松手时刻样本：停顿后松手时，过期速度会在时间窗口外被清零
+      swipe.samples.push({ x: endX, t: pointerNow() });
+      if (swipe.samples.length > 7) {
+        swipe.samples.shift();
+      }
+    }
+    var vx = L.computeSwipeVelocityX(swipe.samples);
+    var neighbors = swipe.neighbors || { left: [], right: [] };
+    var cardWidth = swipe.cardWidth || 300;
+
+    clearSwipeTracking();
+    if (wasHorizontal && els.deck && els.deck.releasePointerCapture && pointerId !== null) {
+      try {
+        els.deck.releasePointerCapture(pointerId);
+      } catch (e) {
+        // 指针已释放
+      }
+    }
+
+    if (!wasHorizontal) {
+      return;
+    }
+    if (wasMoved) {
+      suppressDeckClick();
+    }
+    if (cancelled) {
+      snapDeckBack();
+      return;
+    }
+
+    var direction = L.resolveSwipeDirection({
+      dx: dx,
+      dy: dy,
+      vx: vx,
+      cardWidth: cardWidth
+    });
+    var target = null;
+    if (direction === 'prev') {
+      target = neighbors.left && neighbors.left[0];
+    } else if (direction === 'next') {
+      target = neighbors.right && neighbors.right[0];
+    }
+    if (!target) {
+      direction = null;
+    }
+
+    if (direction && target) {
+      commitDeckSwipe(direction, target);
+    } else {
+      snapDeckBack();
+    }
   }
 
   // ── 主题花色 ────────────────────────────────────────────
@@ -325,6 +754,10 @@
     if (!els.suits) {
       return;
     }
+    var activeEl = document.activeElement;
+    var focusCat = activeEl && els.suits.contains(activeEl) && activeEl.getAttribute
+      ? activeEl.getAttribute('data-suit-category')
+      : null;
     els.suits.innerHTML = state.categories.map(function(cat) {
       var active = state.category === cat.id;
       var count = Array.isArray(cat.demos) ? cat.demos.length : 0;
@@ -336,6 +769,15 @@
           '<span class="home-suit-count">' + count + ' 张</span>' +
         '</button>';
     }).join('');
+    if (focusCat) {
+      var suits = els.suits.querySelectorAll('[data-suit-category]');
+      for (var i = 0; i < suits.length; i++) {
+        if (suits[i].getAttribute('data-suit-category') === focusCat) {
+          suits[i].focus({ preventScroll: true });
+          break;
+        }
+      }
+    }
   }
 
   // ── 收藏墙 ──────────────────────────────────────────────
@@ -432,6 +874,10 @@
     if (!els.filterTags) {
       return;
     }
+    var activeEl = document.activeElement;
+    var focusCategory = activeEl && els.filterTags.contains(activeEl) && activeEl.getAttribute
+      ? activeEl.getAttribute('data-filter-category')
+      : null;
     var html = '<button type="button" class="filter-tag' + (state.category === 'all' ? ' active' : '') + '" data-filter-category="all" aria-pressed="' + (state.category === 'all' ? 'true' : 'false') + '">' +
       '<i class="ti ti-apps" aria-hidden="true"></i>全部<span class="filter-count">' + state.demos.length + '</span></button>';
     html += state.categories.map(function(cat) {
@@ -442,6 +888,15 @@
         '<span class="filter-count">' + count + '</span></button>';
     }).join('');
     els.filterTags.innerHTML = html;
+    if (focusCategory) {
+      var tags = els.filterTags.querySelectorAll('[data-filter-category]');
+      for (var i = 0; i < tags.length; i++) {
+        if (tags[i].getAttribute('data-filter-category') === focusCategory) {
+          tags[i].focus({ preventScroll: true });
+          break;
+        }
+      }
+    }
   }
 
   function directoryCardHtml(demo, query) {
@@ -481,7 +936,15 @@
       categoryId: state.category,
       query: state.query
     });
-    var sorted = L.sortDemos(filtered, state.sortMode);
+    var sorted;
+    if (state.sortMode === 'random') {
+      if (!state.randomRanks) {
+        state.randomRanks = L.createShuffleRanks(state.demos, Math.random);
+      }
+      sorted = L.sortDemosByRanks(filtered, state.randomRanks);
+    } else {
+      sorted = L.sortDemos(filtered, state.sortMode);
+    }
     var groups = L.groupDemosByCategory(sorted, state.categories);
     var visible = filtered.length;
 
@@ -697,12 +1160,35 @@
     return true;
   }
 
+  function isEditableTarget(target) {
+    if (!target || !target.tagName) {
+      return false;
+    }
+    var tag = target.tagName.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      return true;
+    }
+    return !!target.isContentEditable;
+  }
+
   function bindEvents() {
     if (els.drawBtn) {
       els.drawBtn.addEventListener('click', drawRandom);
     }
 
     if (els.deck) {
+      els.deck.addEventListener('pointerdown', onDeckPointerDown);
+      els.deck.addEventListener('pointermove', onDeckPointerMove, { passive: false });
+      els.deck.addEventListener('pointerup', onDeckPointerUp);
+      els.deck.addEventListener('pointercancel', onDeckPointerUp);
+      els.deck.addEventListener('lostpointercapture', onDeckLostPointerCapture);
+      // 指针离开 deck 后在窗口外松手 / 窗口失焦时兜底清理，避免残留 swipe.down 脏状态
+      window.addEventListener('pointerup', onDeckPointerUp);
+      window.addEventListener('pointercancel', onDeckPointerUp);
+      window.addEventListener('blur', onDeckPointerAbort);
+      els.deck.addEventListener('dragstart', function(event) {
+        event.preventDefault();
+      });
       els.deck.addEventListener('click', function(event) {
         var peek = event.target.closest ? event.target.closest('.home-peek') : null;
         if (!peek) return;
@@ -757,6 +1243,9 @@
         if (!btn) return;
         var mode = btn.getAttribute('data-sort');
         if (!mode) return;
+        if (mode === 'random') {
+          state.randomRanks = L.createShuffleRanks(state.demos, Math.random);
+        }
         state.sortMode = mode;
         syncSortButtons();
         renderDirectory();
@@ -786,19 +1275,50 @@
     }
 
     // 从首页点进 demo 即标记已玩（含 Cmd/Ctrl 点击新标签打开）
+    // 拖动卡牌后的误触 click 会被拦截；右键 contextmenu / auxclick 不标记已玩。
     document.addEventListener('click', function(event) {
+      if (swipe.suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        swipe.suppressClick = false;
+        if (swipe.suppressTimer) {
+          window.clearTimeout(swipe.suppressTimer);
+          swipe.suppressTimer = 0;
+        }
+        return;
+      }
+      if (typeof event.button === 'number' && event.button !== 0) {
+        return;
+      }
       var link = event.target.closest ? event.target.closest('a[data-demo-slug]') : null;
       if (!link) return;
       recordPlayed(link.getAttribute('data-demo-slug'));
     }, true);
 
     document.addEventListener('auxclick', function(event) {
+      if (swipe.suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      // 仅中键（在新标签打开）算一次进入；右键 auxclick 不标记已玩
+      if (event.button !== 1) {
+        return;
+      }
       var link = event.target.closest ? event.target.closest('a[data-demo-slug]') : null;
       if (!link) return;
       recordPlayed(link.getAttribute('data-demo-slug'));
     }, true);
 
     document.addEventListener('keydown', function(event) {
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+          !event.altKey && !event.ctrlKey && !event.metaKey && !isEditableTarget(event.target)) {
+        var direction = event.key === 'ArrowLeft' ? 'prev' : 'next';
+        if (switchRelative(direction)) {
+          event.preventDefault();
+          return;
+        }
+      }
       if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 'k') {
         event.preventDefault();
         if (els.search) {

@@ -387,6 +387,18 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   perspective: 1200px;
   overflow-x: clip;
   overflow-y: visible;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.home-deck.is-dragging {
+  cursor: grabbing;
+}
+
+.home-deck.is-committing {
+  pointer-events: none;
 }
 
 .home-deck-center {
@@ -395,8 +407,11 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   top: 50%;
   width: clamp(272px, 31vw, 382px);
   transform: translate(-50%, -50%);
+  translate: var(--deck-drag-x, 0px) 0;
   z-index: 6;
   perspective: 1200px;
+  transition: translate 0.34s var(--hg-ease);
+  will-change: transform, translate;
 }
 
 .home-card {
@@ -426,6 +441,96 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   color: var(--hg-text);
   overflow: hidden;
   transform-style: preserve-3d;
+  isolation: isolate;
+  rotate: var(--deck-drag-rot, 0deg);
+  transition: rotate 0.34s var(--hg-ease), opacity 0.16s ease-out;
+  will-change: transform, rotate;
+}
+
+/* 主题卡面素材：4 张图按相近主题复用，用滤镜/取景做区分；不拉伸、不重复铺贴 */
+.theme-probability {
+  --art-filter: saturate(1.06) brightness(0.96);
+  --art-pos: 50% 46%;
+}
+
+.theme-gambling {
+  --art-filter: sepia(0.22) hue-rotate(-16deg) saturate(1.22) brightness(0.93);
+  --art-pos: 50% 52%;
+}
+
+.theme-finance {
+  --art-filter: saturate(1.03) brightness(0.98);
+  --art-pos: 50% 44%;
+}
+
+.theme-game-theory {
+  --art-filter: sepia(0.32) hue-rotate(168deg) saturate(0.82) brightness(0.88);
+  --art-pos: 50% 36%;
+}
+
+.theme-math {
+  --art-filter: sepia(0.5) hue-rotate(205deg) saturate(0.86) brightness(0.9);
+  --art-pos: 50% 44%;
+}
+
+.theme-psychology {
+  --art-filter: saturate(0.98) brightness(0.96);
+  --art-pos: 50% 36%;
+}
+
+.theme-fun {
+  --art-filter: hue-rotate(18deg) saturate(1.18) brightness(1.06);
+  --art-pos: 50% 48%;
+}
+
+.theme-tech {
+  --art-filter: saturate(1.08) brightness(0.96);
+  --art-pos: 50% 44%;
+}
+
+.home-card-art-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-pos, 50% 44%);
+  filter: var(--art-filter, none);
+}
+
+.home-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgba(6, 4, 12, 0.78) 0%,
+      rgba(6, 4, 12, 0.24) 12%,
+      rgba(6, 4, 12, 0.04) 25%,
+      rgba(6, 4, 12, 0.52) 35%,
+      rgba(7, 5, 13, 0.86) 44%,
+      rgba(7, 5, 13, 0.96) 55%,
+      rgba(7, 5, 13, 0.99) 70%,
+      #08060d 100%);
+}
+
+.home-card--center > .home-card-top,
+.home-card--center > .home-card-cat,
+.home-card--center > .home-card-art-space,
+.home-card--center > .home-card-title,
+.home-card--center > .home-card-desc,
+.home-card--center > .home-card-meta,
+.home-card--center > .home-card-cta {
+  position: relative;
+  z-index: 2;
 }
 
 .home-card--center::before {
@@ -435,6 +540,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   border: 1px solid rgba(228, 193, 124, 0.18);
   border-radius: 14px;
   pointer-events: none;
+  z-index: 3;
 }
 
 .home-card--center::after {
@@ -446,6 +552,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(248, 228, 176, 0.75), transparent);
   pointer-events: none;
+  z-index: 4;
 }
 
 .home-card-top {
@@ -508,6 +615,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   color: rgba(228, 193, 124, 0.76);
   font-size: 12px;
   letter-spacing: 0.05em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 .home-card-cat .ti {
@@ -537,6 +645,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   letter-spacing: 0.015em;
   color: #f7eddb;
   text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.82), 0 1px 2px rgba(0, 0, 0, 0.9);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -547,21 +656,32 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   margin: 0 0 8px;
   font-size: 12.8px;
   line-height: 1.72;
-  color: #b5ab9d;
+  color: #c9bfb0;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.home-card-emblem {
-  position: relative;
+.home-card-art-space {
   flex: 1 1 auto;
-  min-height: 42px;
+  min-height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 0 10px;
+  pointer-events: none;
+}
+
+.home-card-emblem {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   pointer-events: none;
 }
 
@@ -671,9 +791,11 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   text-align: left;
   cursor: pointer;
   overflow: hidden;
+  isolation: isolate;
   transform-origin: 50% 88%;
-  transition: transform 0.32s var(--hg-ease), border-color 0.32s, opacity 0.32s, filter 0.32s, box-shadow 0.32s;
-  will-change: transform;
+  translate: calc(var(--deck-drag-x, 0px) * 0.82) 0;
+  transition: transform 0.32s var(--hg-ease), translate 0.34s var(--hg-ease), border-color 0.32s, opacity 0.32s, filter 0.32s, box-shadow 0.32s;
+  will-change: transform, translate;
 }
 
 .home-peek::before {
@@ -682,6 +804,35 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   inset: 6px;
   border: 1px solid rgba(228, 193, 124, 0.14);
   border-radius: 11px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.home-peek::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(6, 4, 12, 0.16) 0%,
+    rgba(6, 4, 12, 0.2) 36%,
+    rgba(6, 4, 12, 0.72) 64%,
+    rgba(7, 5, 13, 0.96) 84%,
+    #08060d 100%);
+}
+
+.home-peek-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-pos, 50% 44%);
+  filter: var(--art-filter, none);
+  opacity: 0.86;
   pointer-events: none;
 }
 
@@ -743,6 +894,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 .home-peek-glyph {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -769,7 +921,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   font-weight: 700;
   letter-spacing: 0.1em;
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .home-peek-rarity .ti {
@@ -784,7 +936,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 
 .home-peek-title {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-top: auto;
   font-family: var(--hg-serif);
   font-size: 1.02rem;
@@ -799,7 +951,7 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 
 .home-peek-cat {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-top: 7px;
   display: flex;
   align-items: center;
@@ -926,10 +1078,6 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   animation: hgDealIn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.home-card.is-switching {
-  animation: hgSwitchCard 0.42s cubic-bezier(0.2, 0.75, 0.2, 1) both;
-}
-
 .home-deck.is-shuffling .home-card--center {
   animation: hgShuffleCard 0.4s ease-in-out both;
 }
@@ -943,6 +1091,42 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
   cursor: wait;
 }
 
+/* 拖拽 / 吸附 / 提交切换：只动 transform / translate / rotate / opacity */
+.home-deck.is-dragging .home-deck-center,
+.home-deck.is-dragging .home-peek,
+.home-deck.is-dragging .home-card--center {
+  transition: none;
+}
+
+.home-deck.is-dragging .home-peek {
+  pointer-events: none;
+}
+
+.home-deck.is-committing .home-card--center {
+  opacity: 0;
+  transition: rotate 0.34s var(--hg-ease), opacity 0.24s ease-in;
+}
+
+.home-deck.is-committing .home-peek {
+  pointer-events: none;
+}
+
+.home-card.is-dealt {
+  animation: hgDealIn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.home-card.is-switching {
+  animation: hgSwitchCard 0.42s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.home-card.is-slide-from-right {
+  animation: hgSlideFromRight 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.home-card.is-slide-from-left {
+  animation: hgSlideFromLeft 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @keyframes hgDealIn {
   0% { opacity: 0; transform: perspective(900px) rotateY(-78deg) translateY(10px) scale(0.94); }
   55% { opacity: 1; }
@@ -952,6 +1136,16 @@ body.numfeel-shell.home-page.home-gacha .share-copy-btn {
 @keyframes hgSwitchCard {
   0% { opacity: 0.25; transform: perspective(900px) rotateY(-62deg) translateX(-12px) scale(0.96); }
   100% { opacity: 1; transform: perspective(900px) rotateY(0deg) translateX(0) scale(1); }
+}
+
+@keyframes hgSlideFromRight {
+  0% { opacity: 0.2; transform: perspective(900px) translateX(56px) scale(0.96); }
+  100% { opacity: 1; transform: perspective(900px) translateX(0) scale(1); }
+}
+
+@keyframes hgSlideFromLeft {
+  0% { opacity: 0.2; transform: perspective(900px) translateX(-56px) scale(0.96); }
+  100% { opacity: 1; transform: perspective(900px) translateX(0) scale(1); }
 }
 
 @keyframes hgShuffleCard {

@@ -34,7 +34,7 @@
         <span class="home-hero-rule" aria-hidden="true"></span>
       </div>
 
-      <div class="home-deck" id="homeDeck" aria-busy="true">
+      <div class="home-deck" id="homeDeck" aria-busy="true" aria-label="今日推荐实验卡片，可左右滑动或按左右方向键切换相邻推荐" aria-describedby="homeDeckHelp">
         <div class="home-deck-center">
           <div class="home-card home-card--skeleton" aria-hidden="true">
             <span class="home-skeleton-line is-short"></span>
@@ -57,6 +57,7 @@
           <i class="ti ti-arrow-right home-draw-btn-arrow" aria-hidden="true"></i>
         </button>
         <p class="home-draw-meta"><span data-demo-total>251</span> 张卡 · <span data-category-total>8</span> 个主题</p>
+        <p class="home-visually-hidden" id="homeDeckHelp">在卡牌上左右拖动（桌面端也可按住鼠标拖动），或按左右方向键切换相邻推荐实验；点击「开始实验」进入当前卡牌。</p>
         <p class="home-visually-hidden" id="homeDrawStatus" role="status" aria-live="polite"></p>
       </div>
     </section>
