@@ -1,8 +1,38 @@
 (function() {
-  // 域名保护：非生产域名跳转
+  var PRODUCTION_HOST = 'numfeel.996.ninja';
+  var PAGES_DOMAIN = 'demo-mock-server.pages.dev';
+
+  /**
+   * 判断 hostname 是否在域名白名单内。
+   * 允许生产域名、本地开发地址，以及当前 Cloudflare Pages 项目的预览域名
+   * （demo-mock-server.pages.dev 及其子域名，如 develop-home-gacha.demo-mock-server.pages.dev）。
+   * 其他陌生域名返回 false，由调用方跳回正式站。
+   *
+   * @param {string} hostname 当前页面的 location.hostname
+   * @returns {boolean} 是否允许直接访问（不跳转）
+   */
+  function isAllowedHostname(hostname) {
+    if (!hostname) return false;
+    var host = String(hostname).toLowerCase();
+    if (host === PRODUCTION_HOST || host === 'localhost' || host === '127.0.0.1') {
+      return true;
+    }
+    return host === PAGES_DOMAIN || host.slice(-(PAGES_DOMAIN.length + 1)) === '.' + PAGES_DOMAIN;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      PRODUCTION_HOST: PRODUCTION_HOST,
+      PAGES_DOMAIN: PAGES_DOMAIN,
+      isAllowedHostname: isAllowedHostname
+    };
+    return;
+  }
+
+  // 域名保护：非白名单域名跳转
   var host = location.hostname;
-  if (host !== 'numfeel.996.ninja' && host !== 'localhost' && host !== '127.0.0.1') {
-    location.replace('https://numfeel.996.ninja' + location.pathname + location.search + location.hash);
+  if (!isAllowedHostname(host)) {
+    location.replace('https://' + PRODUCTION_HOST + location.pathname + location.search + location.hash);
     return;
   }
 
