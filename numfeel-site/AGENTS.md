@@ -176,7 +176,7 @@ NFTrack.trackOnce('session_start', { mode: 'standard' });          // 整个会�
 
 - 两条物料 + tab 切换，都在 `components/promo.js` 顶部的 `OFFERS`：
   `workbuddy`（AI 办公，`redirect=6871`）、`cloud`（云服务器/数据库等特惠，`redirect=2446`）。
-- 三个槽位：`rail`（详情页右侧 sticky 卡）、`inline`（详情页「继续探索」之后）、`band`（首页右侧悬浮竖版小卡，<1024px 降级为内容流小卡）。
+- 三个槽位：`rail`（详情页右侧 sticky 卡）、`inline`（详情页「继续探索」之后）、`band`（首页右侧悬浮竖版小卡，<1280px 降级为内容流小卡）。
   三个槽位都渲染 tab；同页两张卡共用一个选择（`switchOffer()` 统一刷新）。
 - 默认展示哪条由 `CONTEXT`（slug → 物料 id）决定，读者切过之后以读者的选择为准（`localStorage: nf_promo_offer`）。
 - **文案一律用腾讯云给的原文，不要在代码里自己拟**（价格、产品名写错就是对不上账和对不上广告法）。

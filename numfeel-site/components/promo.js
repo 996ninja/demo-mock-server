@@ -14,8 +14,8 @@
  * 三个槽位（slot）：
  *   rail   详情页右侧 sticky 侧栏第三张卡（≥1281px 可见，复用 .rail-card 样式）
  *   inline 详情页「继续探索」之后的横向赞助卡（全设备可见，可关闭，7 天内不再出现）
- *   band   首页赞助位：桌面端（≥1024px）右侧悬浮竖版小卡（图上文下、可关闭）；
- *         窄屏降级为内容流内小卡，不悬浮遮挡内容
+ *   band   首页赞助位：桌面端（≥1280px）右侧悬浮竖版小卡（图上文下、可关闭）；
+ *         窄屏（<1280px）降级为内容流内小卡，不悬浮遮挡内容
  *
  * 曝光/点击/切 tab 都通过 window.NFTrack 上报（同时镜像 umami），用来算每个槽位、
  * 每条物料、每个 demo 的 CTR——收益数据靠它说话。
@@ -506,7 +506,10 @@
     }
     img.addEventListener('error', function() {
       card.classList.add('nf-promo-noart');
-    }, {once: true});
+    });
+    img.addEventListener('load', function() {
+      card.classList.remove('nf-promo-noart');
+    });
   }
 
   function mountRail() {

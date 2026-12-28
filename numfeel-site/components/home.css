@@ -2146,8 +2146,9 @@ body.numfeel-shell.home-page.home-gacha .footer.home-footer {
   opacity: 0.45;
 }
 
-/* 广告位 band（promo.js 挂载）：桌面端是右侧固定悬浮小卡，打开时给主内容让出右侧空间，
-   保证不压住卡牌扇形区与抽卡按钮；窄屏降级为收藏墙与目录之间的内容流小卡。 */
+/* 广告位 band（promo.js 挂载）：桌面端（≥1280px）是右侧固定悬浮小卡，
+   打开时给主内容让出右侧空间，保证不压住卡牌扇形区与抽卡按钮；
+   <1280px 无足够侧边空间，降级为收藏墙与目录之间的内容流小卡。 */
 body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-main {
   width: min(1220px, calc(100vw - 282px));
   max-width: none;
@@ -2163,7 +2164,29 @@ body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .site-header-inner {
   margin-right: auto;
 }
 
-@media (max-width: 1023px) {
+/* 侧边模式下主内容变窄，扇形卡两端偏移随 .home-deck 容器宽度缩放，避免外圈 peek 被裁切 */
+@media (min-width: 1280px) {
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-deck {
+    container-type: inline-size;
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-peek {
+    width: clamp(214px, 26cqw, 296px);
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-peek--left-1 {
+    --peek-x: calc(-1 * clamp(186px, 19.5cqw, 238px));
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-peek--left-2 {
+    --peek-x: calc(-1 * clamp(286px, 33cqw, 392px));
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-peek--right-1 {
+    --peek-x: clamp(186px, 19.5cqw, 238px);
+  }
+  body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-peek--right-2 {
+    --peek-x: clamp(286px, 33cqw, 392px);
+  }
+}
+
+@media (max-width: 1279.98px) {
   body.numfeel-shell.home-page.home-gacha.nf-promo-side-open .home-main {
     width: 100%;
     max-width: 1220px;

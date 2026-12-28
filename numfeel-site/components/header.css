@@ -21,7 +21,6 @@
 }
 html {
   background: var(--nf-bg);
-  overflow-x: hidden;
 }
 body.numfeel-shell {
   min-height: 100vh;
