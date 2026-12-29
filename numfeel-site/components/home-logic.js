@@ -56,13 +56,15 @@
   ]);
 
   /**
-   * 首页「历史总榜精选」三张卡（按历史总榜顺序的静态兜底）。
-   * 首屏立即使用这三张渲染；后台 /leaderboard 成功后再用真实总榜前 3 覆盖。
+   * 首页「历史总榜精选」五张卡（按历史总榜顺序的静态兜底）。
+   * 首屏立即使用这五张渲染；后台 /leaderboard 成功后再用真实总榜前 5 覆盖。
    */
   var FEATURED_SLUGS = Object.freeze([
     'wealth-button-paradox',
     'invisible-watermark',
-    'dithering'
+    'dithering',
+    'browser-fingerprint',
+    'phishing-domain'
   ]);
 
   /**
@@ -404,7 +406,7 @@
   }
 
   /**
-   * 按给定 slug 顺序取出存在的精选 demo；缺省使用静态兜底三张。
+   * 按给定 slug 顺序取出存在的精选 demo；缺省使用静态兜底五张。
    * @param {Array<Object>} demos 扁平化 demo
    * @param {Array<string>} [slugs] 精选 slug 顺序
    * @returns {Array<Object>}
@@ -447,7 +449,8 @@
   }
 
   /**
-   * 精选三卡的循环相邻卡：左侧上一张、右侧下一张，首尾相接。
+   * 精选卡组的循环相邻卡：左右各返回最多 2 张（由近到远），首尾相接。
+   * 不含当前卡，且左右两侧互不重复；卡池不足时自动少给。
    * @param {Array<Object>} demos 扁平化 demo
    * @param {string} currentSlug 当前中央卡 slug
    * @param {Array<string>} [slugs] 精选 slug 顺序
@@ -469,13 +472,20 @@
     if (idx === -1) {
       return result;
     }
-    var left = pool[(idx - 1 + pool.length) % pool.length];
-    var right = pool[(idx + 1) % pool.length];
-    if (left && left.slug !== currentSlug) {
-      result.left.push(left);
-    }
-    if (right && right.slug !== currentSlug && right.slug !== (left && left.slug)) {
-      result.right.push(right);
+    var seen = {};
+    seen[currentSlug] = true;
+    var count = pool.length;
+    for (var step = 1; step <= 2; step++) {
+      var left = pool[((idx - step) % count + count) % count];
+      if (left && !seen[left.slug]) {
+        result.left.push(left);
+        seen[left.slug] = true;
+      }
+      var right = pool[(idx + step) % count];
+      if (right && !seen[right.slug]) {
+        result.right.push(right);
+        seen[right.slug] = true;
+      }
     }
     return result;
   }

@@ -9,327 +9,345 @@
   <meta name="description" content="三门问题：换门中奖率真的是2/3吗？亲自玩一局，或让电脑跑1000次模拟验证。交互式理解蒙提霍尔悖论的概率真相。">
   <title>蒙提霍尔问题模拟器 | 数字直觉</title>
   <script src="../components/header.js" defer></script>
+  <script src="./monty-hall-logic.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
     body {
-      font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: var(--nf-sans, 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif);
+      background: linear-gradient(180deg, #08060e 0%, #0d0a16 50%, #07060c 100%);
       min-height: 100vh;
-      color: #e4e4e4;
+      color: var(--nf-paper, #f2eadb);
       padding: 30px 20px;
     }
+    .container { max-width: 940px; margin: 0 auto; }
 
-    .container { max-width: 900px; margin: 0 auto; }
-
-    .header { text-align: center; margin: 20px 0 40px; }
+    .header { text-align: center; margin: 20px 0 36px; }
     .header h1 {
       font-size: 2.2rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #ffd700, #ff6b6b, #ffd700);
-      background-size: 200% 100%;
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 3s ease infinite;
+      font-weight: 600;
+      font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+      color: var(--nf-gold-bright, #f8e4b0);
     }
-    @keyframes shimmer {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
+    .header h1 i { color: var(--nf-gold, #e4c17c); margin-right: 8px; }
+    .header p {
+      color: var(--nf-muted, rgba(242,234,219,0.68));
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.8;
     }
-    .header p { color: rgba(255,255,255,0.6); margin-top: 12px; font-size: 15px; line-height: 1.6; }
 
-    /* 游戏区域 */
-    .game-section {
-      background: rgba(255,255,255,0.03);
+    .card {
+      background: linear-gradient(160deg, rgba(22,16,34,0.82), rgba(10,8,17,0.78));
       border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 30px;
-      margin-bottom: 30px;
+      border: 1px solid var(--nf-line, rgba(228,193,124,0.16));
+      box-shadow: 0 18px 46px rgba(0,0,0,0.24);
+      padding: 26px;
+      margin-bottom: 24px;
     }
-    .game-title {
-      text-align: center;
-      color: #ffd700;
-      font-size: 18px;
-      margin-bottom: 25px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--nf-gold, #e4c17c);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .section-title i { font-size: 19px; }
 
     .doors-container {
       display: flex;
       justify-content: center;
-      gap: 20px;
-      margin-bottom: 30px;
+      gap: clamp(10px, 3vw, 24px);
+      margin: 6px 0 26px;
       flex-wrap: wrap;
+      perspective: 900px;
     }
-
     .door {
-      width: 140px;
-      height: 200px;
-      background: linear-gradient(180deg, #8B4513 0%, #654321 100%);
-      border-radius: 10px 10px 0 0;
+      width: clamp(84px, 23vw, 140px);
+      height: clamp(132px, 36vw, 198px);
+      background: linear-gradient(180deg, #3b2b22 0%, #221813 100%);
+      border-radius: 12px 12px 4px 4px;
       position: relative;
       cursor: pointer;
-      transition: all 0.3s;
-      border: 3px solid #5D3A1A;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      border: 2px solid rgba(228,193,124,0.28);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.32), inset 0 0 0 4px rgba(7,5,12,0.22);
+    }
+    .door::after {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(228,193,124,0.18);
+      border-radius: 6px;
+      pointer-events: none;
     }
     .door::before {
       content: '';
       position: absolute;
       top: 50%;
       right: 15px;
-      width: 12px;
-      height: 12px;
-      background: #ffd700;
+      width: 11px;
+      height: 11px;
+      background: radial-gradient(circle at 35% 35%, #f8e4b0, #b4884c);
       border-radius: 50%;
       transform: translateY(-50%);
-      box-shadow: 0 0 10px rgba(255,215,0,0.5);
+      box-shadow: 0 0 12px rgba(228,193,124,0.35);
+      z-index: 1;
     }
     .door-number {
       position: absolute;
-      top: 20px;
+      top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
-      color: #ffd700;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      color: var(--nf-gold, #e4c17c);
+      font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+      z-index: 1;
     }
     .door:hover:not(.disabled) {
       transform: translateY(-5px);
-      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      border-color: rgba(228,193,124,0.62);
+      box-shadow: 0 18px 38px rgba(0,0,0,0.4);
     }
     .door.selected {
-      border-color: #ffd700;
-      box-shadow: 0 0 30px rgba(255,215,0,0.4);
+      border-color: var(--nf-gold, #e4c17c);
+      box-shadow: 0 0 0 1px rgba(228,193,124,0.5), 0 0 30px rgba(228,193,124,0.22);
     }
     .door.opened {
-      background: linear-gradient(180deg, #4a4a4a 0%, #2a2a2a 100%);
-      border-color: #666;
+      background: linear-gradient(180deg, #191423 0%, #100c19 100%);
+      border-color: rgba(228,193,124,0.22);
     }
-    .door.disabled { cursor: not-allowed; opacity: 0.7; }
+    .door.disabled { cursor: not-allowed; opacity: 0.82; }
+    .door.opened::after { border-color: rgba(228,193,124,0.1); }
+    .door.opened::before { opacity: 0.25; }
 
     .door-content {
       position: absolute;
-      bottom: 30px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 50px;
+      font-size: clamp(28px, 8vw, 46px);
+      color: var(--nf-gold-bright, #f8e4b0);
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+      line-height: 1;
     }
+    .door-content .goat-mark { font-size: 0.55em; color: #a9b98f; font-weight: 600; }
     .door.opened .door-content { opacity: 1; }
 
     .game-message {
       text-align: center;
       font-size: 16px;
-      color: rgba(255,255,255,0.8);
-      min-height: 50px;
-      line-height: 1.6;
+      color: rgba(242,234,219,0.84);
+      min-height: 52px;
+      line-height: 1.7;
     }
-    .game-message .highlight { color: #ffd700; font-weight: 600; }
+    .game-message .highlight { color: var(--nf-gold-bright, #f8e4b0); font-weight: 600; }
 
     .game-buttons {
       display: flex;
       justify-content: center;
-      gap: 15px;
-      margin-top: 20px;
+      gap: 12px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
 
     .btn {
-      padding: 12px 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 26px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
-      border-radius: 25px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: all 0.3s;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      font-family: inherit;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #ffd700, #ff6b6b);
-      color: #1a1a2e;
+      background: linear-gradient(135deg, #f6e0a4, #c99a52);
+      color: #1b1209;
+      box-shadow: 0 6px 18px rgba(228,193,124,0.2);
     }
     .btn-secondary {
-      background: rgba(255,255,255,0.1);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(228,193,124,0.06);
+      color: var(--nf-gold-bright, #f8e4b0);
+      border: 1px solid rgba(228,193,124,0.28);
     }
     .btn:hover:not(:disabled) { transform: translateY(-2px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* 统计区域 */
-    .stats-section {
-      background: rgba(255,255,255,0.03);
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 30px;
-      margin-bottom: 30px;
+    .link-btn {
+      border: 1px solid rgba(228,193,124,0.2);
+      background: rgba(228,193,124,0.05);
+      color: rgba(242,234,219,0.7);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
     }
+    .link-btn:hover { color: var(--nf-gold-bright, #f8e4b0); border-color: rgba(228,193,124,0.4); }
+
     .stats-title {
-      text-align: center;
-      color: rgba(255,255,255,0.6);
-      font-size: 14px;
-      margin-bottom: 25px;
+      color: var(--nf-gold, #e4c17c);
+      font-size: 16px;
+      font-weight: 600;
     }
-
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
-    @media (max-width: 600px) {
-      .stats-grid { grid-template-columns: 1fr; }
-    }
-
     .stat-card {
-      background: rgba(0,0,0,0.2);
-      border-radius: 15px;
-      padding: 25px;
+      background: rgba(7,5,12,0.42);
+      border-radius: 14px;
+      padding: 20px;
       text-align: center;
+      border: 1px solid rgba(228,193,124,0.1);
     }
-    .stat-card.switch { border-left: 4px solid #4ade80; }
-    .stat-card.stay { border-left: 4px solid #f472b6; }
+    .stat-card.switch { border-top: 3px solid #81c784; }
+    .stat-card.stay { border-top: 3px solid #90caf9; }
+    .stat-label { color: var(--nf-muted, rgba(242,234,219,0.68)); font-size: 13px; margin-bottom: 10px; }
+    .stat-value { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+    .stat-card.switch .stat-value { color: #81c784; }
+    .stat-card.stay .stat-value { color: #90caf9; }
+    .stat-detail { font-size: 13px; color: rgba(242,234,219,0.48); }
 
-    .stat-label { color: rgba(255,255,255,0.5); font-size: 13px; margin-bottom: 10px; }
-    .stat-value { font-size: 3rem; font-weight: 700; margin-bottom: 5px; }
-    .stat-card.switch .stat-value { color: #4ade80; }
-    .stat-card.stay .stat-value { color: #f472b6; }
-    .stat-detail { font-size: 13px; color: rgba(255,255,255,0.4); }
-
-    /* 进度条对比 */
-    .compare-section {
-      background: rgba(255,255,255,0.03);
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 30px;
-      margin-bottom: 30px;
-    }
-    .compare-title {
-      text-align: center;
-      color: rgba(255,255,255,0.6);
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-    .compare-bar {
-      margin-bottom: 15px;
-    }
+    .compare-section { margin-top: 20px; }
+    .compare-bar { margin-bottom: 14px; }
     .compare-label {
       display: flex;
       justify-content: space-between;
       font-size: 13px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
-    .compare-label span:first-child { color: rgba(255,255,255,0.6); }
-    .compare-label span:last-child { font-weight: 600; }
-    .compare-label.switch span:last-child { color: #4ade80; }
-    .compare-label.stay span:last-child { color: #f472b6; }
-
+    .compare-label span:first-child { color: var(--nf-muted, rgba(242,234,219,0.68)); }
+    .compare-label span:last-child { font-weight: 600; color: rgba(242,234,219,0.86); }
     .bar-bg {
-      height: 30px;
-      background: rgba(0,0,0,0.3);
-      border-radius: 15px;
+      height: 26px;
+      background: rgba(7,5,12,0.5);
+      border-radius: 999px;
       overflow: hidden;
+      border: 1px solid rgba(228,193,124,0.08);
     }
     .bar-fill {
       height: 100%;
-      border-radius: 15px;
-      transition: width 0.5s ease;
-      display: flex;
-      align-items: center;
-      padding-left: 15px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 999px;
+      transition: width 0.45s ease;
     }
-    .bar-fill.switch { background: linear-gradient(90deg, #4ade80, #22d3ee); }
-    .bar-fill.stay { background: linear-gradient(90deg, #f472b6, #fb923c); }
+    .bar-fill.switch { background: linear-gradient(90deg, #5f9f66, #81c784); }
+    .bar-fill.stay { background: linear-gradient(90deg, #4f8fc0, #90caf9); }
 
-    /* 批量模拟 */
     .simulation-section {
-      background: linear-gradient(135deg, rgba(74,222,128,0.1), rgba(34,211,238,0.1));
-      border-radius: 20px;
-      border: 1px solid rgba(74,222,128,0.2);
-      padding: 30px;
-      margin-bottom: 30px;
-    }
-    .simulation-title {
-      color: #4ade80;
-      font-size: 16px;
-      margin-bottom: 20px;
-      text-align: center;
+      background: linear-gradient(150deg, rgba(228,193,124,0.08), rgba(16,12,26,0.8));
+      border-color: rgba(228,193,124,0.22);
     }
     .simulation-controls {
       display: flex;
       justify-content: center;
-      gap: 15px;
+      gap: 14px;
       flex-wrap: wrap;
+      align-items: center;
     }
-    .sim-input {
+    .sim-input { display: flex; align-items: center; gap: 8px; }
+    .sim-input label { color: var(--nf-muted, rgba(242,234,219,0.68)); font-size: 14px; }
+    .sim-input select {
+      background: rgba(7,5,12,0.55);
+      border: 1px solid rgba(228,193,124,0.22);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--nf-paper, #f2eadb);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .sim-result {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .sim-result[hidden] { display: none; }
+    .sim-result-item {
+      background: rgba(7,5,12,0.42);
+      border: 1px solid rgba(228,193,124,0.12);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .sim-result-item span { display: block; font-size: 12px; color: var(--nf-muted, rgba(242,234,219,0.68)); margin-bottom: 5px; }
+    .sim-result-item strong { font-size: 1.55rem; color: var(--nf-gold-bright, #f8e4b0); font-variant-numeric: tabular-nums; }
+    .sim-result-item.switch strong { color: #81c784; }
+    .sim-result-item.stay strong { color: #90caf9; }
+
+    .explanation h3 {
+      color: var(--nf-gold, #e4c17c);
+      font-size: 16px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-    .sim-input label { color: rgba(255,255,255,0.6); font-size: 14px; }
-    .sim-input select {
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 8px;
-      padding: 10px 15px;
-      color: white;
-      font-size: 14px;
-    }
-    .sim-input select option { background: #1a1a2e; }
-
-    /* 解释区域 */
-    .explanation {
-      background: rgba(255,255,255,0.03);
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 30px;
-    }
-    .explanation h3 {
-      color: #ffd700;
-      font-size: 16px;
-      margin-bottom: 20px;
+      gap: 8px;
     }
     .explanation p {
-      color: rgba(255,255,255,0.7);
-      line-height: 1.8;
-      margin-bottom: 15px;
+      color: rgba(242,234,219,0.78);
+      line-height: 1.85;
+      margin-bottom: 13px;
       font-size: 14px;
     }
     .explanation .key-point {
-      background: rgba(255,215,0,0.1);
-      border-left: 3px solid #ffd700;
-      padding: 15px;
-      margin: 20px 0;
-      border-radius: 0 10px 10px 0;
+      background: rgba(228,193,124,0.08);
+      border-left: 3px solid var(--nf-gold, #e4c17c);
+      padding: 14px 16px;
+      margin: 18px 0;
+      border-radius: 0 12px 12px 0;
+      color: rgba(242,234,219,0.84);
+      line-height: 1.8;
+      font-size: 14px;
     }
-    .explanation .key-point strong { color: #ffd700; }
-
+    .explanation .key-point strong { color: var(--nf-gold-bright, #f8e4b0); }
+    .table-wrap { overflow-x: auto; margin: 18px 0; }
     .probability-table {
       width: 100%;
+      min-width: 520px;
       border-collapse: collapse;
-      margin: 20px 0;
       font-size: 14px;
     }
     .probability-table th, .probability-table td {
-      padding: 12px;
+      padding: 11px 10px;
       text-align: center;
-      border: 1px solid rgba(255,255,255,0.1);
+      border: 1px solid rgba(228,193,124,0.12);
     }
     .probability-table th {
-      background: rgba(255,215,0,0.1);
-      color: #ffd700;
+      background: rgba(228,193,124,0.08);
+      color: var(--nf-gold, #e4c17c);
+      font-weight: 600;
     }
-    .probability-table td { color: rgba(255,255,255,0.7); }
-    .probability-table .win { color: #4ade80; font-weight: 600; }
-    .probability-table .lose { color: #f472b6; }
+    .probability-table td { color: rgba(242,234,219,0.78); }
+    .probability-table .win { color: #81c784; font-weight: 600; }
+    .probability-table .lose { color: #ff6b6b; }
+    .source-note { font-size: 12.5px; color: rgba(242,234,219,0.48); line-height: 1.8; }
 
-    @media (max-width: 500px) {
-      .door { width: 100px; height: 150px; }
-      .door-content { font-size: 35px; }
-      .header h1 { font-size: 1.6rem; }
+    @media (max-width: 600px) {
+      .card { padding: 18px 14px; border-radius: 16px; }
+      .stats-grid, .sim-result { grid-template-columns: 1fr; }
+      .stat-value { font-size: 2rem; }
+      .door::before { right: 10px; width: 9px; height: 9px; }
+    }
+
+    @media (max-width: 640px) {
+      body.numfeel-shell.detail-page .site-content .header h1 { font-size: 1.75rem; line-height: 1.25; }
+      body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
 </head>
@@ -337,13 +355,12 @@
 
 <div class="container">
   <div class="header">
-    <h1>🚪 蒙提霍尔问题模拟器</h1>
-    <p>三扇门后有一辆车和两只羊。你选一扇门，主持人打开另一扇有羊的门。<br>现在，你要换门吗？</p>
+    <h1><i class="ti ti-door"></i> 蒙提霍尔问题模拟器</h1>
+    <p>三扇门后有一辆车和两只羊。你先选一扇，主持人知道车在哪，会打开另一扇有羊的门。<br>这时只剩两扇门，你要换吗？</p>
   </div>
 
-  <!-- 互动游戏 -->
-  <div class="game-section">
-    <div class="game-title">🎮 亲自体验一局</div>
+  <section class="card game-section">
+    <div class="section-title"><i class="ti ti-click"></i> 亲自玩一局</div>
     <div class="doors-container">
       <div class="door" data-door="1" onclick="selectDoor(1)">
         <div class="door-number">1</div>
@@ -358,13 +375,15 @@
         <div class="door-content" id="content3"></div>
       </div>
     </div>
-    <div class="game-message" id="gameMessage">👆 请选择一扇门</div>
+    <div class="game-message" id="gameMessage">选一扇门开始</div>
     <div class="game-buttons" id="gameButtons"></div>
-  </div>
+  </section>
 
-  <!-- 统计数据 -->
-  <div class="stats-section">
-    <div class="stats-title">📊 你的游戏统计</div>
+  <section class="card stats-section">
+    <div class="section-head">
+      <div class="stats-title"><i class="ti ti-chart-bar"></i> 你的游戏统计</div>
+      <button class="link-btn" id="resetStatsBtn" type="button">清空统计</button>
+    </div>
     <div class="stats-grid">
       <div class="stat-card switch">
         <div class="stat-label">换门策略胜率</div>
@@ -377,118 +396,126 @@
         <div class="stat-detail">胜 <span id="stayWin">0</span> / 共 <span id="stayTotal">0</span> 局</div>
       </div>
     </div>
-  </div>
-
-  <!-- 对比条 -->
-  <div class="compare-section">
-    <div class="compare-title">📈 胜率对比</div>
-    <div class="compare-bar">
-      <div class="compare-label switch">
-        <span>换门</span>
-        <span id="switchBarLabel">0%</span>
+    <div class="compare-section">
+      <div class="compare-bar">
+        <div class="compare-label switch">
+          <span>换门</span>
+          <span id="switchBarLabel">—</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill switch" id="switchBar" style="width: 0%"></div>
+        </div>
       </div>
-      <div class="bar-bg">
-        <div class="bar-fill switch" id="switchBar" style="width: 0%"></div>
-      </div>
-    </div>
-    <div class="compare-bar">
-      <div class="compare-label stay">
-        <span>不换</span>
-        <span id="stayBarLabel">0%</span>
-      </div>
-      <div class="bar-bg">
-        <div class="bar-fill stay" id="stayBar" style="width: 0%"></div>
+      <div class="compare-bar">
+        <div class="compare-label stay">
+          <span>不换</span>
+          <span id="stayBarLabel">—</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill stay" id="stayBar" style="width: 0%"></div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- 批量模拟 -->
-  <div class="simulation-section">
-    <div class="simulation-title">🚀 不信？让电脑跑 1000 次给你看</div>
-    <div class="simulation-controls">
+  <section class="card simulation-section">
+    <div class="section-title"><i class="ti ti-bolt"></i> 不信？让电脑跑几千次给你看</div>
+    <div class="simulation-controls" style="margin-top: 16px;">
       <div class="sim-input">
-        <label>模拟次数：</label>
+        <label for="simCount">模拟次数：</label>
         <select id="simCount">
           <option value="100">100 次</option>
           <option value="1000" selected>1000 次</option>
           <option value="10000">10000 次</option>
         </select>
       </div>
-      <button class="btn btn-primary" onclick="runSimulation()">⚡ 开始模拟</button>
+      <button class="btn btn-primary" id="runSimBtn" type="button"><i class="ti ti-player-play"></i> 开始模拟</button>
     </div>
-  </div>
+    <div class="sim-result" id="simResult" hidden>
+      <div class="sim-result-item switch">
+        <span>换门胜率</span>
+        <strong id="simSwitchRate">-</strong>
+      </div>
+      <div class="sim-result-item stay">
+        <span>不换胜率</span>
+        <strong id="simStayRate">-</strong>
+      </div>
+    </div>
+  </section>
 
-  <!-- 原理解释 -->
-  <div class="explanation">
-    <h3>🤔 为什么换门能提高胜率？</h3>
-    
-    <p>很多人的直觉是：剩下两扇门，概率应该是 50/50。但这是错的。</p>
-    
+  <section class="card explanation">
+    <h3><i class="ti ti-bulb"></i> 为什么换门能提高胜率？</h3>
+
+    <p>很多人的第一反应是：剩下两扇门，概率应该各一半。问题出在主持人的动作上。</p>
+
     <div class="key-point">
-      <strong>关键点：</strong>主持人不是随机开门的，他知道哪扇门后面是羊，他永远只会打开有羊的门。
+      <strong>关键点：</strong>主持人知道车在哪，而且他只会打开有羊的门，绝不会随机打开一扇可能藏车的门。
     </div>
-    
-    <p>我们来穷举所有情况：</p>
-    
-    <table class="probability-table">
-      <tr>
-        <th>车在哪</th>
-        <th>你选的</th>
-        <th>主持人开</th>
-        <th>不换结果</th>
-        <th>换门结果</th>
-      </tr>
-      <tr>
-        <td>门1</td>
-        <td>门1</td>
-        <td>门2或3</td>
-        <td class="win">🚗 赢</td>
-        <td class="lose">🐐 输</td>
-      </tr>
-      <tr>
-        <td>门1</td>
-        <td>门2</td>
-        <td>门3</td>
-        <td class="lose">🐐 输</td>
-        <td class="win">🚗 赢</td>
-      </tr>
-      <tr>
-        <td>门1</td>
-        <td>门3</td>
-        <td>门2</td>
-        <td class="lose">🐐 输</td>
-        <td class="win">🚗 赢</td>
-      </tr>
-    </table>
-    
-    <p>三种等概率情况中：</p>
-    <p>• <strong>不换</strong>：只有 1 种情况赢 → 胜率 <span style="color:#f472b6">1/3 ≈ 33.3%</span></p>
-    <p>• <strong>换门</strong>：有 2 种情况赢 → 胜率 <span style="color:#4ade80">2/3 ≈ 66.7%</span></p>
-    
+
+    <p>不妨假设车在 1 号门后面，把你最初的选择分三种情况列出来：</p>
+
+    <div class="table-wrap">
+      <table class="probability-table">
+        <thead>
+          <tr>
+            <th>车在哪</th>
+            <th>你选的</th>
+            <th>主持人打开</th>
+            <th>不换结果</th>
+            <th>换门结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1 号门</td>
+            <td>1 号门</td>
+            <td>2 或 3 号门</td>
+            <td class="win">赢</td>
+            <td class="lose">输</td>
+          </tr>
+          <tr>
+            <td>1 号门</td>
+            <td>2 号门</td>
+            <td>3 号门</td>
+            <td class="lose">输</td>
+            <td class="win">赢</td>
+          </tr>
+          <tr>
+            <td>1 号门</td>
+            <td>3 号门</td>
+            <td>2 号门</td>
+            <td class="lose">输</td>
+            <td class="win">赢</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>三种等概率情况里：<strong>不换</strong>只在 1 种情况赢（1/3 ≈ 33.3%），<strong>换门</strong>在 2 种情况赢（2/3 ≈ 66.7%）。</p>
+
     <div class="key-point">
-      <strong>换一种理解方式：</strong><br>
-      你第一次选中车的概率是 1/3，选中羊的概率是 2/3。<br>
-      如果你选中了羊（2/3 概率），换门必赢。<br>
-      如果你选中了车（1/3 概率），换门必输。<br>
-      所以换门的胜率就是 2/3。
+      <strong>换个角度想：</strong>你第一次选中车的概率是 1/3，选到羊的概率是 2/3。<br>
+      如果一开始选到羊（概率 2/3），主持人只能把另一只羊打开，你换门就必赢；<br>
+      如果一开始就选中了车（概率 1/3），换门才必输。所以换门的胜率就是 2/3。
     </div>
-    
-    <p>这个问题1990年在《Parade》杂志发表后，引发了巨大争议。据说有近1000名博士写信说答案是错的。但数学不会骗人——跑一万次模拟，结果就在那里。</p>
-  </div>
+
+    <p class="source-note">
+      1990 年，这个问题在《Parade》杂志登出后收到上万封读者来信，其中不少来自博士和教授，很多人坚持答案是 1/2。数学不会因为投票改变——也可以点上面的按钮跑模拟验证。
+    </p>
+  </section>
 </div>
 
 <script>
 // 只镜像低频收尾事件 session_end 到 umami；高频事件一律不镜像。
 window.NF_TRACK_UMAMI_MIRROR = ['session_end'];
-// 游戏状态
+
 let gameState = {
   carPosition: 0,
   playerChoice: 0,
   openedDoor: 0,
-  phase: 'choose', // choose, decide, result
+  phase: 'choose' // choose, decide, result
 };
 
-// 统计数据
 let stats = {
   switchWin: 0,
   switchTotal: 0,
@@ -496,173 +523,163 @@ let stats = {
   stayTotal: 0
 };
 
+let openTimer = null;
+let resultTimer = null;
+
+function clearPendingTimers() {
+  if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+  if (resultTimer) { clearTimeout(resultTimer); resultTimer = null; }
+}
+
+function doorContentMarkup(isCar) {
+  return isCar
+    ? '<i class="ti ti-car"></i>'
+    : '<span class="goat-mark">羊</span>';
+}
+
 function initGame() {
-  // 随机放置车（1-3）
+  clearPendingTimers();
   gameState.carPosition = Math.floor(Math.random() * 3) + 1;
   gameState.playerChoice = 0;
   gameState.openedDoor = 0;
   gameState.phase = 'choose';
-  
-  // 重置门的显示
+
   document.querySelectorAll('.door').forEach(door => {
     door.classList.remove('selected', 'opened', 'disabled');
   });
-  document.getElementById('content1').textContent = '';
-  document.getElementById('content2').textContent = '';
-  document.getElementById('content3').textContent = '';
-  
-  document.getElementById('gameMessage').innerHTML = '👆 请选择一扇门';
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('content' + i).innerHTML = '';
+  }
+
+  document.getElementById('gameMessage').innerHTML = '选一扇门开始';
   document.getElementById('gameButtons').innerHTML = '';
 }
 
 function selectDoor(doorNum) {
   if (gameState.phase !== 'choose') return;
-  
+
   gameState.playerChoice = doorNum;
   gameState.phase = 'decide';
   nfTrack('door_pick', { door: doorNum });
-  
-  // 高亮选中的门
-  document.querySelectorAll('.door').forEach(door => {
-    door.classList.remove('selected');
-  });
-  document.querySelector(`[data-door="${doorNum}"]`).classList.add('selected');
-  
-  // 主持人打开一扇有羊的门
-  let doorsToOpen = [1, 2, 3].filter(d => d !== doorNum && d !== gameState.carPosition);
-  gameState.openedDoor = doorsToOpen[Math.floor(Math.random() * doorsToOpen.length)];
-  
-  // 显示打开的门
-  setTimeout(() => {
-    const openedDoorEl = document.querySelector(`[data-door="${gameState.openedDoor}"]`);
-    openedDoorEl.classList.add('opened', 'disabled');
-    document.getElementById(`content${gameState.openedDoor}`).textContent = '🐐';
-    
-    // 找到剩下的门
-    const remainingDoor = [1, 2, 3].find(d => d !== doorNum && d !== gameState.openedDoor);
-    
-    document.getElementById('gameMessage').innerHTML = 
-      `主持人打开了 <span class="highlight">${gameState.openedDoor} 号门</span>，后面是一只羊 🐐<br>` +
-      `你要换到 <span class="highlight">${remainingDoor} 号门</span> 吗？`;
-    
-    document.getElementById('gameButtons').innerHTML = `
-      <button class="btn btn-primary" onclick="makeDecision(true)">🔄 换门</button>
-      <button class="btn btn-secondary" onclick="makeDecision(false)">✋ 不换</button>
-    `;
-  }, 500);
-}
 
-function makeDecision(switchDoor) {
-  gameState.phase = 'result';
-  
-  let finalChoice;
-  if (switchDoor) {
-    finalChoice = [1, 2, 3].find(d => d !== gameState.playerChoice && d !== gameState.openedDoor);
-    stats.switchTotal++;
-  } else {
-    finalChoice = gameState.playerChoice;
-    stats.stayTotal++;
-  }
-  
-  const won = finalChoice === gameState.carPosition;
-  nfTrack('decision', { switch: switchDoor ? 1 : 0, won: won ? 1 : 0 });
-  
-  if (switchDoor && won) stats.switchWin++;
-  if (!switchDoor && won) stats.stayWin++;
-  
-  // 更新门的选中状态
   document.querySelectorAll('.door').forEach(door => {
     door.classList.remove('selected');
     door.classList.add('disabled');
   });
-  document.querySelector(`[data-door="${finalChoice}"]`).classList.add('selected');
-  
-  // 显示所有门后面的内容
-  setTimeout(() => {
+  document.querySelector(`[data-door="${doorNum}"]`).classList.add('selected');
+
+  // 主持人知道车在哪，只会打开另一扇有羊的门
+  gameState.openedDoor = hostOpensDoor(gameState.carPosition, doorNum);
+  const openedDoor = gameState.openedDoor;
+  const remaining = remainingDoor(doorNum, openedDoor);
+
+  document.getElementById('gameMessage').innerHTML = '主持人正在推开一扇门…';
+
+  openTimer = setTimeout(() => {
+    openTimer = null;
+    const openedDoorEl = document.querySelector(`[data-door="${openedDoor}"]`);
+    if (!openedDoorEl) return;
+    openedDoorEl.classList.add('opened');
+    document.getElementById('content' + openedDoor).innerHTML = doorContentMarkup(false);
+
+    document.getElementById('gameMessage').innerHTML =
+      `主持人打开了 <span class="highlight">${openedDoor} 号门</span>，后面是一只羊。<br>` +
+      `还剩 ${doorNum} 号门和 ${remaining} 号门，你要换吗？`;
+    document.getElementById('gameButtons').innerHTML = `
+      <button class="btn btn-primary" onclick="makeDecision(true)"><i class="ti ti-arrows-exchange"></i> 换到 ${remaining} 号门</button>
+      <button class="btn btn-secondary" onclick="makeDecision(false)"><i class="ti ti-hand-stop"></i> 留在 ${doorNum} 号门</button>
+    `;
+  }, 420);
+}
+
+function makeDecision(switchDoor) {
+  if (gameState.phase !== 'decide') return;
+  gameState.phase = 'result';
+
+  const finalChoice = switchDoor
+    ? remainingDoor(gameState.playerChoice, gameState.openedDoor)
+    : gameState.playerChoice;
+  const won = finalChoice === gameState.carPosition;
+  nfTrack('decision', { switch: switchDoor ? 1 : 0, won: won ? 1 : 0 });
+
+  if (switchDoor) {
+    stats.switchTotal += 1;
+    if (won) stats.switchWin += 1;
+  } else {
+    stats.stayTotal += 1;
+    if (won) stats.stayWin += 1;
+  }
+  updateStats();
+
+  document.getElementById('gameButtons').innerHTML = '';
+  document.getElementById('gameMessage').innerHTML = '揭晓答案…';
+
+  resultTimer = setTimeout(() => {
+    resultTimer = null;
     for (let i = 1; i <= 3; i++) {
-      const content = i === gameState.carPosition ? '🚗' : '🐐';
-      document.getElementById(`content${i}`).textContent = content;
-      document.querySelector(`[data-door="${i}"]`).classList.add('opened');
+      const isCar = i === gameState.carPosition;
+      const content = document.getElementById('content' + i);
+      content.innerHTML = doorContentMarkup(isCar);
+      const doorEl = document.querySelector(`[data-door="${i}"]`);
+      doorEl.classList.add('opened', 'disabled');
+      doorEl.classList.remove('selected');
     }
-    
+    document.querySelector(`[data-door="${finalChoice}"]`).classList.add('selected');
+
     const action = switchDoor ? '换门' : '不换';
     if (won) {
-      document.getElementById('gameMessage').innerHTML = 
-        `🎉 <span class="highlight">恭喜！你${action}赢得了汽车！</span>`;
+      document.getElementById('gameMessage').innerHTML =
+        `<span class="highlight">赢下汽车！</span>你选择${action}，最终停在 ${finalChoice} 号门。`;
     } else {
-      document.getElementById('gameMessage').innerHTML = 
-        `😅 很遗憾，你${action}选到了羊。车在 ${gameState.carPosition} 号门后面。`;
+      document.getElementById('gameMessage').innerHTML =
+        `这次选到了羊。你选择${action}，车其实在 ${gameState.carPosition} 号门后面。`;
     }
-    
+
     document.getElementById('gameButtons').innerHTML = `
-      <button class="btn btn-primary" onclick="initGame()">🔄 再来一局</button>
+      <button class="btn btn-primary" onclick="initGame()"><i class="ti ti-refresh"></i> 再来一局</button>
     `;
-    
-    updateStats();
-  }, 300);
+  }, 260);
 }
 
 function updateStats() {
-  const switchRate = stats.switchTotal > 0 ? (stats.switchWin / stats.switchTotal * 100).toFixed(1) : '-';
-  const stayRate = stats.stayTotal > 0 ? (stats.stayWin / stats.stayTotal * 100).toFixed(1) : '-';
-  
-  document.getElementById('switchRate').textContent = switchRate === '-' ? '-' : switchRate + '%';
-  document.getElementById('stayRate').textContent = stayRate === '-' ? '-' : stayRate + '%';
+  const switchRate = stats.switchTotal > 0 ? (stats.switchWin / stats.switchTotal * 100) : null;
+  const stayRate = stats.stayTotal > 0 ? (stats.stayWin / stats.stayTotal * 100) : null;
+
+  document.getElementById('switchRate').textContent = switchRate === null ? '-' : switchRate.toFixed(1) + '%';
+  document.getElementById('stayRate').textContent = stayRate === null ? '-' : stayRate.toFixed(1) + '%';
   document.getElementById('switchWin').textContent = stats.switchWin;
   document.getElementById('switchTotal').textContent = stats.switchTotal;
   document.getElementById('stayWin').textContent = stats.stayWin;
   document.getElementById('stayTotal').textContent = stats.stayTotal;
-  
-  // 更新对比条
-  const switchPct = stats.switchTotal > 0 ? (stats.switchWin / stats.switchTotal * 100) : 0;
-  const stayPct = stats.stayTotal > 0 ? (stats.stayWin / stats.stayTotal * 100) : 0;
-  
+
+  const switchPct = switchRate === null ? 0 : switchRate;
+  const stayPct = stayRate === null ? 0 : stayRate;
   document.getElementById('switchBar').style.width = switchPct + '%';
-  document.getElementById('switchBarLabel').textContent = switchPct.toFixed(1) + '%';
+  document.getElementById('switchBarLabel').textContent = switchRate === null ? '—' : switchPct.toFixed(1) + '%';
   document.getElementById('stayBar').style.width = stayPct + '%';
-  document.getElementById('stayBarLabel').textContent = stayPct.toFixed(1) + '%';
+  document.getElementById('stayBarLabel').textContent = stayRate === null ? '—' : stayPct.toFixed(1) + '%';
+}
+
+function resetStats() {
+  stats = { switchWin: 0, switchTotal: 0, stayWin: 0, stayTotal: 0 };
+  updateStats();
 }
 
 function runSimulation() {
-  const count = parseInt(document.getElementById('simCount').value);
-  
-  let switchWins = 0;
-  let stayWins = 0;
-  
-  for (let i = 0; i < count; i++) {
-    // 随机放车
-    const carPos = Math.floor(Math.random() * 3) + 1;
-    // 随机选门
-    const playerChoice = Math.floor(Math.random() * 3) + 1;
-    // 主持人开门（不是玩家选的，也不是车的位置）
-    const doorsToOpen = [1, 2, 3].filter(d => d !== playerChoice && d !== carPos);
-    const openedDoor = doorsToOpen[Math.floor(Math.random() * doorsToOpen.length)];
-    // 换门后的选择
-    const switchChoice = [1, 2, 3].find(d => d !== playerChoice && d !== openedDoor);
-    
-    // 统计结果
-    if (switchChoice === carPos) switchWins++;
-    if (playerChoice === carPos) stayWins++;
-  }
-  
-  // 更新统计（累加到现有统计）
-  stats.switchWin += switchWins;
-  stats.switchTotal += count;
-  stats.stayWin += stayWins;
-  stats.stayTotal += count;
-  
-  updateStats();
-  
-  // 显示本次模拟结果
-  const switchRate = (switchWins / count * 100).toFixed(2);
-  const stayRate = (stayWins / count * 100).toFixed(2);
-  nfTrack('run_sim', { trials: count, switchWinPct: Number(switchRate) });
-  
-  document.getElementById('gameMessage').innerHTML = 
-    `🎲 模拟 ${count} 次完成！<br>` +
-    `换门胜率: <span class="highlight">${switchRate}%</span> | ` +
-    `不换胜率: <span class="highlight">${stayRate}%</span>`;
+  const count = parseInt(document.getElementById('simCount').value, 10);
+  const result = simulateMontyTrials(count);
+  const switchRate = (result.switchRate * 100).toFixed(2);
+  const stayRate = (result.stayRate * 100).toFixed(2);
+
+  const box = document.getElementById('simResult');
+  box.hidden = false;
+  document.getElementById('simSwitchRate').textContent = switchRate + '%';
+  document.getElementById('simStayRate').textContent = stayRate + '%';
+  nfTrack('run_sim', { trials: result.trials, switchWinPct: Number(switchRate) });
 }
+
+document.getElementById('runSimBtn').addEventListener('click', runSimulation);
+document.getElementById('resetStatsBtn').addEventListener('click', resetStats);
 
 // ── 行为埋点（通用埋点 SDK，见 components/track.js）──
 // 事件清单：
@@ -704,10 +721,8 @@ function registerTrackLeaveHandler() {
 
 trackSessionStart();
 registerTrackLeaveHandler();
-
-// 初始化游戏
 initGame();
+updateStats();
 </script>
-
 </body>
 </html>

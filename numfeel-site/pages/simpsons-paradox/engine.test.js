@@ -168,10 +168,55 @@ describe('analyzeCustomData', function () {
     ]);
     // 女生在两个系都更高
     assert.equal(result.femaleWins, 2);
+    assert.equal(result.maleWins, 0);
     // 但整体男生更高
     assert.ok(result.overallMaleRate > result.overallFemaleRate,
       '整体男生应更高');
     assert.ok(result.isParadox, '应检测到悖论');
+  });
+
+  test('并列的分组不算女生优势', function () {
+    const result = analyzeCustomData([
+      { id: 'A', maleApply: 100, maleAdmit: 50, femaleApply: 100, femaleAdmit: 50 },
+      { id: 'B', maleApply: 100, maleAdmit: 20, femaleApply: 100, femaleAdmit: 30 },
+    ]);
+    assert.equal(result.femaleWins, 1);
+    assert.equal(result.maleWins, 0);
+    assert.equal(result.ties, 1);
+    assert.equal(result.isParadox, false);
+  });
+
+  test('两组一胜一负不误判为辛普森悖论', function () {
+    const result = analyzeCustomData([
+      { id: 'A', maleApply: 100, maleAdmit: 80, femaleApply: 100, femaleAdmit: 70 },
+      { id: 'B', maleApply: 100, maleAdmit: 40, femaleApply: 100, femaleAdmit: 50 },
+    ]);
+    assert.equal(result.femaleWins, 1);
+    assert.equal(result.maleWins, 1);
+    assert.equal(result.isParadox, false);
+  });
+});
+
+describe('monteCarloParadox 确定性', function () {
+  test('固定随机数下可复现', function () {
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 0x100000000;
+      };
+    }
+    const a = monteCarloParadox(200, 6, makeRng(123));
+    const b = monteCarloParadox(200, 6, makeRng(123));
+    assert.deepEqual(a, b);
+    assert.equal(a.trials, 200);
+  });
+
+  test('非法/极端次数被钳制', function () {
+    const r = monteCarloParadox(1e9, 6, () => 0.5);
+    assert.equal(r.trials, 20000);
+    const small = monteCarloParadox(0, 6, () => 0.5);
+    assert.equal(small.trials, 1);
   });
 });
 

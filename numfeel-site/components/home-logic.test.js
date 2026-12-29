@@ -62,33 +62,73 @@ var stats = logic.countStats(demos, categories);
 assertEqual(stats.total, 251, '统计总数 251');
 assertEqual(stats.categoryCount, 8, '统计主题数 8');
 
-// ── 首页精选三张与专属封面 ──────────────────────────────
-assertEqual(logic.FEATURED_SLUGS.join(','), 'wealth-button-paradox,invisible-watermark,dithering', '静态精选三张为历史总榜前三');
+// ── 首页精选五张与专属封面 ──────────────────────────────
+assertEqual(logic.FEATURED_SLUGS.join(','), 'wealth-button-paradox,invisible-watermark,dithering,browser-fingerprint,phishing-domain', '静态精选五张为历史总榜前五');
 var featured = logic.getFeaturedDemos(demos);
-assertEqual(featured.length, 3, '精选卡组取到三张卡');
+assertEqual(featured.length, 5, '精选卡组取到五张卡');
 assertEqual(featured.map(function(d) { return d.slug; }).join(','), logic.FEATURED_SLUGS.join(','), '精选卡组顺序与 slug 名单一致');
 var featuredCenterA = logic.pickFeaturedCenter(demos, '2026-12-29');
 var featuredCenterB = logic.pickFeaturedCenter(demos, '2026-12-29');
 assert(featuredCenterA && featuredCenterA.slug, '按日期选出的精选中央卡存在');
 assertEqual(featuredCenterA.slug, featuredCenterB.slug, '同一天精选中央卡确定性一致');
-assert(logic.FEATURED_SLUGS.indexOf(featuredCenterA.slug) !== -1, '精选中央卡来自精选三张');
+assert(logic.FEATURED_SLUGS.indexOf(featuredCenterA.slug) !== -1, '精选中央卡来自精选五张');
 var featuredCenters = new Set();
-for (var fday = 1; fday <= 15; fday++) {
+for (var fday = 1; fday <= 30; fday++) {
   var fpick = logic.pickFeaturedCenter(demos, '2026-12-' + String(fday).padStart(2, '0'));
   featuredCenters.add(fpick.slug);
 }
-assert(featuredCenters.size >= 2, '不同日期会在精选三张之间轮换');
-var fNeighborsA = logic.getFeaturedNeighbors(demos, 'wealth-button-paradox');
-assertEqual(fNeighborsA.left.length, 1, '精选左侧 peek 一张');
-assertEqual(fNeighborsA.right.length, 1, '精选右侧 peek 一张');
-assertEqual(fNeighborsA.left[0].slug, 'dithering', '精选循环左邻回到最后一张');
-assertEqual(fNeighborsA.right[0].slug, 'invisible-watermark', '精选右邻是第二张');
-var fNeighborsB = logic.getFeaturedNeighbors(demos, 'invisible-watermark');
-assertEqual(fNeighborsB.left[0].slug, 'wealth-button-paradox', '第二张左邻是第一张');
-assertEqual(fNeighborsB.right[0].slug, 'dithering', '第二张右邻是第三张');
-var fNeighborsC = logic.getFeaturedNeighbors(demos, 'dithering');
-assertEqual(fNeighborsC.left[0].slug, 'invisible-watermark', '第三张左邻是第二张');
-assertEqual(fNeighborsC.right[0].slug, 'wealth-button-paradox', '第三张右邻循环回第一张');
+assert(featuredCenters.size >= 3, '不同日期会在精选五张之间轮换');
+assert(logic.FEATURED_SLUGS.every(function(s) { return featuredCenters.has(s); }), '30 天内五张精选都至少被轮到一次');
+
+// 五卡循环邻居：左右各 2 张，近→远，首尾相接且不重复
+var expectedFeaturedNeighbors = {
+  'wealth-button-paradox': {
+    left: ['phishing-domain', 'browser-fingerprint'],
+    right: ['invisible-watermark', 'dithering']
+  },
+  'invisible-watermark': {
+    left: ['wealth-button-paradox', 'phishing-domain'],
+    right: ['dithering', 'browser-fingerprint']
+  },
+  'dithering': {
+    left: ['invisible-watermark', 'wealth-button-paradox'],
+    right: ['browser-fingerprint', 'phishing-domain']
+  },
+  'browser-fingerprint': {
+    left: ['dithering', 'invisible-watermark'],
+    right: ['phishing-domain', 'wealth-button-paradox']
+  },
+  'phishing-domain': {
+    left: ['browser-fingerprint', 'dithering'],
+    right: ['wealth-button-paradox', 'invisible-watermark']
+  }
+};
+Object.keys(expectedFeaturedNeighbors).forEach(function(centerSlug) {
+  var n = logic.getFeaturedNeighbors(demos, centerSlug);
+  var expected = expectedFeaturedNeighbors[centerSlug];
+  var expectedLeft = expected.left.join(',');
+  var expectedRight = expected.right.join(',');
+  var actualLeft = n.left.map(function(d) { return d.slug; }).join(',');
+  var actualRight = n.right.map(function(d) { return d.slug; }).join(',');
+  assertEqual(n.left.length, 2, '五卡循环左邻两张：' + centerSlug);
+  assertEqual(n.right.length, 2, '五卡循环右邻两张：' + centerSlug);
+  assertEqual(actualLeft, expectedLeft, '五卡循环左邻顺序（近→远）：' + centerSlug);
+  assertEqual(actualRight, expectedRight, '五卡循环右邻顺序（近→远）：' + centerSlug);
+  var all = n.left.concat(n.right).map(function(d) { return d.slug; });
+  assertEqual(new Set(all).size, 4, '五卡邻居四张互不重复：' + centerSlug);
+  assert(all.indexOf(centerSlug) === -1, '五卡邻居不含当前卡：' + centerSlug);
+});
+// 卡池不足时合理降级：3 张池每侧 1 张，2 张池只给 1 张不重复邻卡
+var threePool = logic.FEATURED_SLUGS.slice(0, 3);
+var fNeighborsThree = logic.getFeaturedNeighbors(demos, 'wealth-button-paradox', threePool);
+assertEqual(fNeighborsThree.left.length, 1, '三张精选池左邻降级为 1 张');
+assertEqual(fNeighborsThree.right.length, 1, '三张精选池右邻降级为 1 张');
+assertEqual(fNeighborsThree.left[0].slug, 'dithering', '三张精选池左邻循环回最后一张');
+assertEqual(fNeighborsThree.right[0].slug, 'invisible-watermark', '三张精选池右邻是第二张');
+var twoPool = logic.FEATURED_SLUGS.slice(0, 2);
+var fNeighborsTwo = logic.getFeaturedNeighbors(demos, 'wealth-button-paradox', twoPool);
+assertEqual(fNeighborsTwo.left.length + fNeighborsTwo.right.length, 1, '两张精选池只返回唯一的另一张邻卡');
+assertEqual(fNeighborsTwo.left[0].slug, 'invisible-watermark', '两张精选池邻卡为另一张且不重复');
 assertEqual(logic.getFeaturedDemos([], logic.FEATURED_SLUGS).length, 0, '空卡池精选返回空数组');
 assertEqual(logic.getFeaturedNeighbors(demos, 'not-exist').left.length, 0, '非精选卡没有精选循环邻卡');
 var coverSlugs = [

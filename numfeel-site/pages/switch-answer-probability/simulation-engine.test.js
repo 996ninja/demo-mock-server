@@ -3,6 +3,8 @@
  * 运行：node numfeel-site/pages/switch-answer-probability/simulation-engine.test.js
  */
 
+var fs = require('fs');
+var path = require('path');
 var S = require('./simulation-engine.js');
 
 var passed = 0;
@@ -108,9 +110,95 @@ assert(S.validateParams(1, 0).valid === false, '(1,0) invalid（N 太小）');
 assert(S.validateParams(4, 0).valid === false, '(4,0) invalid（K 必须 >=1）');
 assert(S.validateParams(4, -1).valid === false, '(4,-1) invalid（K 负数）');
 
+// K < N-2 时，换选仍是从剩余选项里随机挑一个，模拟应贴近理论值
+assertClose(S.simulateBatch(30000, 'switch', 6, 2).rate, 5 / 18, 0.015, "模拟 (switch, N=6, K=2) ≈ 5/18");
+assertClose(S.theoreticalRate('random', 6, 2), (1 / 6 + 5 / 18) / 2, 1e-9, "(random, N=6, K=2) = 平均");
+
 // 非法参数调用 simulateOneRound 应抛异常
 assertThrows(function () { S.simulateOneRound(4, 3); }, 'simulateOneRound(4,3) 抛异常');
 assertThrows(function () { S.simulateOneRound(1, 0); }, 'simulateOneRound(1,0) 抛异常');
+assertThrows(function () { S.simulateOneRound(0, 2); }, 'simulateOneRound(0,2) 抛异常（0 不会回退到默认值 4）');
+assertThrows(function () { S.simulateOneRound(4, NaN); }, 'simulateOneRound(4,NaN) 抛异常');
+assertThrows(function () { S.simulateOneRound(Infinity, 2); }, 'simulateOneRound(Infinity,2) 抛异常');
+
+// ─────────────────────────────────────────────────────────
+// 5. 入口参数整数化 / 范围校验 / 钳制
+// ─────────────────────────────────────────────────────────
+console.log('\n── 5. 入口参数整数化 / 范围校验 / 钳制 ──');
+
+// N/K 非整数统一向下取整，模拟与理论口径一致
+assert(S.validateParams(4.9, 2.9).valid === true, '(4.9,2.9) 向下取整为 (4,2) 后 valid');
+var rFrac = S.simulateOneRound(4.9, 2.9);
+assert(rFrac.correctAnswer >= 0 && rFrac.correctAnswer <= 3, 'simulateOneRound(4.9,2.9) 按 N=4 生成 correctAnswer');
+assert(rFrac.initialChoice >= 0 && rFrac.initialChoice <= 3, 'simulateOneRound(4.9,2.9) 按 N=4 生成 initialChoice');
+assert(rFrac.eliminated.length === 2, 'simulateOneRound(4.9,2.9) 按 K=2 排除');
+assert(rFrac.eliminated.every(function (o) { return o >= 0 && o <= 3; }), 'simulateOneRound(4.9,2.9) 排除下标在 [0,3]');
+assertClose(S.theoreticalRate('stay', 4.9, 2.9), 0.25, 1e-9, 'theoreticalRate stay(4.9,2.9) 按 (4,2) = 0.25');
+assertClose(S.theoreticalRate('switch', 4.9, 2.9), 0.75, 1e-9, 'theoreticalRate switch(4.9,2.9) 按 (4,2) = 0.75');
+var batchFrac = S.simulateBatch(10.9, 'stay', 4.9, 2.9);
+assert(batchFrac.total === 10, 'simulateBatch rounds 小数 10.9 向下取整为 10');
+assert(batchFrac.wins >= 0 && batchFrac.wins <= 10, 'simulateBatch 小数 rounds wins 在 [0,10]');
+assertClose(batchFrac.rate, batchFrac.wins / 10, 1e-12, 'simulateBatch 小数 rounds rate 与 total 一致');
+
+// rounds 负数 / NaN / 0 / 小数 / 超大值钳制
+var negBatch = S.simulateBatch(-5, 'stay', 4, 2);
+assert(negBatch.total === 0 && negBatch.wins === 0 && negBatch.rate === 0, 'simulateBatch 负 rounds 钳制为 0');
+var nanBatch = S.simulateBatch(NaN, 'stay', 4, 2);
+assert(nanBatch.total === 0 && nanBatch.wins === 0 && nanBatch.rate === 0, 'simulateBatch NaN rounds 钳制为 0');
+var zeroBatch = S.simulateBatch(0, 'stay', 4, 2);
+assert(zeroBatch.total === 0 && zeroBatch.wins === 0 && zeroBatch.rate === 0, 'simulateBatch 0 rounds 返回 0');
+var hugeBatch = S.simulateBatch(1e12, 'stay', 4, 2);
+assert(hugeBatch.total === S.MAX_ROUNDS, 'simulateBatch 超大 rounds 钳制到 MAX_ROUNDS');
+assert(hugeBatch.wins >= 0 && hugeBatch.wins <= hugeBatch.total, 'simulateBatch 超大 rounds wins 合法');
+assert(hugeBatch.rate >= 0 && hugeBatch.rate <= 1, 'simulateBatch 超大 rounds rate 在 [0,1]');
+var infBatch = S.simulateBatch(Infinity, 'switch', 4, 2);
+assert(infBatch.total === S.MAX_ROUNDS && isFinite(infBatch.rate), 'simulateBatch Infinity rounds 钳制到 MAX_ROUNDS');
+
+// theoreticalRate / simulateBatch 对非法 N/K 统一抛错
+assertThrows(function () { S.theoreticalRate('stay', 4, 3); }, 'theoreticalRate(4,3) 抛异常');
+assertThrows(function () { S.theoreticalRate('switch', 1, 0); }, 'theoreticalRate(1,0) 抛异常');
+assertThrows(function () { S.theoreticalRate('random', 0, 2); }, 'theoreticalRate(0,2) 抛异常');
+assertThrows(function () { S.theoreticalRate('stay', 4, NaN); }, 'theoreticalRate(4,NaN) 抛异常');
+assertThrows(function () { S.theoreticalRate('stay', Infinity, 2); }, 'theoreticalRate(Infinity,2) 抛异常');
+assertThrows(function () { S.simulateBatch(10, 'stay', 4, 3); }, 'simulateBatch(4,3) 抛异常');
+assertThrows(function () { S.simulateBatch(10, 'stay', 1, 0); }, 'simulateBatch(1,0) 抛异常');
+
+// ─────────────────────────────────────────────────────────
+// 6. 随机排除完整口径（A 25% / D 25% / 正确项已被误删 50%）
+// ─────────────────────────────────────────────────────────
+console.log('\n── 6. 随机排除完整口径 ──');
+
+var reN4K2 = S.randomExclusionRates(4, 2);
+assertClose(reN4K2.chosen, 0.25, 1e-9, '随机排除 N=4,K=2：已选 A 正确率 = 25%');
+assertClose(reN4K2.eachRemaining, 0.25, 1e-9, '随机排除 N=4,K=2：剩下每个选项正确率 = 25%');
+assertClose(reN4K2.deletedRisk, 0.5, 1e-9, '随机排除 N=4,K=2：正确项已被误删 = 50%');
+assertClose(reN4K2.conditionedEachRemaining, 0.5, 1e-9, '事后确认未被误删时 A/D 才各 50%');
+var reN3K1 = S.randomExclusionRates(3, 1);
+assertClose(reN3K1.chosen, 1 / 3, 1e-9, '随机排除 N=3,K=1：已选正确率 = 1/3');
+assertClose(reN3K1.deletedRisk, 1 / 3, 1e-9, '随机排除 N=3,K=1：正确项已被误删 = 1/3');
+assertClose(reN3K1.conditionedEachRemaining, 0.5, 1e-9, '随机排除 N=3,K=1：条件未被误删时各 50%');
+
+var appSrc = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+var htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+[
+  'A 仍 25%',
+  'D 仍 25%',
+  '50% 概率正确项已被误删',
+  '事后确认 B、C 恰好都错',
+  '才各占 50%'
+].forEach(function (phrase) {
+  assert(appSrc.indexOf(phrase) !== -1, 'app.js 随机排除文案包含：' + phrase);
+  assert(htmlSrc.indexOf(phrase) !== -1, 'index.html 随机排除文案包含：' + phrase);
+});
+[
+  '条件概率让两者各占 50%',
+  '两者地位对称，各占 50%',
+  '它们各占 1/2，改不改都一样',
+  'A 和 D 退回各 1/2'
+].forEach(function (oldPhrase) {
+  assert(appSrc.indexOf(oldPhrase) === -1, 'app.js 已移除旧的错误表述：' + oldPhrase);
+  assert(htmlSrc.indexOf(oldPhrase) === -1, 'index.html 已移除旧的错误表述：' + oldPhrase);
+});
 
 // ─────────────────────────────────────────────────────────
 // 汇总

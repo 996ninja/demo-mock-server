@@ -2366,11 +2366,6 @@ body.numfeel-shell.home-page.home-gacha .filter-tag:focus-visible {
     border-radius: 14px;
   }
 
-  .home-peek--left-2,
-  .home-peek--right-2 {
-    display: none;
-  }
-
   .home-peek--left-1 {
     --peek-x: calc(-1 * min(164px, 43vw));
     --peek-y: 14px;
@@ -2385,6 +2380,32 @@ body.numfeel-shell.home-page.home-gacha .filter-tag:focus-visible {
     --peek-r: 11deg;
     --peek-s: 0.86;
     opacity: 0.82;
+  }
+
+  /* 移动端仍保留左右各第二层扇形卡（5 卡布局），只露出边缘封面，避免溢出 */
+  .home-peek--left-2 {
+    --peek-x: calc(-1 * min(210px, 54vw));
+    --peek-y: 34px;
+    --peek-r: -20deg;
+    --peek-s: 0.68;
+    opacity: 0.58;
+    z-index: 3;
+  }
+
+  .home-peek--right-2 {
+    --peek-x: min(210px, 54vw);
+    --peek-y: 34px;
+    --peek-r: 20deg;
+    --peek-s: 0.68;
+    opacity: 0.58;
+    z-index: 3;
+  }
+
+  .home-peek--left-2 .home-peek-top,
+  .home-peek--right-2 .home-peek-top,
+  .home-peek--left-2 .home-peek-body,
+  .home-peek--right-2 .home-peek-body {
+    display: none;
   }
 
   .home-peek-title {

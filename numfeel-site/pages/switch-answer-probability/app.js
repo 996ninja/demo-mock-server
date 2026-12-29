@@ -104,7 +104,7 @@
     el.roundNum.textContent = quiz.round;
     el.quizStep.textContent = '第一遍做题——你完全不会，随机猜一个';
     el.quizPrompt.querySelector('span').textContent =
-      '下面这道题，你毫无头绪。凭直觉点一个选项。';
+      '考场上遇到第 ' + quiz.round + ' 道四选一题，你完全没复习到，只能凭直觉先蒙一个。';
     el.decisionRow.hidden = true;
     el.revealRow.hidden = true;
 
@@ -154,10 +154,10 @@
 
     quiz.phase = 'decide';
 
-    el.quizStep.textContent = '检查时你发现可以排除两个错误选项';
+    el.quizStep.textContent = '检查时你确定能排除两个错误选项';
     el.quizPrompt.querySelector('span').textContent =
-      '你排除了 ' + quiz.eliminated.map(function (i) { return LETTERS[i]; }).join('、') +
-      '（确定它们是错的）。现在只剩你选的和另一个。';
+      '检查发现 ' + quiz.eliminated.map(function (i) { return LETTERS[i]; }).join('、') +
+      ' 一定是错的（可靠排除）。现在只剩 ' + LETTERS[idx] + ' 和 ' + LETTERS[quiz.remainingOption] + '。';
 
     var btns = el.optionsRow.querySelectorAll('.option-btn');
     btns.forEach(function (b, i) {
@@ -374,6 +374,28 @@
     }
   }
 
+  function setSimControlsDisabled(disabled) {
+    ['nSeg', 'kSeg'].forEach(function (id) {
+      var wrap = document.getElementById(id);
+      if (!wrap) return;
+      wrap.querySelectorAll('button').forEach(function (b) { b.disabled = disabled; });
+    });
+    var runBtn = document.getElementById('runSimBtn');
+    if (runBtn) runBtn.disabled = disabled;
+  }
+
+  function resetSimDisplay() {
+    resetSimData();
+    ['statStay', 'statSwitch', 'statRandom'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+    var countEl = document.getElementById('simCount');
+    if (countEl) countEl.textContent = '0';
+    var cards = document.querySelectorAll('.stat-card');
+    cards.forEach(function (c) { c.classList.remove('highlight'); });
+  }
+
   function runSimulation() {
     if (simState.running) return;
     // 前置校验，避免异常
@@ -383,11 +405,12 @@
         '<span style="color:#ff6b6b"><i class="ti ti-alert-triangle"></i> ' + check.error + '</span>';
       return;
     }
+    var runN = simState.N;
+    var runK = simState.K;
     simState.running = true;
-    var btn = document.getElementById('runSimBtn');
-    btn.disabled = true;
-    resetSimData();
-    nfTrack('run_sim', { N: simState.N, K: simState.K });
+    setSimControlsDisabled(true);
+    resetSimDisplay();
+    nfTrack('run_sim', { N: runN, K: runK });
 
     var chunk = 80;            // 每帧增加的次数（10000/80 = 125 个采样点）
     var total = SIM_TOTAL;
@@ -395,7 +418,7 @@
     function frame() {
       var end = Math.min(simData.done + chunk, total);
       for (var i = simData.done; i < end; i++) {
-        var r = Sim.simulateOneRound(simState.N, simState.K);
+        var r = Sim.simulateOneRound(runN, runK);
         if (r.stayWins) simData.stayWin++;
         if (r.switchWins) simData.switchWin++;
         // random：50/50 在 stay / switch 之间选
@@ -422,7 +445,7 @@
       } else {
         // 定格高亮
         simState.running = false;
-        btn.disabled = false;
+        setSimControlsDisabled(false);
         var cards = document.querySelectorAll('.stat-card');
         cards.forEach(function (c) { c.classList.add('highlight'); });
         setTimeout(function () {
@@ -445,14 +468,43 @@
 
   function resetFlowBoxes() {
     var boxes = document.querySelectorAll('.flow-box');
-    boxes.forEach(function (b, i) {
+    boxes.forEach(function (b) {
       b.className = 'flow-box';
       b.querySelector('.fb-pct').textContent = '25%';
       var tag = b.querySelector('.fb-tag');
       if (tag) tag.remove();
     });
-    // 重置步骤
+    document.querySelectorAll('#flowStage .particle').forEach(function (p) { p.remove(); });
     document.querySelectorAll('.flow-step').forEach(function (s) { s.classList.remove('active'); });
+  }
+
+  function updateFlowSteps(mode) {
+    var texts;
+    if (mode === 'random') {
+      texts = [
+        '初始：四个选项各 25%',
+        '你随机选了 A —— 没有提供新信息，A 仍 25%',
+        '不看答案随手划掉 B、C —— 可能误伤正确项，排除本身不提供新信息',
+        'A 仍 25%、D 仍 25%；50% 概率正确项已被误删（事后确认 B、C 恰好都错时，A、D 才各占 50%）'
+      ];
+    } else if (mode === 'informed') {
+      texts = [
+        '初始：你背过答案，确定 A 就是正确项',
+        '你选的 A 概率是 100%',
+        'B、C 确定是错项，排除它们不会改变 A',
+        '坚持 A 必胜；换到 D 必错'
+      ];
+    } else {
+      texts = [
+        '初始：四个选项各 25%',
+        '你随机选了 A —— 选择不创造信息，A 仍 25%',
+        '可靠排除了 B、C —— 它们合起来的 50% 概率要重新分配',
+        'A 仍 25%，剩下的 D 拿到 75%'
+      ];
+    }
+    document.querySelectorAll('.flow-step .fs-text').forEach(function (el, i) {
+      if (texts[i]) el.textContent = texts[i];
+    });
   }
 
   function setFlowPct(letter, pctText) {
@@ -519,24 +571,36 @@
   }
 
   function playFlow() {
-    if (flowState.playing) return;
-    flowState.playing = true;
     clearFlowTimers();
+    flowState.playing = true;
     resetFlowBoxes();
+    updateFlowSteps(flowState.mode);
 
     var mode = flowState.mode;
     var caption = document.getElementById('flowCaption');
-
-    // Step 1: 初始 25%
-    activateStep(0);
     var t0 = 700;
 
-    // Step 2: 选 A（概率不变）
+    if (mode === 'informed') {
+      setFlowPct('A', '100%');
+      setFlowPct('B', '0%');
+      setFlowPct('C', '0%');
+      setFlowPct('D', '0%');
+      caption.innerHTML = '你一开始就背过答案：A 是正确答案。坚持 A 胜率 100%，换到 D 必错——这个四选一蒙题模型只适用于完全不会、随机猜的情况。';
+    } else if (mode === 'random') {
+      caption.innerHTML = '随机排除不看答案：B、C 被划掉后，A 仍 25%、D 仍 25%，另有 50% 概率正确项已被误删。只有事后确认 B、C 恰好都错时，A、D 才各占 50%。';
+    } else {
+      caption.innerHTML = '可靠排除：B、C 确定是错的，它们承载的 2/4 概率全部转移到剩下的 D。A 的随机选择没有创造信息，始终 1/4。';
+    }
+
+    // Step 1: 初始
+    activateStep(0);
+
+    // Step 2: 选 A
     flowState.timers.push(setTimeout(function () {
       activateStep(1);
       var aBox = document.querySelector('.flow-box[data-opt="A"]');
       if (aBox) aBox.classList.add('is-selected');
-      addFlowTag('A', '你选的');
+      addFlowTag('A', mode === 'informed' ? '已确定正确' : '你选的');
     }, t0));
 
     // Step 3: 排除 B、C
@@ -544,21 +608,16 @@
       activateStep(2);
       ['B', 'C'].forEach(function (l) {
         var b = document.querySelector('.flow-box[data-opt="' + l + '"]');
-        if (b) { b.classList.add('is-eliminated'); }
+        if (b) b.classList.add('is-eliminated');
       });
       if (mode === 'reliable') {
-        // 概率流向 D
         emitParticles('B', 'D');
         emitParticles('C', 'D');
-        caption.innerHTML = '可靠排除：B、C 确实是错的，它们承载的 2/4 概率全部转移到 D。A 的随机选择没有创造信息，始终 1/4。';
+        caption.innerHTML = '可靠排除：B、C 确实是错的，它们合起来的 2/4 概率全部流向唯一剩下的 D。A 始终是 1/4。';
       } else if (mode === 'random') {
-        // 随机排除：概率均分给 A 和 D
-        emitParticles('B', 'A');
-        emitParticles('C', 'D');
-        caption.innerHTML = '随机排除：排除可能误伤正确答案，没有信息增益。A 和 D 退回各 1/2，改不改无所谓。';
+        caption.innerHTML = '随机排除不看答案：随手划掉 B、C 可能误伤正确项，并没有提供关于 A、D 的新信息。';
       } else {
-        // informed：选 A 有依据
-        caption.innerHTML = '你一开始就知道：如果第一步选 A 是有依据的（不是瞎猜），A 的概率 > 1/4，换选优势减弱甚至反转。此模型不适用。';
+        caption.innerHTML = '你已经确定 B、C 是错的，它们本来就是 0；排除动作不会让 A 的概率发生变化。';
       }
     }, t0 + 700));
 
@@ -574,15 +633,20 @@
         if (dBox) dBox.classList.add('is-winner');
         addFlowTag('D', '换选目标');
       } else if (mode === 'random') {
-        setFlowPct('A', '50%');
-        setFlowPct('B', '0%');
-        setFlowPct('C', '0%');
-        setFlowPct('D', '50%');
+        setFlowPct('A', '25%');
+        setFlowPct('B', '25%');
+        setFlowPct('C', '25%');
+        setFlowPct('D', '25%');
+        addFlowTag('B', '误删风险');
+        addFlowTag('C', '误删风险');
+        caption.innerHTML = '随机排除：A 仍 25%、D 仍 25%，另有 50% 概率正确项已被误删（B、C 合计 50%）。只有事后确认 B、C 恰好都错时，A、D 才各占 50%。';
       } else {
-        setFlowPct('A', '高');
+        setFlowPct('A', '100%');
         setFlowPct('B', '0%');
         setFlowPct('C', '0%');
-        setFlowPct('D', '低');
+        setFlowPct('D', '0%');
+        var aBox2 = document.querySelector('.flow-box[data-opt="A"]');
+        if (aBox2) aBox2.classList.add('is-winner');
       }
       flowState.playing = false;
     }, t0 + 1500));
@@ -837,19 +901,23 @@
       if (!b) return;
       document.querySelectorAll('#nSeg button').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
+      if (simState.running) return;
       simState.N = parseInt(b.getAttribute('data-n'), 10);
       // K 必须满足 1 <= K <= N-2
       if (simState.K > simState.N - 2) simState.K = Math.max(1, simState.N - 2);
       rebuildKSeg();
       updateTheoryLine();
+      resetSimDisplay();
     });
     document.getElementById('kSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-k]');
       if (!b) return;
+      if (simState.running) return;
       document.querySelectorAll('#kSeg button').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
       simState.K = parseInt(b.getAttribute('data-k'), 10);
       updateTheoryLine();
+      resetSimDisplay();
     });
     document.getElementById('runSimBtn').addEventListener('click', runSimulation);
 

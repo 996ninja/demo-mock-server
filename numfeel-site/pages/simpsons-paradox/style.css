@@ -1,9 +1,9 @@
 /* ── 基础 ── */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-  color: #e0e0e0;
+  font-family: var(--nf-sans, 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif);
+  background: linear-gradient(180deg, #08060e 0%, #0d0a16 50%, #07060c 100%);
+  color: #f2eadb;
   min-height: 100vh;
 }
 .container { max-width: 960px; margin: 0 auto; padding: 20px; }
@@ -11,15 +11,17 @@ body {
 /* ── Header ── */
 .header { text-align: center; padding: 40px 20px 20px; }
 .header h1 {
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-weight: 600;
   font-size: 2.2rem;
-  background: linear-gradient(90deg, #ffd700, #ffec8b, #ffd700);
+  background: linear-gradient(90deg, #e4c17c, #f8e4b0, #e4c17c);
   background-size: 200% auto;
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text; animation: shimmer 3s linear infinite;
   margin-bottom: 12px;
 }
 @keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
-.header p { color: #94a3b8; margin-top: 8px; font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
+.header p { color: #b8ad9c; margin-top: 8px; font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
 /* ── 阶段 ── */
 .phase { display: none; }
@@ -27,14 +29,14 @@ body {
 
 /* ── 通用卡片 ── */
 .section {
-  background: rgba(255,255,255,0.05); border-radius: 16px; padding: 28px;
-  margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(160deg, rgba(22,16,34,0.82), rgba(10,8,17,0.78)); border-radius: 20px; padding: 28px;
+  margin-bottom: 24px; border: 1px solid rgba(228,193,124,0.16);
 }
 .section h2 {
-  font-size: 1.3rem; margin-bottom: 16px; color: #ffd700;
+  font-size: 1.3rem; margin-bottom: 16px; color: #e4c17c;
   display: flex; align-items: center; gap: 10px;
 }
-.section h3 { font-size: 1.05rem; margin-bottom: 10px; color: #ffd700; }
+.section h3 { font-size: 1.05rem; margin-bottom: 10px; color: #e4c17c; }
 
 /* ── 按钮 ── */
 .btn {
@@ -42,25 +44,25 @@ body {
   cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
 }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-primary { background: linear-gradient(135deg, #ffd700, #ffb700); color: #1a1a2e; font-weight: 700; }
-.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,215,0,0.35); }
-.btn-secondary { background: rgba(255,255,255,0.08); color: #e0e0e0; border: 1px solid rgba(255,255,255,0.15); }
-.btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.13); }
+.btn-primary { background: linear-gradient(135deg, #f6e0a4, #c99a52); color: #1b1209; font-weight: 700; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(228,193,124,0.28); }
+.btn-secondary { background: rgba(228,193,124,0.08); color: #f2eadb; border: 1px solid rgba(228,193,124,0.24); }
+.btn-secondary:hover:not(:disabled) { background: rgba(228,193,124,0.18); }
 .btn-full { width: 100%; justify-content: center; }
 
 /* ── 大数字展示 ── */
 .big-number {
   text-align: center; padding: 20px; margin: 16px 0;
-  border-radius: 12px; background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px; background: rgba(7,5,12,0.42);
+  border: 1px solid rgba(228,193,124,0.12);
 }
 .big-number .value {
   font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.big-number .label { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
-.big-number.male .value { color: #60a5fa; }
-.big-number.female .value { color: #f472b6; }
-.big-number.highlight .value { color: #ffd700; }
+.big-number .label { font-size: 0.85rem; color: #b8ad9c; margin-top: 4px; }
+.big-number.male .value { color: #90caf9; }
+.big-number.female .value { color: #f0a6c7; }
+.big-number.highlight .value { color: #e4c17c; }
 
 /* ── 对比行 ── */
 .compare-row {
@@ -71,18 +73,18 @@ body {
 /* ── 系别表格 ── */
 .dept-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
 .dept-table th {
-  text-align: left; padding: 10px 12px; color: #ffd700;
-  border-bottom: 2px solid rgba(255,215,0,0.3); font-weight: 600;
+  text-align: left; padding: 10px 12px; color: #e4c17c;
+  border-bottom: 2px solid rgba(228,193,124,0.3); font-weight: 600;
 }
 .dept-table td {
-  padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 10px 12px; border-bottom: 1px solid rgba(228,193,124,0.12);
 }
-.dept-table tr:hover td { background: rgba(255,255,255,0.03); }
-.dept-table .rate-male { color: #60a5fa; font-weight: 600; }
-.dept-table .rate-female { color: #f472b6; font-weight: 600; }
+.dept-table tr:hover td { background: rgba(7,5,12,0.42); }
+.dept-table .rate-male { color: #90caf9; font-weight: 600; }
+.dept-table .rate-female { color: #f0a6c7; font-weight: 600; }
 .dept-table .winner { position: relative; }
 .dept-table .winner::after {
-  content: '✓'; margin-left: 4px; font-size: 0.75rem; color: #22c55e;
+  content: '✓'; margin-left: 4px; font-size: 0.75rem; color: #81c784;
 }
 
 /* ── 条形图 ── */
@@ -90,11 +92,11 @@ body {
 .bar-row {
   display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
 }
-.bar-label { width: 40px; text-align: center; font-weight: 700; color: #ffd700; flex-shrink: 0; }
+.bar-label { width: 40px; text-align: center; font-weight: 700; color: #e4c17c; flex-shrink: 0; }
 .bar-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .bar-track {
   height: 24px; border-radius: 6px; position: relative; overflow: hidden;
-  background: rgba(255,255,255,0.04);
+  background: rgba(7,5,12,0.42);
 }
 .bar-fill {
   height: 100%; border-radius: 6px; transition: width 0.8s ease;
@@ -103,22 +105,25 @@ body {
 }
 .bar-fill.male { background: linear-gradient(90deg, rgba(96,165,250,0.8), rgba(96,165,250,0.4)); }
 .bar-fill.female { background: linear-gradient(90deg, rgba(244,114,182,0.8), rgba(244,114,182,0.4)); }
-.bar-meta { font-size: 0.75rem; color: #64748b; display: flex; justify-content: space-between; }
+.bar-meta { font-size: 0.75rem; color: #8f8372; display: flex; justify-content: space-between; }
 
 /* ── 申请分布 ── */
 .dist-chart { margin: 16px 0; }
 .dist-row {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
 }
-.dist-label { width: 40px; text-align: center; font-weight: 700; color: #ffd700; flex-shrink: 0; }
-.dist-bar-wrap { flex: 1; display: flex; height: 28px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,0.04); }
-.dist-seg {
-  height: 100%; display: flex; align-items: center; justify-content: center;
-  font-size: 0.7rem; font-weight: 600; color: #fff; transition: width 0.6s ease;
-}
-.dist-seg.male { background: rgba(96,165,250,0.6); }
-.dist-seg.female { background: rgba(244,114,182,0.6); }
-.dist-rate-label { width: 50px; font-size: 0.75rem; color: #64748b; text-align: right; flex-shrink: 0; }
+.dist-label { width: 34px; text-align: center; font-weight: 700; color: #e4c17c; flex-shrink: 0; }
+.dist-bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dist-bar-line { display: flex; align-items: center; gap: 6px; }
+.dist-gender { width: 16px; font-size: 0.72rem; color: #b8ad9c; flex-shrink: 0; }
+.dist-track { flex: 1; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(7,5,12,0.5); }
+.dist-fill { height: 100%; border-radius: 7px; transition: width 0.6s ease; min-width: 2px; }
+.dist-fill.male { background: linear-gradient(90deg, rgba(79,143,192,0.85), rgba(144,202,249,0.9)); }
+.dist-fill.female { background: linear-gradient(90deg, rgba(196,112,156,0.85), rgba(240,166,199,0.9)); }
+.dist-value { width: 44px; font-size: 0.72rem; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.dist-value.male { color: #90caf9; }
+.dist-value.female { color: #f0a6c7; }
+.dist-rate-label { width: 58px; font-size: 0.7rem; color: #8f8372; text-align: right; flex-shrink: 0; line-height: 1.45; }
 
 /* ── 图例 ── */
 .chart-legend { display: flex; gap: 16px; justify-content: center; margin-top: 10px; font-size: 0.8rem; flex-wrap: wrap; }
@@ -126,8 +131,8 @@ body {
 /* ── 反转提示 ── */
 .paradox-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.3);
-  padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; color: #ffd700;
+  background: rgba(228,193,124,0.12); border: 1px solid rgba(228,193,124,0.3);
+  padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; color: #e4c17c;
   margin: 12px 0;
 }
 
@@ -135,26 +140,26 @@ body {
 .sim-controls {
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0;
 }
-.sim-controls label { color: #94a3b8; font-size: 0.9rem; }
+.sim-controls label { color: #b8ad9c; font-size: 0.9rem; }
 .sim-controls input[type="range"] {
-  width: 200px; accent-color: #ffd700;
+  width: 200px; accent-color: #e4c17c;
 }
 .sim-result {
   text-align: center; padding: 20px; margin: 16px 0;
-  border-radius: 12px; background: rgba(255,215,0,0.06);
-  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: 12px; background: rgba(228,193,124,0.08);
+  border: 1px solid rgba(228,193,124,0.18);
 }
-.sim-result .value { font-size: 2rem; font-weight: 800; color: #ffd700; }
-.sim-result .label { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+.sim-result .value { font-size: 2rem; font-weight: 800; color: #e4c17c; }
+.sim-result .label { font-size: 0.85rem; color: #b8ad9c; margin-top: 4px; }
 
 /* ── 知识卡片 ── */
 .knowledge-card {
-  background: rgba(255,215,0,0.06); border: 1px solid rgba(255,215,0,0.15);
+  background: rgba(228,193,124,0.08); border: 1px solid rgba(228,193,124,0.18);
   border-radius: 12px; padding: 20px; margin: 16px 0;
 }
-.knowledge-card h4 { color: #ffd700; margin-bottom: 8px; font-size: 1rem; }
-.knowledge-card p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.7; }
-.knowledge-card .source { font-size: 0.8rem; color: #64748b; margin-top: 8px; }
+.knowledge-card h4 { color: #e4c17c; margin-bottom: 8px; font-size: 1rem; }
+.knowledge-card p { color: #e8dfce; font-size: 0.9rem; line-height: 1.7; }
+.knowledge-card .source { font-size: 0.8rem; color: #8f8372; margin-top: 8px; }
 
 /* ── 步骤指示 ── */
 .step-indicator {
@@ -162,15 +167,15 @@ body {
 }
 .step-dot {
   width: 12px; height: 12px; border-radius: 50%;
-  background: rgba(255,255,255,0.15); transition: all 0.3s;
+  background: rgba(228,193,124,0.22); transition: all 0.3s;
 }
-.step-dot.active { background: #ffd700; transform: scale(1.3); }
-.step-dot.done { background: #22c55e; }
+.step-dot.active { background: #e4c17c; transform: scale(1.3); }
+.step-dot.done { background: #81c784; }
 
 /* ── 说明文字 ── */
-.note { color: #94a3b8; font-size: 0.9rem; line-height: 1.7; margin: 8px 0; }
-.note strong { color: #e0e0e0; }
-.note em { color: #ffd700; font-style: normal; }
+.note { color: #b8ad9c; font-size: 0.9rem; line-height: 1.7; margin: 8px 0; }
+.note strong { color: #f2eadb; }
+.note em { color: #e4c17c; font-style: normal; }
 
 /* ── 手机端卡片式表格 ── */
 .dept-cards { display: none; }
@@ -194,36 +199,36 @@ body {
   .dept-table { display: none; }
   .dept-cards { display: block; }
   .dept-card {
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(7,5,12,0.42); border: 1px solid rgba(228,193,124,0.16);
     border-radius: 12px; padding: 14px; margin-bottom: 10px;
   }
   .dept-card-header {
     display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
   }
-  .dept-card-id { font-size: 1.2rem; font-weight: 800; color: #ffd700; }
+  .dept-card-id { font-size: 1.2rem; font-weight: 800; color: #e4c17c; }
   .dept-card-winner {
     font-size: 0.8rem; padding: 3px 10px; border-radius: 12px; font-weight: 600;
   }
-  .dept-card-winner.female { background: rgba(244,114,182,0.15); color: #f472b6; }
-  .dept-card-winner.male { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .dept-card-winner.female { background: rgba(244,114,182,0.15); color: #f0a6c7; }
+  .dept-card-winner.male { background: rgba(96,165,250,0.15); color: #90caf9; }
   .dept-card-row {
     display: flex; justify-content: space-between; align-items: center;
     padding: 4px 0; font-size: 0.85rem;
   }
-  .dept-card-row .label { color: #94a3b8; }
-  .dept-card-row .val-male { color: #60a5fa; font-weight: 600; }
-  .dept-card-row .val-female { color: #f472b6; font-weight: 600; }
+  .dept-card-row .label { color: #b8ad9c; }
+  .dept-card-row .val-male { color: #90caf9; font-weight: 600; }
+  .dept-card-row .val-female { color: #f0a6c7; font-weight: 600; }
   .dept-card-rates {
     display: flex; gap: 8px; margin-top: 8px;
   }
   .dept-card-rate-box {
     flex: 1; text-align: center; padding: 8px 4px;
-    border-radius: 8px; background: rgba(255,255,255,0.03);
+    border-radius: 8px; background: rgba(7,5,12,0.42);
   }
   .dept-card-rate-box .rate-val { font-size: 1.1rem; font-weight: 700; }
-  .dept-card-rate-box .rate-lbl { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
-  .dept-card-rate-box.male .rate-val { color: #60a5fa; }
-  .dept-card-rate-box.female .rate-val { color: #f472b6; }
+  .dept-card-rate-box .rate-lbl { font-size: 0.7rem; color: #b8ad9c; margin-top: 2px; }
+  .dept-card-rate-box.male .rate-val { color: #90caf9; }
+  .dept-card-rate-box.female .rate-val { color: #f0a6c7; }
 
   /* 悖论徽章 */
   .paradox-badge { font-size: 0.8rem; padding: 6px 12px; flex-wrap: wrap; }
@@ -238,10 +243,10 @@ body {
 
   /* 分布图 */
   .dist-row { gap: 6px; }
-  .dist-label { width: 28px; font-size: 0.85rem; }
-  .dist-bar-wrap { height: 24px; }
-  .dist-seg { font-size: 0.65rem; }
-  .dist-rate-label { width: 36px; font-size: 0.7rem; }
+  .dist-label { width: 24px; font-size: 0.85rem; }
+  .dist-track { height: 12px; }
+  .dist-value { width: 38px; font-size: 0.65rem; }
+  .dist-rate-label { width: 48px; font-size: 0.65rem; }
 
   /* 图例 */
   .chart-legend { font-size: 0.7rem; gap: 8px; }
@@ -269,3 +274,10 @@ body {
   /* 文字 */
   .note { font-size: 0.85rem; line-height: 1.6; }
 }
+
+.section, .knowledge-card { box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
+
+    @media (max-width: 640px) {
+      body.numfeel-shell.detail-page .site-content .header h1 { font-size: 1.75rem; line-height: 1.25; }
+      body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
+    }

@@ -11,16 +11,24 @@
 (function (global) {
   'use strict';
 
+  var DEFAULT_TOTAL_OPTIONS = 4;
+  var DEFAULT_ELIMINATE_COUNT = 2;
+  /** simulateBatch 允许的最大轮数，避免超大 rounds 阻塞主线程/测试进程。 */
+  var MAX_ROUNDS = 100000;
+
   /**
-   * 验证参数合法性
-   * 规则：N>=2 且 1<=K<=N-2（至少排除 1 个，且留出至少 1 个非己选项给换选）
+   * 统一将 N/K 入口参数整数化并校验范围。
+   * 规则：N>=2 且 1<=K<=N-2（至少排除 1 个，且留出至少 1 个非己选项给换选）。
+   * null/undefined 使用默认 N=4、K=2；NaN/Infinity/越界返回错误。
    * @param {number} totalOptions 选项总数 N
    * @param {number} eliminateCount 排除数量 K
-   * @returns {{ valid: boolean, error?: string }}
+   * @returns {{ valid: boolean, totalOptions?: number, eliminateCount?: number, error?: string }}
    */
-  function validateParams(totalOptions, eliminateCount) {
-    var N = Math.floor(totalOptions);
-    var K = Math.floor(eliminateCount);
+  function normalizeOptions(totalOptions, eliminateCount) {
+    var rawN = totalOptions == null ? DEFAULT_TOTAL_OPTIONS : totalOptions;
+    var rawK = eliminateCount == null ? DEFAULT_ELIMINATE_COUNT : eliminateCount;
+    var N = Math.floor(Number(rawN));
+    var K = Math.floor(Number(rawK));
     if (!isFinite(N) || N < 2) {
       return { valid: false, error: '选项总数至少为 2' };
     }
@@ -30,7 +38,58 @@
     if (K > N - 2) {
       return { valid: false, error: '排除数量不能超过 N-2（必须留至少一个非己选项可换）' };
     }
+    return { valid: true, totalOptions: N, eliminateCount: K };
+  }
+
+  /**
+   * 验证参数合法性
+   * @param {number} totalOptions 选项总数 N
+   * @param {number} eliminateCount 排除数量 K
+   * @returns {{ valid: boolean, error?: string }}
+   */
+  function validateParams(totalOptions, eliminateCount) {
+    var normalized = normalizeOptions(totalOptions, eliminateCount);
+    if (!normalized.valid) {
+      return { valid: false, error: normalized.error };
+    }
     return { valid: true };
+  }
+
+  /**
+   * 取出校验通过的整数 N/K，非法时抛出与 validateParams 一致的错误。
+   * @param {number} totalOptions 选项总数 N
+   * @param {number} eliminateCount 排除数量 K
+   * @returns {{ N: number, K: number }}
+   */
+  function resolveOptions(totalOptions, eliminateCount) {
+    var normalized = normalizeOptions(totalOptions, eliminateCount);
+    if (!normalized.valid) {
+      throw new Error(normalized.error);
+    }
+    return { N: normalized.totalOptions, K: normalized.eliminateCount };
+  }
+
+  /**
+   * 将模拟轮数向下取整并钳制到 [0, MAX_ROUNDS]；NaN/负数/非数按 0，超大值（含 Infinity）截断到上限。
+   * @param {number} rounds 模拟轮数
+   * @returns {number}
+   */
+  function normalizeRounds(rounds) {
+    var value = Number(rounds);
+    if (isNaN(value) || value <= 0) {
+      return 0;
+    }
+    if (value === Infinity) {
+      return MAX_ROUNDS;
+    }
+    value = Math.floor(value);
+    if (!isFinite(value)) {
+      return 0;
+    }
+    if (value < 0) {
+      return 0;
+    }
+    return Math.min(value, MAX_ROUNDS);
   }
 
   /**
@@ -56,13 +115,17 @@
    * @returns {{ correctAnswer: number, initialChoice: number, eliminated: number[], remainingOption: number, switchWins: boolean, stayWins: boolean }}
    */
   function simulateOneRound(totalOptions, eliminateCount) {
-    var N = totalOptions || 4;
-    var K = eliminateCount == null ? 2 : eliminateCount;
-    var check = validateParams(N, K);
-    if (!check.valid) {
-      throw new Error(check.error);
-    }
+    var opts = resolveOptions(totalOptions, eliminateCount);
+    return simulateRound(opts.N, opts.K);
+  }
 
+  /**
+   * 已校验整数 N/K 的单轮模拟（供 simulateOneRound / simulateBatch 复用）
+   * @param {number} N
+   * @param {number} K
+   * @returns {{ correctAnswer: number, initialChoice: number, eliminated: number[], remainingOption: number, switchWins: boolean, stayWins: boolean }}
+   */
+  function simulateRound(N, K) {
     // 所有选项下标 0..N-1
     var options = [];
     for (var i = 0; i < N; i++) options.push(i);
@@ -108,11 +171,13 @@
    * @returns {{ wins: number, total: number, rate: number }}
    */
   function simulateBatch(rounds, strategy, totalOptions, eliminateCount) {
-    var N = totalOptions || 4;
-    var K = eliminateCount == null ? 2 : eliminateCount;
+    var opts = resolveOptions(totalOptions, eliminateCount);
+    var N = opts.N;
+    var K = opts.K;
+    var total = normalizeRounds(rounds);
     var wins = 0;
-    for (var i = 0; i < rounds; i++) {
-      var r = simulateOneRound(N, K);
+    for (var i = 0; i < total; i++) {
+      var r = simulateRound(N, K);
       var useSwitch;
       if (strategy === 'switch') {
         useSwitch = true;
@@ -124,8 +189,8 @@
       }
       if (useSwitch ? r.switchWins : r.stayWins) wins++;
     }
-    var rate = rounds > 0 ? wins / rounds : 0;
-    return { wins: wins, total: rounds, rate: rate };
+    var rate = total > 0 ? wins / total : 0;
+    return { wins: wins, total: total, rate: rate };
   }
 
   /**
@@ -139,8 +204,9 @@
    * @returns {number} 正确率（0~1）
    */
   function theoreticalRate(strategy, totalOptions, eliminateCount) {
-    var N = totalOptions || 4;
-    var K = eliminateCount == null ? 2 : eliminateCount;
+    var opts = resolveOptions(totalOptions, eliminateCount);
+    var N = opts.N;
+    var K = opts.K;
     var stay = 1 / N;
     var remaining = N - 1 - K; // 换选时可挑的候选数
     var sw = remaining > 0 ? (N - 1) / (N * remaining) : 0;
@@ -150,11 +216,38 @@
     return (stay + sw) / 2;
   }
 
+  /**
+   * 不看答案随机排除 K 个未选选项后的概率口径（均匀随机排除，与答案无关）。
+   * 观察到特定 K 个选项被划掉不会改变各选项是正确答案的概率：
+   *   - 已选选项正确率 = 1/N
+   *   - 每个仍可选的未选选项正确率 = 1/N
+   *   - 正确项已被误删的总概率 = K/N
+   * 若事后确认正确项没有被误删（条件概率），每个在场选项 = 1/(N-K)。
+   * @param {number} totalOptions 选项总数 N（默认 4）
+   * @param {number} eliminateCount 随机排除数量 K（默认 2）
+   * @returns {{ chosen: number, eachRemaining: number, deletedRisk: number, conditionedEachRemaining: number }}
+   */
+  function randomExclusionRates(totalOptions, eliminateCount) {
+    var opts = resolveOptions(totalOptions, eliminateCount);
+    var N = opts.N;
+    var K = opts.K;
+    var each = 1 / N;
+    var remainingCount = N - K;
+    return {
+      chosen: each,
+      eachRemaining: each,
+      deletedRisk: K / N,
+      conditionedEachRemaining: remainingCount > 0 ? 1 / remainingCount : 0
+    };
+  }
+
   var api = {
+    MAX_ROUNDS: MAX_ROUNDS,
     validateParams: validateParams,
     simulateOneRound: simulateOneRound,
     simulateBatch: simulateBatch,
-    theoreticalRate: theoreticalRate
+    theoreticalRate: theoreticalRate,
+    randomExclusionRates: randomExclusionRates
   };
 
   if (typeof module !== 'undefined' && module.exports) {

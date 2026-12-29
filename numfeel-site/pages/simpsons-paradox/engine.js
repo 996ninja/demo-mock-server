@@ -73,10 +73,12 @@ function overallRates() {
 function countFemaleAdvantage() {
   var rates = allDeptRates();
   var count = 0;
+  var maleCount = 0;
   rates.forEach(function (r) {
-    if (r.diff >= 0) count++;
+    if (r.diff > 0) count++;
+    else if (r.diff < 0) maleCount++;
   });
-  return { advantage: count, total: rates.length };
+  return { advantage: count, maleAdvantage: maleCount, ties: rates.length - count - maleCount, total: rates.length };
 }
 
 /**
@@ -98,18 +100,17 @@ function simulateEqualDistribution() {
     return d.femaleAdmit / d.femaleApply;
   });
 
-  // 如果女生按男生的比例分配
+  // 如果女生按男生的比例分配（用连续期望值计算，避免逐系四舍五入误差）
   var simAdmit = 0;
   maleDist.forEach(function (ratio, i) {
-    var simApply = Math.round(totalFemale * ratio);
-    simAdmit += Math.round(simApply * femaleRates[i]);
+    simAdmit += totalFemale * ratio * femaleRates[i];
   });
 
   return {
     originalRate: overall.femaleRate,
     simulatedRate: simAdmit / totalFemale,
     originalAdmit: overall.femaleAdmit,
-    simulatedAdmit: simAdmit,
+    simulatedAdmit: Math.round(simAdmit),
     totalApply: totalFemale,
   };
 }
@@ -125,11 +126,13 @@ function analyzeCustomData(depts) {
   var totalMA = 0, totalMAdm = 0, totalFA = 0, totalFAdm = 0;
   var deptResults = [];
   var femaleWins = 0;
+  var maleWins = 0;
 
   depts.forEach(function (d) {
     var mr = d.maleApply > 0 ? d.maleAdmit / d.maleApply : 0;
     var fr = d.femaleApply > 0 ? d.femaleAdmit / d.femaleApply : 0;
-    if (fr >= mr) femaleWins++;
+    if (fr > mr) femaleWins++;
+    else if (mr > fr) maleWins++;
     totalMA += d.maleApply;
     totalMAdm += d.maleAdmit;
     totalFA += d.femaleApply;
@@ -139,15 +142,19 @@ function analyzeCustomData(depts) {
 
   var overallMR = totalMA > 0 ? totalMAdm / totalMA : 0;
   var overallFR = totalFA > 0 ? totalFAdm / totalFA : 0;
+  var ties = depts.length - femaleWins - maleWins;
 
-  var isParadox = (overallFR < overallMR && femaleWins > depts.length / 2) ||
-                  (overallFR > overallMR && femaleWins < depts.length / 2);
+  // 多数分组的方向与合并后的方向相反，即视为辛普森反转（平局组不计入多数）
+  var isParadox = (overallFR < overallMR && femaleWins > maleWins) ||
+                  (overallFR > overallMR && maleWins > femaleWins);
 
   return {
     deptResults: deptResults,
     overallMaleRate: overallMR,
     overallFemaleRate: overallFR,
     femaleWins: femaleWins,
+    maleWins: maleWins,
+    ties: ties,
     isParadox: isParadox,
   };
 }
@@ -158,22 +165,29 @@ function analyzeCustomData(depts) {
  * @param {number} numDepts - 系数
  * @returns {object} { paradoxCount, trials, rate }
  */
-function monteCarloParadox(trials, numDepts) {
-  var n = trials || 1000;
-  var nd = numDepts || 6;
+function monteCarloParadox(trials, numDepts, rng) {
+  var rawTrials = Number(trials);
+  var rawDepts = Number(numDepts);
+  var n = Number.isFinite(rawTrials)
+    ? Math.min(20000, Math.max(1, Math.floor(rawTrials)))
+    : 1000;
+  var nd = Number.isFinite(rawDepts)
+    ? Math.min(20, Math.max(2, Math.floor(rawDepts)))
+    : 6;
+  var random = typeof rng === 'function' ? rng : Math.random;
   var paradoxCount = 0;
 
   for (var t = 0; t < n; t++) {
     var depts = [];
     for (var i = 0; i < nd; i++) {
       // 随机录取率 10%~90%
-      var baseRate = 0.1 + Math.random() * 0.8;
+      var baseRate = 0.1 + random() * 0.8;
       // 男女录取率接近（±5%）
-      var mRate = Math.max(0.01, Math.min(0.99, baseRate + (Math.random() - 0.5) * 0.1));
-      var fRate = Math.max(0.01, Math.min(0.99, baseRate + (Math.random() - 0.5) * 0.1));
+      var mRate = Math.max(0.01, Math.min(0.99, baseRate + (random() - 0.5) * 0.1));
+      var fRate = Math.max(0.01, Math.min(0.99, baseRate + (random() - 0.5) * 0.1));
       // 申请人数：制造不均匀分布（关键！）
-      var mApply = Math.floor(50 + Math.random() * 500);
-      var fApply = Math.floor(50 + Math.random() * 500);
+      var mApply = Math.floor(50 + random() * 500);
+      var fApply = Math.floor(50 + random() * 500);
       // 让高录取率的系男生申请多，低录取率的系女生申请多（模拟真实偏好）
       if (baseRate > 0.5) {
         mApply = Math.floor(mApply * 1.8);
