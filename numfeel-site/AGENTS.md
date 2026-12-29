@@ -176,7 +176,7 @@ NFTrack.trackOnce('session_start', { mode: 'standard' });          // 整个会�
 
 - 两条物料 + tab 切换，都在 `components/promo.js` 顶部的 `OFFERS`：
   `workbuddy`（AI 办公，`redirect=6871`）、`cloud`（云服务器/数据库等特惠，`redirect=2446`）。
-- 三个槽位：`rail`（详情页右侧 sticky 卡）、`inline`（详情页「继续探索」之后）、`band`（首页分类列表之前）。
+- 三个槽位：`rail`（详情页右侧 sticky 卡）、`inline`（详情页「继续探索」之后）、`band`（首页桌面端右下角 fixed 悬浮卡，不占布局宽度；<1280px 降级为页面底部内容流小卡）。
   三个槽位都渲染 tab；同页两张卡共用一个选择（`switchOffer()` 统一刷新）。
 - 默认展示哪条由 `CONTEXT`（slug → 物料 id）决定，读者切过之后以读者的选择为准（`localStorage: nf_promo_offer`）。
 - **文案一律用腾讯云给的原文，不要在代码里自己拟**（价格、产品名写错就是对不上账和对不上广告法）。
@@ -186,7 +186,7 @@ NFTrack.trackOnce('session_start', { mode: 'standard' });          // 整个会�
 - 投放链接带 `cps_key`，`buildHref()` 原样返回，**不要追加 `utm_*` 或重排参数**（会掉返佣归属）；
   归因走自家埋点 `promo_view` / `promo_click` / `promo_tab`（props：`promo` / `slot` / `offer` / `demo`）。
 - 全站撤掉：`CONFIG.enabled` 改成 `false`，不用删代码。
-- 改动后必须跑 `node components/promo.test.js`（120 条）。
+- 改动后必须跑 `node components/promo.test.js`（122 条）。
 
 ## Git 提交规范
 

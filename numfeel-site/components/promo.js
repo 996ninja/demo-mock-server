@@ -14,7 +14,8 @@
  * 三个槽位（slot）：
  *   rail   详情页右侧 sticky 侧栏第三张卡（≥1281px 可见，复用 .rail-card 样式）
  *   inline 详情页「继续探索」之后的横向赞助卡（全设备可见，可关闭，7 天内不再出现）
- *   band   首页「精选」行之后的横幅（全设备可见）
+ *   band   首页赞助位：桌面端（≥1280px）固定悬浮在右下角的竖版小卡（图上文下、可关闭），
+ *         不占布局宽度；窄屏（<1280px）自动降级为页面底部内容流小卡，不遮挡内容
  *
  * 曝光/点击/切 tab 都通过 window.NFTrack 上报（同时镜像 umami），用来算每个槽位、
  * 每条物料、每个 demo 的 CTR——收益数据靠它说话。
@@ -65,7 +66,7 @@
      * 手机端不显示创意图，品牌只剩这一行能看见，别删「腾讯云」。
      */
     kicker: '赞助 · 腾讯云 · 广告',
-    /** 关闭横卡后的免打扰天数 */
+    /** 关闭赞助卡（含首页 band / 详情 inline）后的免打扰天数 */
     dismissDays: 7,
     offers: OFFERS
   };
@@ -220,7 +221,7 @@
   }
 
   /**
-   * 该页该不该出某个槽位：首页只出 band，详情页出 rail + inline。
+   * 该页该不该出某个槽位：首页只出 band（关闭后 7 天不出），详情页出 rail + inline。
    * @param {string} slot 'rail' | 'inline' | 'band'
    * @param {{isHome:boolean, hasRail:boolean, dismissed:boolean}} ctx
    * @returns {boolean}
@@ -230,7 +231,7 @@
       return false;
     }
     if (slot === 'band') {
-      return !!ctx.isHome;
+      return !!ctx.isHome && !ctx.dismissed;
     }
     if (ctx.isHome) {
       return false;
@@ -505,7 +506,10 @@
     }
     img.addEventListener('error', function() {
       card.classList.add('nf-promo-noart');
-    }, {once: true});
+    });
+    img.addEventListener('load', function() {
+      card.classList.remove('nf-promo-noart');
+    });
   }
 
   function mountRail() {
@@ -564,7 +568,7 @@
       container.appendChild(card);
     }
 
-    bindClose(card);
+    bindClose(card, 'inline');
     bindArtFallback(card);
     bindTabs(card, 'inline');
     bindTrack(card, 'inline');
@@ -604,19 +608,25 @@
     if (!isHome || document.getElementById('nf-promo-band')) {
       return false;
     }
+    if (!shouldRender('band', {isHome: isHome, hasRail: false, dismissed: readDismiss()})) {
+      return false;
+    }
     var content = document.querySelector('.site-content') || document.body;
-    var gallery = content.querySelector('.home-gallery');
-    // 首页有 8 个分类、几百张卡片，页脚在 3 万像素之后，贴页脚等于没人看见。
-    // 所以默认插在「精选」行之后、分类列表之前（约第一屏末），页脚只做兜底。
-    var anchor = (gallery && gallery.querySelector('#categoriesContainer')) || content.querySelector('.footer');
+    // DOM 上放到页脚前：桌面端由 CSS 固定悬浮到右下角，完全不占文档流；
+    // 窄屏则自然成为页面底部的一张内容流小卡，不遮挡正文也不挤压布局。
+    var anchor = content.querySelector('.home-footer') ||
+                 content.querySelector('.footer') ||
+                 content.querySelector('.home-gallery');
 
     var card = document.createElement('aside');
-    card.className = 'nf-promo nf-promo-band';
+    card.className = 'nf-promo nf-promo-band nf-promo-side';
     card.id = 'nf-promo-band';
     card.setAttribute('aria-label', '赞助内容');
     card.setAttribute('data-nf-promo-card', 'band');
     card.appendChild(buildCardBody());
     card.appendChild(buildArt());
+    card.insertAdjacentHTML('beforeend',
+      '<button class="nf-promo-close" type="button" aria-label="关闭这条赞助内容">×</button>');
     applyOffer(card, currentResolved());
 
     if (anchor && anchor.parentNode) {
@@ -625,6 +635,7 @@
       content.appendChild(card);
     }
 
+    bindClose(card, 'band');
     bindArtFallback(card);
     bindTabs(card, 'band');
     bindTrack(card, 'band');
@@ -632,7 +643,7 @@
     return true;
   }
 
-  function bindClose(card) {
+  function bindClose(card, slot) {
     var btn = card.querySelector('.nf-promo-close');
     if (!btn) {
       return;
@@ -642,7 +653,7 @@
       event.stopPropagation();
       card.remove();
       writeDismiss();
-      track('promo_dismiss', 'inline', card.getAttribute('data-offer'));
+      track('promo_dismiss', slot || 'inline', card.getAttribute('data-offer'));
     });
   }
 

@@ -285,3 +285,239 @@ body.numfeel-shell.home-page .nf-promo-band {
     justify-content: center;
   }
 }
+
+/* ── 槽位 band（首页）：桌面固定悬浮小卡，窄屏页面底部内容流小卡 ─────
+ * 桌面端（≥1280px）固定在视口右下角，图上文下；宽度 216px，落在要求 200-240px 区间。
+ * 卡片脱离文档流、不给主内容让位，页面布局不被压缩。
+ * 窄屏（<1280px）取消固定定位，成为页面底部的一张内容流卡片，不遮挡正文。
+ * z-index 60 低于分享弹窗 2000 / toast 2100。
+ */
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side {
+  position: fixed;
+  top: auto;
+  right: 14px;
+  bottom: 24px;
+  left: auto;
+  z-index: 60;
+  width: 216px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 32px);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(228, 193, 124, 0.32);
+  background:
+    radial-gradient(circle at 88% 6%, rgba(228, 193, 124, 0.13), transparent 42%),
+    linear-gradient(165deg, rgba(20, 14, 32, 0.97), rgba(9, 7, 15, 0.98));
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(228, 193, 124, 0.06), inset 0 1px 0 rgba(255, 240, 200, 0.06);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  background-clip: padding-box;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-art {
+  order: -1;
+  width: 100%;
+  flex: 0 0 auto;
+  border: 0;
+  border-bottom: 1px solid rgba(228, 193, 124, 0.16);
+  border-radius: 0;
+  background: #0b0813;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-art:hover {
+  transform: none;
+  border-color: rgba(228, 193, 124, 0.16);
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-art img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-body {
+  padding: 12px 13px 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-kicker {
+  margin-bottom: 8px;
+  color: rgba(228, 193, 124, 0.56);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 10px;
+  border-color: rgba(228, 193, 124, 0.14);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-tab {
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 3px;
+  border-radius: 7px;
+  color: rgba(242, 234, 219, 0.64);
+  font-size: 10.5px;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-tab .ti {
+  font-size: 12px;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side h3 {
+  margin: 0 0 6px;
+  color: #f4ead7;
+  font-family: var(--nf-serif, "Noto Serif SC", "Songti SC", Georgia, serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-lines p {
+  margin: 0;
+  color: rgba(242, 234, 219, 0.62);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-cta {
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-close {
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(228, 193, 124, 0.28);
+  background: rgba(7, 5, 12, 0.74);
+  color: rgba(248, 228, 176, 0.82);
+  font-size: 15px;
+  backdrop-filter: blur(6px);
+}
+
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-close:hover {
+  color: #fff7e4;
+  background: rgba(20, 14, 32, 0.92);
+}
+
+/* 窄屏（<1280px）：取消悬浮，移到页面底部变成内容流紧凑小卡（图文左右排） */
+@media (max-width: 1279.98px) {
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: auto;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 26px 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    align-items: stretch;
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.30);
+    backdrop-filter: none;
+    overflow: hidden;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-body {
+    order: 0;
+    padding: 11px 12px 12px;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-kicker {
+    margin-bottom: 6px;
+    font-size: 9px;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-tabs {
+    display: flex;
+    width: auto;
+    margin-bottom: 8px;
+    padding: 2px;
+    border-radius: 999px;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-tab {
+    flex: 1 1 auto;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side h3 {
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-lines p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-cta {
+    width: auto;
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-art {
+    order: 1;
+    display: block;
+    height: 100%;
+    min-height: 108px;
+    border-bottom: 0;
+    border-left: 1px solid rgba(228, 193, 124, 0.14);
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-art img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
+  body.numfeel-shell.home-page .nf-promo-band.nf-promo-side .nf-promo-close {
+    top: 6px;
+    right: 6px;
+  }
+}
+
+/* 创意图加载失败（被拦截 / 404）：隐藏图区，文案占满整张卡，不留空黑图块或空列 */
+body.numfeel-shell .nf-promo.nf-promo-noart .nf-promo-art,
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side.nf-promo-noart .nf-promo-art {
+  display: none;
+}
+body.numfeel-shell.home-page .nf-promo-band.nf-promo-side.nf-promo-noart {
+  grid-template-columns: 1fr;
+}

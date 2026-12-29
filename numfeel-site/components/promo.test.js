@@ -117,7 +117,9 @@ assertEqual(promo.isDismissed(now - 8 * day, now, 7), false, '8 天前关闭 = �
 // ── shouldRender ───────────────────────────────────────────
 var homeCtx = { isHome: true, hasRail: true, dismissed: false };
 var detailCtx = { isHome: false, hasRail: true, dismissed: false };
-assertEqual(promo.shouldRender('band', homeCtx), true, '首页出 band');
+assertEqual(promo.shouldRender('band', homeCtx), true, '首页出 band（侧边小卡槽位）');
+assertEqual(promo.shouldRender('band', { isHome: true, hasRail: true, dismissed: true }), false, '首页关闭 band 后 7 天内不再出现');
+assertEqual(promo.shouldRender('band', { isHome: true, hasRail: false, dismissed: false }), true, '首页 band 不依赖侧栏是否存在');
 assertEqual(promo.shouldRender('rail', homeCtx), false, '首页不出侧栏卡（移动端会顶到首屏）');
 assertEqual(promo.shouldRender('inline', homeCtx), false, '首页不出 inline（由 band 承担）');
 assertEqual(promo.shouldRender('rail', detailCtx), true, '详情页出侧栏卡');

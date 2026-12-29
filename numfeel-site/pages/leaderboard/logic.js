@@ -88,11 +88,120 @@ function formatViews(views) {
   return String(n);
 }
 
+/** localStorage 缓存键：保存上一次成功拉取的榜单数据与时间戳。 */
+var LEADERBOARD_CACHE_KEY = 'nf_leaderboard_cache_v1';
+
+/**
+ * 校验后端 /leaderboard 的 data 结构是否完整（兼容空数组，四个口径都要是数组）。
+ *
+ * @param {*} data 待校验对象
+ * @returns {boolean} 结构是否可用
+ */
+function isValidLeaderboardData(data) {
+  return !!data && typeof data === 'object' &&
+    Array.isArray(data.last24Hours) &&
+    Array.isArray(data.last7Days) &&
+    Array.isArray(data.last30Days) &&
+    Array.isArray(data.allTime);
+}
+
+/**
+ * 判断响应是否包含可用数据（updatedAt>0 或至少有一个榜单条目）。
+ * 后端冷启动失败时会返回 updatedAt=0 的空榜单结构，前端据此保留旧缓存。
+ *
+ * @param {*} data 后端返回的 data
+ * @returns {boolean}
+ */
+function isUsableLeaderboardData(data) {
+  if (!isValidLeaderboardData(data)) return false;
+  if (Number(data.updatedAt) > 0) return true;
+  return data.last24Hours.length > 0 || data.last7Days.length > 0 ||
+    data.last30Days.length > 0 || data.allTime.length > 0;
+}
+
+/**
+ * 序列化缓存对象（带本地保存时间戳）。
+ *
+ * @param {Object} data 后端 data
+ * @param {number} [savedAt] 保存时间戳（毫秒）
+ * @returns {string} JSON 字符串
+ */
+function serializeCache(data, savedAt) {
+  var stamp = Number(savedAt);
+  return JSON.stringify({
+    savedAt: isFinite(stamp) && stamp > 0 ? stamp : Date.now(),
+    data: data
+  });
+}
+
+/**
+ * 解析并校验 localStorage 里的榜单缓存；坏 JSON / 缺字段返回 null。
+ *
+ * @param {string|null} raw localStorage 原始字符串
+ * @returns {{savedAt:number, data:Object}|null}
+ */
+function parseCache(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  var parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object') return null;
+  var savedAt = Number(parsed.savedAt);
+  if (!isFinite(savedAt) || savedAt <= 0) return null;
+  if (!isValidLeaderboardData(parsed.data)) return null;
+  return { savedAt: savedAt, data: parsed.data };
+}
+
+/**
+ * 取得用于展示的数据时间：优先后端 updatedAt，其次本地缓存保存时间。
+ *
+ * @param {Object} data 榜单 data
+ * @param {number} [cacheSavedAt] 本地缓存时间戳
+ * @returns {number} 毫秒时间戳，未知返回 0
+ */
+function dataTime(data, cacheSavedAt) {
+  var updatedAt = data && Number(data.updatedAt);
+  if (isFinite(updatedAt) && updatedAt > 0) return updatedAt;
+  var saved = Number(cacheSavedAt);
+  return isFinite(saved) && saved > 0 ? saved : 0;
+}
+
+/**
+ * 把加载错误类型转成用户可读文案。
+ *
+ * @param {string} kind 'timeout' | 'network' | 'empty' | 'demos'
+ * @param {number} [timeoutMs=8000] 请求超时毫秒数
+ * @returns {string}
+ */
+function describeLoadError(kind, timeoutMs) {
+  var seconds = Math.round((Number(timeoutMs) || 8000) / 1000);
+  if (kind === 'timeout') {
+    return '排行榜请求超时（' + seconds + ' 秒），接口暂时没有响应。';
+  }
+  if (kind === 'empty') {
+    return '排行榜数据暂时不可用，后端还没有拉到最新统计。';
+  }
+  if (kind === 'demos') {
+    return '实验目录数据加载失败，无法匹配排行榜条目。';
+  }
+  return '排行榜暂时加载失败，请检查网络后重试。';
+}
+
 var LeaderboardLogic = {
+  LEADERBOARD_CACHE_KEY: LEADERBOARD_CACHE_KEY,
   normalizeKey: normalizeKey,
   buildDemoIndex: buildDemoIndex,
   enrichLeaderboard: enrichLeaderboard,
-  formatViews: formatViews
+  formatViews: formatViews,
+  isValidLeaderboardData: isValidLeaderboardData,
+  isUsableLeaderboardData: isUsableLeaderboardData,
+  serializeCache: serializeCache,
+  parseCache: parseCache,
+  dataTime: dataTime,
+  describeLoadError: describeLoadError
 };
 
 if (typeof window !== 'undefined') {

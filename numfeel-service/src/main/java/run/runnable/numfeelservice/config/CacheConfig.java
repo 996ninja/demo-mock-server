@@ -33,13 +33,6 @@ public class CacheConfig {
                 .maximumSize(500)
                 .expireAfterWrite(5, TimeUnit.MINUTES));
 
-        // 排行榜：1 条、1 小时
-        cacheManager.registerCustomCache("leaderboard",
-                Caffeine.newBuilder()
-                        .maximumSize(1)
-                        .expireAfterWrite(1, TimeUnit.HOURS)
-                        .buildAsync());
-
         // 词云：1 条、1 小时
         cacheManager.registerCustomCache("wordCloud",
                 Caffeine.newBuilder()
