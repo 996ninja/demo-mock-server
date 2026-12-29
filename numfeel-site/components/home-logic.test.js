@@ -62,6 +62,52 @@ var stats = logic.countStats(demos, categories);
 assertEqual(stats.total, 251, '统计总数 251');
 assertEqual(stats.categoryCount, 8, '统计主题数 8');
 
+// ── 首页精选三张与专属封面 ──────────────────────────────
+assertEqual(logic.FEATURED_SLUGS.join(','), 'wealth-button-paradox,invisible-watermark,dithering', '静态精选三张为历史总榜前三');
+var featured = logic.getFeaturedDemos(demos);
+assertEqual(featured.length, 3, '精选卡组取到三张卡');
+assertEqual(featured.map(function(d) { return d.slug; }).join(','), logic.FEATURED_SLUGS.join(','), '精选卡组顺序与 slug 名单一致');
+var featuredCenterA = logic.pickFeaturedCenter(demos, '2026-12-29');
+var featuredCenterB = logic.pickFeaturedCenter(demos, '2026-12-29');
+assert(featuredCenterA && featuredCenterA.slug, '按日期选出的精选中央卡存在');
+assertEqual(featuredCenterA.slug, featuredCenterB.slug, '同一天精选中央卡确定性一致');
+assert(logic.FEATURED_SLUGS.indexOf(featuredCenterA.slug) !== -1, '精选中央卡来自精选三张');
+var featuredCenters = new Set();
+for (var fday = 1; fday <= 15; fday++) {
+  var fpick = logic.pickFeaturedCenter(demos, '2026-12-' + String(fday).padStart(2, '0'));
+  featuredCenters.add(fpick.slug);
+}
+assert(featuredCenters.size >= 2, '不同日期会在精选三张之间轮换');
+var fNeighborsA = logic.getFeaturedNeighbors(demos, 'wealth-button-paradox');
+assertEqual(fNeighborsA.left.length, 1, '精选左侧 peek 一张');
+assertEqual(fNeighborsA.right.length, 1, '精选右侧 peek 一张');
+assertEqual(fNeighborsA.left[0].slug, 'dithering', '精选循环左邻回到最后一张');
+assertEqual(fNeighborsA.right[0].slug, 'invisible-watermark', '精选右邻是第二张');
+var fNeighborsB = logic.getFeaturedNeighbors(demos, 'invisible-watermark');
+assertEqual(fNeighborsB.left[0].slug, 'wealth-button-paradox', '第二张左邻是第一张');
+assertEqual(fNeighborsB.right[0].slug, 'dithering', '第二张右邻是第三张');
+var fNeighborsC = logic.getFeaturedNeighbors(demos, 'dithering');
+assertEqual(fNeighborsC.left[0].slug, 'invisible-watermark', '第三张左邻是第二张');
+assertEqual(fNeighborsC.right[0].slug, 'wealth-button-paradox', '第三张右邻循环回第一张');
+assertEqual(logic.getFeaturedDemos([], logic.FEATURED_SLUGS).length, 0, '空卡池精选返回空数组');
+assertEqual(logic.getFeaturedNeighbors(demos, 'not-exist').left.length, 0, '非精选卡没有精选循环邻卡');
+var coverSlugs = [
+  'wealth-button-paradox',
+  'invisible-watermark',
+  'dithering',
+  'right-hand-maze',
+  'monty-hall-simulator',
+  'switch-answer-probability'
+];
+coverSlugs.forEach(function(slug) {
+  var cover = logic.getDemoCover(slug);
+  assert(!!cover && cover.src === 'images/demo-covers/' + slug + '.webp', '专属封面按 slug 匹配：' + slug);
+  assert(!!cover && fs.existsSync(path.join(__dirname, '..', cover.src)), '专属封面文件存在：' + slug);
+});
+assertEqual(logic.getDemoCover('browser-fingerprint'), null, '无专属封面的 demo 回退为 null');
+assertEqual(logic.getDemoCover(''), null, '空 slug 封面查询容错');
+assertEqual(logic.getDemoCover('toString'), null, '不命中原型链属性');
+
 // ── 日期 key 与今日推荐 ──────────────────────────────────
 assertEqual(logic.dateKey(new Date('2026-12-26T16:30:00Z')), '2026-12-27', 'dateKey 按 Asia/Shanghai 跨日计算');
 var dailyA = logic.pickDailyRecommendation(demos, '2026-12-27');

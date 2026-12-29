@@ -3,6 +3,8 @@
   var API_BASE = 'https://numfeel-api.996.ninja';
   var DEMOS_URL = '../../data/demos.json';
   var PREFIX = '../../'; // 榜单页在 pages/leaderboard/ 下，回到站点根
+  var REQUEST_TIMEOUT_MS = 8000;
+  var L = window.LeaderboardLogic;
 
   var RANGE_HINTS = {
     last24Hours: '最近 24 小时内最活跃的实验，谁正在被疯传一目了然。',
@@ -12,9 +14,14 @@
   };
 
   var state = {
-    data: null,      // 后端返回的 {last24Hours, last7Days, last30Days, allTime, updatedAt}
-    demoIndex: {},   // path -> demo 元信息
-    range: 'last24Hours'
+    data: null,        // 后端返回的 {last24Hours, last7Days, last30Days, allTime, updatedAt}
+    demoIndex: {},     // path -> demo 元信息
+    demoReady: false,
+    range: 'last24Hours',
+    fromCache: false,
+    cacheSavedAt: 0,
+    loading: false,
+    error: null
   };
 
   // ── 行为埋点（NFTrack，见 components/track.js）──
@@ -33,30 +40,140 @@
 
   function boot() {
     bindTabs();
-    Promise.all([loadDemos(), loadLeaderboard()])
-      .then(function(results) {
-        state.demoIndex = window.LeaderboardLogic.buildDemoIndex(results[0]);
-        state.data = results[1];
+    bindRetry();
+
+    var cached = readCache();
+    var demosPromise = loadDemos();
+    var networkPromise = requestLeaderboard();
+    state.loading = true;
+
+    demosPromise.then(function(demosJson) {
+      state.demoIndex = L.buildDemoIndex(demosJson);
+      state.demoReady = true;
+      if (cached && !state.data) {
+        state.data = cached.data;
+        state.fromCache = true;
+        state.cacheSavedAt = cached.savedAt;
+      }
+      render();
+    }).catch(function() {
+      state.demoReady = true;
+      if (!state.data) {
+        state.error = state.error || { kind: 'demos' };
         render();
-        nfTrack('leaderboard_load', { ok: 1 });
-      })
-      .catch(function() {
-        nfTrack('leaderboard_load', { ok: 0 });
-        showError();
-      });
+      }
+    });
+
+    networkPromise.then(handleNetworkSuccess, handleNetworkFailure);
   }
 
   function loadDemos() {
-    return fetch(DEMOS_URL).then(function(r) { return r.json(); });
+    return fetch(DEMOS_URL).then(function(r) {
+      if (!r.ok) throw new Error('demos http error');
+      return r.json();
+    });
   }
 
-  function loadLeaderboard() {
-    return fetch(API_BASE + '/leaderboard')
-      .then(function(r) { return r.json(); })
-      .then(function(body) {
-        if (body && body.status === 200 && body.data) return body.data;
-        throw new Error('bad response');
-      });
+  /**
+   * 带 8 秒 AbortController 超时的 /leaderboard 请求。
+   * @returns {Promise<Object>} 后端 data
+   */
+  function requestLeaderboard() {
+    return new Promise(function(resolve, reject) {
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var settled = false;
+      var timer = window.setTimeout(function() {
+        if (settled) return;
+        settled = true;
+        if (controller) {
+          try { controller.abort(); } catch (e) {}
+        }
+        reject({ kind: 'timeout' });
+      }, REQUEST_TIMEOUT_MS);
+
+      var options = { cache: 'no-store' };
+      if (controller) options.signal = controller.signal;
+
+      fetch(API_BASE + '/leaderboard', options)
+        .then(function(r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.json();
+        })
+        .then(function(body) {
+          if (settled) return;
+          if (!body || body.status !== 200 || !body.data) {
+            throw new Error('bad response');
+          }
+          if (!L.isValidLeaderboardData(body.data)) {
+            throw new Error('bad data shape');
+          }
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(body.data);
+        })
+        .catch(function(err) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          var kind = err && err.name === 'AbortError' ? 'timeout' : 'network';
+          reject({ kind: kind, cause: err });
+        });
+    });
+  }
+
+  function handleNetworkSuccess(data) {
+    state.loading = false;
+    if (!L.isUsableLeaderboardData(data)) {
+      handleNetworkFailure({ kind: 'empty' });
+      return;
+    }
+    state.error = null;
+    state.data = data;
+    state.fromCache = false;
+    state.cacheSavedAt = 0;
+    saveCache(data);
+    if (state.demoReady) render();
+    nfTrack('leaderboard_load', { ok: 1 });
+  }
+
+  function handleNetworkFailure(err) {
+    state.loading = false;
+    state.error = err || { kind: 'network' };
+    if (state.demoReady) render();
+    else if (!state.data) render();
+    nfTrack('leaderboard_load', { ok: 0 });
+  }
+
+  function retry() {
+    if (state.loading) return;
+    state.loading = true;
+    state.error = null;
+    if (!state.data) {
+      render();
+    } else {
+      updateTimestamp();
+      updateNotice();
+    }
+    requestLeaderboard().then(handleNetworkSuccess, handleNetworkFailure);
+  }
+
+  function readCache() {
+    try {
+      return L.parseCache(window.localStorage.getItem(L.LEADERBOARD_CACHE_KEY));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCache(data) {
+    try {
+      window.localStorage.setItem(
+        L.LEADERBOARD_CACHE_KEY,
+        L.serializeCache(data, Date.now())
+      );
+    } catch (e) {
+      // localStorage 不可用时静默降级，本次会话仍能正常展示
+    }
   }
 
   function bindTabs() {
@@ -76,25 +193,61 @@
     });
   }
 
+  function bindRetry() {
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest ? e.target.closest('[data-retry]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      retry();
+    });
+  }
+
+  function loadingHtml() {
+    return '<div class="board-loading">' +
+      '<i class="ti ti-loader-2"></i> 正在加载排行榜…</div>';
+  }
+
+  function errorHtml(message) {
+    return '<div class="board-error" role="alert">' +
+      '<i class="ti ti-cloud-off"></i>' +
+      '<strong>排行榜暂时加载失败</strong>' +
+      '<p>' + escapeHtml(message) + '</p>' +
+      '<button type="button" class="board-retry-btn" data-retry>重试</button>' +
+      '</div>';
+  }
+
   function render() {
     var hint = document.getElementById('rangeHint');
     if (hint) hint.textContent = RANGE_HINTS[state.range] || '';
 
     var board = document.getElementById('board');
-    if (!board || !state.data) return;
+    if (!board) return;
+
+    if (!state.data) {
+      if (state.error) {
+        board.innerHTML = errorHtml(L.describeLoadError(state.error.kind, REQUEST_TIMEOUT_MS));
+      } else {
+        board.innerHTML = loadingHtml();
+      }
+      updateTimestamp();
+      updateNotice();
+      return;
+    }
 
     var entries = state.data[state.range] || [];
-    var list = window.LeaderboardLogic.enrichLeaderboard(entries, state.demoIndex);
+    var list = L.enrichLeaderboard(entries, state.demoIndex);
 
     if (list.length === 0) {
       board.innerHTML = '<div class="board-empty">' +
         '<i class="ti ti-mood-empty"></i> 暂时还没有足够的数据，过一会儿再来看看。</div>';
       updateTimestamp();
+      updateNotice();
       return;
     }
 
     board.innerHTML = list.map(renderRow).join('');
     updateTimestamp();
+    updateNotice();
   }
 
   function renderRow(item) {
@@ -107,7 +260,7 @@
           <span class="board-title">' + escapeHtml(item.title) + '</span>\
           <span class="board-cat">' + escapeHtml(item.catName) + '</span>\
         </span>\
-        <span class="board-views">' + window.LeaderboardLogic.formatViews(item.views) + '\
+        <span class="board-views">' + L.formatViews(item.views) + '\
           <small>次访问</small>\
         </span>\
         <i class="ti ti-chevron-right board-arrow"></i>\
@@ -117,26 +270,53 @@
   function updateTimestamp() {
     var el = document.getElementById('boardUpdated');
     if (!el) return;
-    if (state.data && state.data.updatedAt) {
-      var d = new Date(state.data.updatedAt);
-      el.textContent = '数据更新于 ' + formatTime(d) + '（每小时刷新一次）';
-    } else {
+    if (!state.data) {
       el.textContent = '';
+      return;
     }
+    var ts = L.dataTime(state.data, state.cacheSavedAt);
+    if (!ts) {
+      el.textContent = state.fromCache ? '当前显示本地缓存数据' : '';
+      return;
+    }
+    var suffix = state.fromCache
+      ? (state.error ? '（缓存数据 · 刷新失败）' : '（缓存数据）')
+      : '（约每 10 分钟刷新一次）';
+    el.textContent = '数据时间：' + formatTime(new Date(ts)) + suffix;
+  }
+
+  function updateNotice() {
+    var notice = document.getElementById('boardNotice');
+    if (!notice) return;
+    if (!state.data) {
+      notice.hidden = true;
+      notice.innerHTML = '';
+      return;
+    }
+    if (state.error) {
+      notice.className = 'board-notice is-error';
+      notice.innerHTML = '<i class="ti ti-alert-triangle"></i>' +
+        '<span>刷新失败：' + escapeHtml(L.describeLoadError(state.error.kind, REQUEST_TIMEOUT_MS)) +
+        ' 当前显示本地缓存数据。</span>' +
+        '<button type="button" class="board-retry-btn is-inline" data-retry>重试</button>';
+      notice.hidden = false;
+      return;
+    }
+    if (state.fromCache && state.loading) {
+      notice.className = 'board-notice is-info';
+      notice.innerHTML = '<i class="ti ti-loader-2"></i>' +
+        '<span>已先显示本地缓存，正在后台刷新最新榜单…</span>';
+      notice.hidden = false;
+      return;
+    }
+    notice.hidden = true;
+    notice.innerHTML = '';
   }
 
   function formatTime(d) {
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-
-  function showError() {
-    var board = document.getElementById('board');
-    if (board) {
-      board.innerHTML = '<div class="board-empty">' +
-        '<i class="ti ti-cloud-off"></i> 排行榜暂时加载失败，请稍后刷新重试。</div>';
-    }
   }
 
   function escapeHtml(s) {

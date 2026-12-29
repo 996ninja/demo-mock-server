@@ -48,7 +48,8 @@
     played: [],
     playedSet: {},
     central: null,
-    deckMode: 'daily',
+    deckMode: 'featured',
+    featuredSlugs: L.FEATURED_SLUGS.slice(),
     category: 'all',
     query: '',
     sortMode: 'default',
@@ -106,6 +107,56 @@
   function artForCategory(categoryId) {
     var name = CATEGORY_ART[categoryId];
     return name ? 'images/home-cards/' + name + '.webp' : null;
+  }
+
+  /**
+   * 卡面主视觉：有专属封面的 demo 一律用专属封面，否则回退分类主题图。
+   * @param {Object} demo 扁平化 demo
+   * @returns {{src:string, position:string}|null}
+   */
+  function artForDemo(demo) {
+    if (!demo) {
+      return null;
+    }
+    var cover = L.getDemoCover(demo.slug);
+    if (cover) {
+      return { src: cover.src, position: cover.cardPosition };
+    }
+    var categoryArt = artForCategory(demo.categoryId);
+    return categoryArt ? { src: categoryArt, position: '' } : null;
+  }
+
+  /**
+   * 当前是否为「历史总榜精选」模式。
+   * @returns {boolean}
+   */
+  function isFeaturedMode() {
+    return state.deckMode === 'featured';
+  }
+
+  /**
+   * 该 demo 是否属于当前精选三张。
+   * @param {string} slug demo slug
+   * @returns {boolean}
+   */
+  function isFeaturedSlug(slug) {
+    return state.featuredSlugs.indexOf(slug) !== -1;
+  }
+
+  /**
+   * 当前卡组的相邻卡：精选模式在精选三张里循环，其余模式沿用相邻推荐。
+   * @param {Object} demo 当前中央卡
+   * @param {number} [count=2] 非精选模式每侧数量
+   * @returns {{left:Array<Object>, right:Array<Object>}}
+   */
+  function getDeckNeighbors(demo, count) {
+    if (!demo) {
+      return { left: [], right: [] };
+    }
+    if (isFeaturedMode() && isFeaturedSlug(demo.slug)) {
+      return L.getFeaturedNeighbors(state.demos, demo.slug, state.featuredSlugs);
+    }
+    return L.getNeighborRecommendations(state.demos, demo.slug, count);
   }
 
   function categoryName(categoryId) {
@@ -196,61 +247,76 @@
 
   function centerCardHtml(demo, animClass) {
     var played = !!state.playedSet[demo.slug];
-    var art = artForCategory(demo.categoryId);
+    var art = artForDemo(demo);
     var themeClass = demo.categoryId ? ' theme-' + esc(demo.categoryId) : '';
+    var featuredBadge = isFeaturedSlug(demo.slug)
+      ? '<span class="home-card-featured-badge"><i class="ti ti-star-filled" aria-hidden="true"></i>精选</span>'
+      : '';
     return '' +
       '<div class="home-deck-center">' +
         '<article class="home-card home-card--center rarity-' + esc(demo.rarity) + themeClass + (animClass ? ' ' + animClass : '') + '" data-central-slug="' + esc(demo.slug) + '" data-rarity="' + esc(demo.rarity) + '">' +
-          (art
-            ? '<div class="home-card-art-wrap" aria-hidden="true">' +
-                '<img class="home-card-art" src="' + esc(art) + '" alt="" draggable="false" decoding="async" loading="eager">' +
-              '</div>' +
-              '<div class="home-card-scrim" aria-hidden="true"></div>'
-            : '') +
-          '<div class="home-card-top">' +
-            '<span class="home-rarity rarity-' + esc(demo.rarity) + '" title="卡牌稀有度">' +
-              '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
-            '</span>' +
-            '<span class="home-card-no">NO.' + String(demo.orderIndex + 1).padStart(3, '0') + '</span>' +
+          '<div class="home-card-media">' +
+            (art
+              ? '<img class="home-card-art" src="' + esc(art.src) + '" alt="" draggable="false" decoding="async" loading="eager"' +
+                  (art.position ? ' style="--art-pos:' + esc(art.position) + '"' : '') + '>' +
+                '<div class="home-card-scrim" aria-hidden="true"></div>'
+              : '<div class="home-card-fallback" aria-hidden="true"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></div>') +
+            '<div class="home-card-top">' +
+              '<span class="home-rarity rarity-' + esc(demo.rarity) + '" title="卡牌稀有度">' +
+                '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
+              '</span>' +
+              '<span class="home-card-badges">' + featuredBadge +
+                '<span class="home-card-no">NO.' + String(demo.orderIndex + 1).padStart(3, '0') + '</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="home-card-cat">' +
+              '<i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' +
+              '<span>' + esc(demo.categoryName) + '</span>' +
+              (played ? '<span class="home-card-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="home-card-cat">' +
-            '<i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' +
-            '<span>' + esc(demo.categoryName) + '</span>' +
-            (played ? '<span class="home-card-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
+          '<div class="home-card-body">' +
+            '<h3 class="home-card-title">' + esc(demo.title) + '</h3>' +
+            '<p class="home-card-desc">' + esc(demo.desc) + '</p>' +
+            '<div class="home-card-meta">' +
+              '<span><i class="ti ti-player-play" aria-hidden="true"></i>交互实验</span>' +
+              '<span><i class="ti ti-clock" aria-hidden="true"></i>即点即玩</span>' +
+            '</div>' +
+            '<a class="home-card-cta" href="' + esc(demo.href) + '" data-demo-slug="' + esc(demo.slug) + '">' +
+              '<span>开始实验</span>' +
+              '<i class="ti ti-arrow-right" aria-hidden="true"></i>' +
+            '</a>' +
           '</div>' +
-          '<div class="home-card-art-space" aria-hidden="true">' +
-            (art ? '' : '<div class="home-card-emblem"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></div>') +
-          '</div>' +
-          '<h3 class="home-card-title">' + esc(demo.title) + '</h3>' +
-          '<p class="home-card-desc">' + esc(demo.desc) + '</p>' +
-          '<div class="home-card-meta">' +
-            '<span><i class="ti ti-player-play" aria-hidden="true"></i>交互实验</span>' +
-            '<span><i class="ti ti-clock" aria-hidden="true"></i>即点即玩</span>' +
-          '</div>' +
-          '<a class="home-card-cta" href="' + esc(demo.href) + '" data-demo-slug="' + esc(demo.slug) + '">' +
-            '<span>开始实验</span>' +
-            '<i class="ti ti-arrow-right" aria-hidden="true"></i>' +
-          '</a>' +
         '</article>' +
       '</div>';
   }
 
   function peekCardHtml(demo, side, index) {
     var disabled = state.busy ? ' disabled' : '';
-    var art = artForCategory(demo.categoryId);
+    var art = artForDemo(demo);
     var themeClass = demo.categoryId ? ' theme-' + esc(demo.categoryId) : '';
+    var featuredBadge = isFeaturedSlug(demo.slug)
+      ? '<span class="home-peek-featured"><i class="ti ti-star-filled" aria-hidden="true"></i>精选</span>'
+      : '';
     return '' +
       '<button type="button" class="home-peek home-peek--' + side + '-' + index + ' rarity-' + esc(demo.rarity) + themeClass + '"' +
         ' data-peek-slug="' + esc(demo.slug) + '"' +
-        ' aria-label="切换到推荐实验：' + esc(demo.title) + '"' + disabled + '>' +
+        ' aria-label="切换到实验：' + esc(demo.title) + '"' + disabled + '>' +
         (art
-          ? '<img class="home-peek-art" src="' + esc(art) + '" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy">'
+          ? '<img class="home-peek-art" src="' + esc(art.src) + '" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy"' +
+              (art.position ? ' style="--art-pos:' + esc(art.position) + '"' : '') + '>'
           : '<span class="home-peek-glyph" aria-hidden="true"><i class="ti ti-sparkles"></i></span>') +
-        '<span class="home-peek-rarity rarity-' + esc(demo.rarity) + '">' +
-          '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
+        '<span class="home-peek-scrim" aria-hidden="true"></span>' +
+        '<span class="home-peek-top">' +
+          '<span class="home-peek-rarity rarity-' + esc(demo.rarity) + '">' +
+            '<i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) +
+          '</span>' +
+          featuredBadge +
         '</span>' +
-        '<span class="home-peek-title">' + esc(demo.title) + '</span>' +
-        '<span class="home-peek-cat"><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+        '<span class="home-peek-body">' +
+          '<span class="home-peek-title">' + esc(demo.title) + '</span>' +
+          '<span class="home-peek-cat"><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+        '</span>' +
       '</button>';
   }
 
@@ -304,7 +370,7 @@
       return;
     }
     var focusInfo = opts.focusInfo !== undefined ? opts.focusInfo : captureDeckFocus();
-    var neighbors = L.getNeighborRecommendations(state.demos, demo.slug, 2);
+    var neighbors = getDeckNeighbors(demo, 2);
     var animMap = {
       deal: 'is-dealt',
       switch: 'is-switching',
@@ -318,7 +384,7 @@
         ? '本次抽中的实验'
         : state.deckMode === 'peek'
           ? '相邻推荐实验'
-          : '今日推荐实验';
+          : '历史总榜精选';
     }
 
     var peeks = [];
@@ -331,11 +397,19 @@
     resetDeckDragVisual();
     els.deck.innerHTML = centerCardHtml(demo, animClass) + peeks.join('');
     els.deck.setAttribute('data-central-slug', demo.slug);
+    updateDeckModeUi();
 
     if (opts.focusCta || (focusInfo && focusInfo.type === 'peek')) {
       focusDeckTarget({ type: 'cta' });
     } else if (focusInfo) {
       focusDeckTarget(focusInfo);
+    }
+  }
+
+  function updateDeckModeUi() {
+    if (els.featuredBack) {
+      els.featuredBack.hidden = isFeaturedMode();
+      els.featuredBack.disabled = state.busy || !state.ready;
     }
   }
 
@@ -351,13 +425,14 @@
     if (els.drawBtn) {
       els.drawBtn.disabled = !!busy || !state.ready;
     }
+    updateDeckModeUi();
   }
 
   function announceDeckResult() {
     if (!state.central) {
       return;
     }
-    var prefix = state.deckMode === 'draw' ? '抽到了：' : state.deckMode === 'peek' ? '已切换到：' : '今日推荐：';
+    var prefix = state.deckMode === 'draw' ? '抽到了：' : state.deckMode === 'peek' ? '已切换到：' : '历史总榜精选：';
     setStatus(prefix + state.central.title);
   }
 
@@ -399,6 +474,30 @@
     }, 400);
   }
 
+  function returnToFeatured() {
+    if (state.busy || !state.ready) {
+      return;
+    }
+    var next = L.pickFeaturedCenter(state.demos, new Date(), state.featuredSlugs) ||
+      L.getFeaturedDemos(state.demos, state.featuredSlugs)[0];
+    if (!next) {
+      return;
+    }
+    state.central = next;
+    state.deckMode = 'featured';
+    if (prefersReducedMotion()) {
+      renderDeck();
+      announceDeckResult();
+      return;
+    }
+    renderDeck({ animate: 'switch' });
+    setDeckBusy(true);
+    announceDeckResult();
+    window.setTimeout(function() {
+      setDeckBusy(false);
+    }, 440);
+  }
+
   function switchCentral(slug, options) {
     var opts = options || {};
     if (state.busy || !state.ready) {
@@ -410,9 +509,10 @@
     }
     var focusInfo = opts.focusInfo !== undefined ? opts.focusInfo : captureDeckFocus();
     var direction = opts.direction || '';
+    var nextMode = (state.deckMode === 'featured' && isFeaturedSlug(next.slug)) ? 'featured' : 'peek';
     if (prefersReducedMotion()) {
       state.central = next;
-      state.deckMode = 'peek';
+      state.deckMode = nextMode;
       renderDeck({
         focusInfo: focusInfo,
         focusCta: opts.focusCta === true || !!(focusInfo && focusInfo.type === 'peek')
@@ -421,7 +521,7 @@
       return true;
     }
     state.central = next;
-    state.deckMode = 'peek';
+    state.deckMode = nextMode;
     var animate = direction === 'next' ? 'slide-next' : direction === 'prev' ? 'slide-prev' : 'switch';
     renderDeck({
       animate: animate,
@@ -440,7 +540,7 @@
     if (state.busy || !state.ready || !state.central) {
       return false;
     }
-    var neighbors = L.getNeighborRecommendations(state.demos, state.central.slug, 1);
+    var neighbors = getDeckNeighbors(state.central, 1);
     var target = direction === 'prev' ? neighbors.left[0] : neighbors.right[0];
     if (!target) {
       return false;
@@ -590,7 +690,7 @@
     swipe.lastX = event.clientX;
     swipe.lastY = event.clientY;
     swipe.samples = [{ x: event.clientX, t: pointerNow() }];
-    swipe.neighbors = L.getNeighborRecommendations(state.demos, state.central.slug, 1);
+    swipe.neighbors = getDeckNeighbors(state.central, 1);
     var card = els.deck.querySelector('.home-card--center');
     swipe.cardWidth = card ? Math.max(1, card.getBoundingClientRect().width) : 300;
   }
@@ -901,23 +1001,33 @@
 
   function directoryCardHtml(demo, query) {
     var played = !!state.playedSet[demo.slug];
+    var cover = L.getDemoCover(demo.slug);
+    var coverHtml = cover
+      ? '<div class="home-dir-cover">' +
+          '<img src="' + esc(cover.src) + '" alt="" loading="eager" decoding="async"' +
+            (cover.catalogPosition ? ' style="--cover-pos:' + esc(cover.catalogPosition) + '"' : '') + '>' +
+        '</div>'
+      : '';
     return '' +
-      '<a class="home-dir-card rarity-' + esc(demo.rarity) + (played ? ' is-played' : '') + '"' +
+      '<a class="home-dir-card rarity-' + esc(demo.rarity) + (played ? ' is-played' : '') + (cover ? ' has-cover' : '') + '"' +
         ' href="' + esc(demo.href) + '"' +
         ' data-dir-slug="' + esc(demo.slug) + '"' +
         ' data-demo-slug="' + esc(demo.slug) + '"' +
         ' data-category="' + esc(demo.categoryId) + '"' +
         ' data-rarity="' + esc(demo.rarity) + '">' +
-        '<div class="home-dir-top">' +
-          '<span class="home-rarity rarity-' + esc(demo.rarity) + '"><i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) + '</span>' +
-          (played ? '<span class="home-dir-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
-        '</div>' +
-        '<span class="home-dir-icon" aria-hidden="true"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></span>' +
-        '<h4 class="home-dir-title">' + highlightText(demo.title, query) + '</h4>' +
-        '<p class="home-dir-desc">' + highlightText(demo.desc, query) + '</p>' +
-        '<div class="home-dir-meta">' +
-          '<span><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
-          '<span class="home-dir-go" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>' +
+        coverHtml +
+        '<div class="home-dir-body">' +
+          '<div class="home-dir-top">' +
+            '<span class="home-rarity rarity-' + esc(demo.rarity) + '"><i class="ti ' + rarityIcon(demo.rarity) + '" aria-hidden="true"></i>' + esc(demo.rarity) + '</span>' +
+            (played ? '<span class="home-dir-played"><i class="ti ti-check" aria-hidden="true"></i>已玩</span>' : '') +
+          '</div>' +
+          '<span class="home-dir-icon" aria-hidden="true"><i class="ti ' + esc(demo.icon || 'ti-sparkles') + '"></i></span>' +
+          '<h4 class="home-dir-title">' + highlightText(demo.title, query) + '</h4>' +
+          '<p class="home-dir-desc">' + highlightText(demo.desc, query) + '</p>' +
+          '<div class="home-dir-meta">' +
+            '<span><i class="ti ' + esc(demo.categoryIcon || 'ti-apps') + '" aria-hidden="true"></i>' + esc(demo.categoryName) + '</span>' +
+            '<span class="home-dir-go" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>' +
+          '</div>' +
         '</div>' +
       '</a>';
   }
@@ -1155,9 +1265,68 @@
     });
     if (els.totalCount) els.totalCount.textContent = String(stats.total);
 
-    state.central = L.pickDailyRecommendation(state.demos, new Date());
-    state.deckMode = 'daily';
+    state.featuredSlugs = L.FEATURED_SLUGS.slice();
+    state.central = L.pickFeaturedCenter(state.demos, new Date(), state.featuredSlugs) ||
+      L.pickDailyRecommendation(state.demos, new Date());
+    state.deckMode = 'featured';
     return true;
+  }
+
+  /**
+   * 后台尝试用 /leaderboard 历史总榜前 3 更新精选卡组。
+   * 首屏已用静态三张立即渲染；此请求 8 秒超时，失败/超时静默保留静态兜底。
+   */
+  function refreshFeaturedFromLeaderboard() {
+    if (typeof window.fetch !== 'function') {
+      return;
+    }
+    var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+    var timer = 0;
+    if (controller) {
+      timer = window.setTimeout(function() { controller.abort(); }, 8000);
+    }
+    window.fetch('https://numfeel-api.996.ninja/leaderboard', controller ? { signal: controller.signal } : undefined)
+      .then(function(response) {
+        if (!response || !response.ok) {
+          throw new Error('bad status');
+        }
+        return response.json();
+      })
+      .then(function(body) {
+        if (timer) window.clearTimeout(timer);
+        if (!body || body.status !== 200 || !body.data || !Array.isArray(body.data.allTime)) {
+          return;
+        }
+        var nextSlugs = [];
+        var seen = {};
+        body.data.allTime.forEach(function(entry) {
+          if (nextSlugs.length >= L.FEATURED_SLUGS.length || !entry || !entry.path) {
+            return;
+          }
+          var slug = L.slugFromHref(entry.path);
+          if (slug && !seen[slug] && state.demosBySlug[slug]) {
+            seen[slug] = true;
+            nextSlugs.push(slug);
+          }
+        });
+        if (nextSlugs.length < L.FEATURED_SLUGS.length) {
+          return;
+        }
+        if (nextSlugs.join(',') === state.featuredSlugs.join(',')) {
+          return;
+        }
+        state.featuredSlugs = nextSlugs;
+        if (state.deckMode === 'featured' && state.central && !isFeaturedSlug(state.central.slug)) {
+          state.central = L.pickFeaturedCenter(state.demos, new Date(), state.featuredSlugs) || state.central;
+        }
+        if (state.deckMode === 'featured' && !state.busy) {
+          renderDeck();
+        }
+      })
+      .catch(function() {
+        if (timer) window.clearTimeout(timer);
+        // 静默保留静态精选三张，不影响首屏
+      });
   }
 
   function isEditableTarget(target) {
@@ -1174,6 +1343,9 @@
   function bindEvents() {
     if (els.drawBtn) {
       els.drawBtn.addEventListener('click', drawRandom);
+    }
+    if (els.featuredBack) {
+      els.featuredBack.addEventListener('click', returnToFeatured);
     }
 
     if (els.deck) {
@@ -1353,6 +1525,7 @@
     els.heroLabel = $('homeHeroLabel');
     els.deck = $('homeDeck');
     els.drawBtn = $('homeDrawBtn');
+    els.featuredBack = $('homeFeaturedBackBtn');
     els.drawStatus = $('homeDrawStatus');
     els.suits = $('homeSuits');
     els.collectionBody = $('homeCollectionBody');
@@ -1388,7 +1561,8 @@
     bindEvents();
     setDeckBusy(false);
     if (els.main) els.main.setAttribute('data-home-state', 'ready');
-    setStatus('今日推荐：' + state.central.title);
+    setStatus('历史总榜精选：' + state.central.title);
+    refreshFeaturedFromLeaderboard();
   }
 
   if (document.readyState === 'complete') {

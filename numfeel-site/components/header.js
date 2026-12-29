@@ -509,107 +509,11 @@
       gallery.appendChild(footer);
     }
 
-    // 精选：从后端 /leaderboard（umami 流量）取历史总榜前 3，插在 home-side 与 home-gallery 之间
-    var featured = document.createElement('section');
-    featured.className = 'home-featured';
-    featured.id = 'homeFeatured';
-    featured.innerHTML = '<div class="featured-loading">精选加载中…</div>';
-
     wrapper.appendChild(lead);
     wrapper.appendChild(side);
-    wrapper.appendChild(featured);
     wrapper.appendChild(gallery);
 
-    loadFeatured();
     enrichHomeSections();
-  }
-
-  // ── 首页精选（从 umami 流量榜单取前 3） ──────────────────────────────
-
-  var FEATURED_TOP = 3;
-  var FEATURED_API = 'https://numfeel-api.996.ninja/leaderboard';
-
-  /**
-   * 归一化 demo 路径为匹配 key（与排行榜页 logic.js 保持一致）。
-   * @param {string} path 原始路径
-   * @returns {string} 归一化 key
-   */
-  function featuredNormalizeKey(path) {
-    if (!path) return '';
-    var p = String(path).trim();
-    var h = p.indexOf('#'); if (h !== -1) p = p.slice(0, h);
-    var q = p.indexOf('?'); if (q !== -1) p = p.slice(0, q);
-    if (p.charAt(0) === '/') p = p.slice(1);
-    if (p.slice(-5) === '.html') p = p.slice(0, -5);
-    if (p.slice(-1) === '/') p = p.slice(0, -1);
-    return p.toLowerCase();
-  }
-
-  /**
-   * 把 demos.json 扁平化为 归一化key → demo 元信息 的映射。
-   * @param {Object} demosJson demos.json 解析结果
-   * @returns {Object} 映射表
-   */
-  function featuredDemoIndex(demosJson) {
-    var index = {};
-    if (!demosJson || !Array.isArray(demosJson.categories)) return index;
-    demosJson.categories.forEach(function(cat) {
-      (cat.demos || []).forEach(function(demo) {
-        var key = featuredNormalizeKey(demo.href);
-        if (key) {
-          index[key] = { title: demo.title, icon: demo.icon, href: demo.href, desc: demo.desc };
-        }
-      });
-    });
-    return index;
-  }
-
-  /**
-   * 拉取首页精选：并发读取 demos.json 与后端 /leaderboard，
-   * 按历史总榜顺序取前 3 个已收录的 demo 并渲染成卡片（跳过已下线/非 demo 路径）。
-   * 任何一步失败都静默隐藏精选区，不影响页面。
-   */
-  function loadFeatured() {
-    var el = document.getElementById('homeFeatured');
-    if (!el) return;
-    Promise.all([
-      fetch(prefix + 'data/demos.json').then(function(r) { return r.json(); }),
-      fetch(FEATURED_API).then(function(r) { return r.json(); })
-    ]).then(function(res) {
-      var demos = res[0];
-      var body = res[1];
-      if (!body || body.status !== 200 || !body.data) throw new Error('bad leaderboard response');
-      var index = featuredDemoIndex(demos);
-      var entries = body.data.allTime || [];
-      var cards = [];
-      for (var i = 0; i < entries.length && cards.length < FEATURED_TOP; i++) {
-        var meta = index[featuredNormalizeKey(entries[i].path)];
-        if (meta) cards.push(meta);
-      }
-      renderFeatured(cards);
-    }).catch(function() {
-      if (el) el.classList.add('featured-empty');
-    });
-  }
-
-  /**
-   * 渲染精选卡片（复用 .category-title / .category-cards / .card，与其它卡片一致）。
-   * @param {Array<{title:string, icon:string, href:string, desc:string}>} cards 匹配到的精选卡片
-   */
-  function renderFeatured(cards) {
-    var el = document.getElementById('homeFeatured');
-    if (!el) return;
-    if (!cards.length) { el.classList.add('featured-empty'); return; }
-    var html = '<div class="category-title"><i class="ti ti-star"></i>精选<span class="count">' + cards.length + '</span></div>';
-    html += '<div class="category-cards">';
-    cards.forEach(function(m) {
-      html += '<a href="' + m.href + '" class="card" data-category="featured">' +
-        '<div class="card-icon"><i class="ti ' + m.icon + '"></i></div>' +
-        '<h2>' + m.title + '</h2>' +
-        '<p>' + m.desc + '</p></a>';
-    });
-    html += '</div>';
-    el.innerHTML = html;
   }
 
   function enhanceDetailPage() {

@@ -17,7 +17,7 @@
   </div>
 
   <div class="card">
-    <p class="lead-note">下面的排名来自匿名访问统计，每小时更新一次。切换时间口径，看看长期常青榜和近期黑马有什么不同。</p>
+    <p class="lead-note">下面的排名来自匿名访问统计，约每 10 分钟更新一次。切换时间口径，看看长期常青榜和近期黑马有什么不同。</p>
 
     <div class="range-tabs" id="rangeTabs">
       <button class="range-tab active" type="button" data-range="last24Hours">
@@ -42,6 +42,7 @@
       </div>
     </div>
 
+    <div class="board-notice" id="boardNotice" role="status" hidden></div>
     <p class="board-updated" id="boardUpdated"></p>
   </div>
 
@@ -49,7 +50,7 @@
     <h2 class="section-title"><i class="ti ti-info-circle"></i> 这个榜怎么排的</h2>
     <ul class="explain-list">
       <li><strong>数据来源</strong>：站点匿名访问量（页面浏览数 PV），不含任何个人信息。</li>
-      <li><strong>更新频率</strong>：后端每小时拉取一次并缓存，刷新页面即可看到最新快照。</li>
+      <li><strong>更新频率</strong>：后端每 10 分钟刷新一次内存快照，旧快照过期时会在后台更新而不会卡住页面；接口短暂不可用时会先显示你上次成功加载的本地缓存。</li>
       <li><strong>四个口径</strong>：近 24 小时偏向「正在疯传」，近 7 天偏向「最近黑马」，历史总榜偏向「长期常青」，彼此经常很不一样。</li>
     </ul>
   </div>

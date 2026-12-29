@@ -70,5 +70,44 @@ assert(L.formatViews(12345) === '1.2万', 'formatViews 万级缩写');
 assert(L.formatViews(10000) === '1万', 'formatViews 整万去掉 .0');
 assert(L.formatViews(undefined) === '0', 'formatViews 处理 undefined');
 
+// ── 缓存与错误态纯逻辑 ─────────────────────────
+var validData = {
+  last24Hours: [{ path: 'pages/dithering', views: 10 }],
+  last7Days: [],
+  last30Days: [],
+  allTime: [{ path: 'pages/dithering', views: 100 }],
+  updatedAt: 1735440000000
+};
+assert(L.isValidLeaderboardData(validData) === true, 'isValidLeaderboardData 接受完整结构');
+assert(L.isValidLeaderboardData(null) === false, 'isValidLeaderboardData 拒绝 null');
+assert(L.isValidLeaderboardData({ last24Hours: [] }) === false, 'isValidLeaderboardData 拒绝缺字段');
+assert(L.isUsableLeaderboardData(validData) === true, '有 updatedAt 的响应可用');
+var emptyFailed = {
+  last24Hours: [], last7Days: [], last30Days: [], allTime: [], updatedAt: 0
+};
+assert(L.isUsableLeaderboardData(emptyFailed) === false, 'updatedAt=0 的空榜单视为不可用（保留旧缓存）');
+var serialized = L.serializeCache(validData, 1735440123456);
+var parsedCache = L.parseCache(serialized);
+assert(parsedCache && parsedCache.savedAt === 1735440123456, 'serializeCache/parseCache 保留本地时间戳');
+assert(parsedCache && parsedCache.data.allTime[0].views === 100, 'parseCache 还原榜单数据');
+assert(L.parseCache('not json') === null, 'parseCache 坏 JSON 返回 null');
+assert(L.parseCache('') === null && L.parseCache(null) === null, 'parseCache 空值返回 null');
+assert(L.parseCache(JSON.stringify({ savedAt: 0, data: validData })) === null, 'parseCache 缺时间戳返回 null');
+assert(L.parseCache(JSON.stringify({ savedAt: 123, data: { last24Hours: [] } })) === null, 'parseCache 数据结构不完整返回 null');
+assert(L.dataTime(validData, 999) === 1735440000000, 'dataTime 优先后端 updatedAt');
+assert(L.dataTime(emptyFailed, 1735440999000) === 1735440999000, 'dataTime 无 updatedAt 时回退本地缓存时间');
+assert(L.dataTime(emptyFailed, 0) === 0, 'dataTime 都缺失时返回 0');
+assert(L.describeLoadError('timeout', 8000).indexOf('8 秒') !== -1, '超时错误文案包含 8 秒');
+assert(L.describeLoadError('network', 8000).indexOf('失败') !== -1, '网络错误文案明确');
+assert(L.describeLoadError('empty', 8000).indexOf('不可用') !== -1, '空榜单错误文案明确');
+var permissive = {
+  last24Hours: [{ path: 'pages/x', views: 1 }],
+  last7Days: [],
+  last30Days: [],
+  allTime: [],
+  updatedAt: 0
+};
+assert(L.isUsableLeaderboardData(permissive) === true, '有榜单条目但缺 updatedAt 仍可用');
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed > 0) process.exit(1);

@@ -393,3 +393,119 @@ body.numfeel-shell.detail-page .site-content .header-sidekick {
   }
   .board-arrow { display: none; }
 }
+
+/* ── 错误态 / 重试 / 缓存提示 ─────────────────── */
+.board-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 34px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 107, 107, 0.36);
+  background: rgba(255, 107, 107, 0.05);
+  color: rgba(242, 234, 219, 0.68);
+}
+
+.board-error > .ti {
+  margin: 0;
+  color: #ff8f8f;
+  font-size: 30px;
+}
+
+.board-error strong {
+  color: #f8e4b0;
+  font-size: 1rem;
+}
+
+.board-error p {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.board-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8e4b0 0%, #d5ab63 55%, #b98a49 100%);
+  color: #1b1209;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(180, 136, 76, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.board-retry-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.board-retry-btn.is-inline {
+  margin-top: 0;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  flex: 0 0 auto;
+}
+
+.board-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.board-notice[hidden] {
+  display: none;
+}
+
+.board-notice > .ti {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 16px;
+}
+
+.board-notice > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.board-notice.is-error {
+  border: 1px solid rgba(255, 107, 107, 0.28);
+  background: rgba(255, 107, 107, 0.07);
+  color: rgba(242, 234, 219, 0.78);
+}
+
+.board-notice.is-error > .ti {
+  color: #ff8f8f;
+}
+
+.board-notice.is-info {
+  border: 1px solid rgba(228, 193, 124, 0.24);
+  background: rgba(228, 193, 124, 0.06);
+  color: rgba(242, 234, 219, 0.72);
+}
+
+.board-notice.is-info > .ti {
+  color: var(--nf-gold, #e4c17c);
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 480px) {
+  .board-notice {
+    flex-wrap: wrap;
+  }
+}

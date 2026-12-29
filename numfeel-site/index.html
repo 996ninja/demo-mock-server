@@ -26,15 +26,15 @@
   <main class="home-main" id="homeMain" data-home-state="loading">
     <h1 class="home-visually-hidden">数字直觉 · <span data-demo-total>251</span> 个能亲手玩的概率与直觉实验</h1>
 
-    <!-- 首屏：今日推荐 + 抽卡 -->
+    <!-- 首屏：历史总榜精选三张 + 抽卡 -->
     <section class="home-hero" aria-labelledby="homeHeroLabel">
       <div class="home-hero-head">
         <span class="home-hero-rule" aria-hidden="true"></span>
-        <h2 class="home-hero-label" id="homeHeroLabel">今日推荐实验</h2>
+        <h2 class="home-hero-label" id="homeHeroLabel">历史总榜精选</h2>
         <span class="home-hero-rule" aria-hidden="true"></span>
       </div>
 
-      <div class="home-deck" id="homeDeck" aria-busy="true" aria-label="今日推荐实验卡片，可左右滑动或按左右方向键切换相邻推荐" aria-describedby="homeDeckHelp">
+      <div class="home-deck" id="homeDeck" aria-busy="true" aria-label="历史总榜精选卡片，共三张，可左右滑动或按左右方向键循环切换" aria-describedby="homeDeckHelp">
         <div class="home-deck-center">
           <div class="home-card home-card--skeleton" aria-hidden="true">
             <span class="home-skeleton-line is-short"></span>
@@ -51,13 +51,19 @@
       </div>
 
       <div class="home-draw-wrap">
-        <button class="home-draw-btn" id="homeDrawBtn" type="button" disabled>
-          <i class="ti ti-cards" aria-hidden="true"></i>
-          <span class="home-draw-btn-label">抽一张实验</span>
-          <i class="ti ti-arrow-right home-draw-btn-arrow" aria-hidden="true"></i>
-        </button>
+        <div class="home-draw-actions">
+          <button class="home-draw-btn" id="homeDrawBtn" type="button" disabled>
+            <i class="ti ti-cards" aria-hidden="true"></i>
+            <span class="home-draw-btn-label">抽一张实验</span>
+            <i class="ti ti-arrow-right home-draw-btn-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="home-featured-back" id="homeFeaturedBackBtn" type="button" hidden>
+            <i class="ti ti-star" aria-hidden="true"></i>
+            <span>回到精选</span>
+          </button>
+        </div>
         <p class="home-draw-meta"><span data-demo-total>251</span> 张卡 · <span data-category-total>8</span> 个主题</p>
-        <p class="home-visually-hidden" id="homeDeckHelp">在卡牌上左右拖动（桌面端也可按住鼠标拖动），或按左右方向键切换相邻推荐实验；点击「开始实验」进入当前卡牌。</p>
+        <p class="home-visually-hidden" id="homeDeckHelp">在卡牌上左右拖动（桌面端也可按住鼠标拖动），或按左右方向键，在三张历史总榜精选卡之间循环切换；点击「抽一张实验」会从全部 251 张卡里随机抽一张，之后可点「回到精选」返回三张精选卡。</p>
         <p class="home-visually-hidden" id="homeDrawStatus" role="status" aria-live="polite"></p>
       </div>
     </section>

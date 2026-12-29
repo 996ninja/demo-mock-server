@@ -55,6 +55,53 @@
     'compression-limit'
   ]);
 
+  /**
+   * 首页「历史总榜精选」三张卡（按历史总榜顺序的静态兜底）。
+   * 首屏立即使用这三张渲染；后台 /leaderboard 成功后再用真实总榜前 3 覆盖。
+   */
+  var FEATURED_SLUGS = Object.freeze([
+    'wealth-button-paradox',
+    'invisible-watermark',
+    'dithering'
+  ]);
+
+  /**
+   * 已有专属封面的 demo（按 slug 匹配，不依赖目录位置）。
+   * cardPosition 用于 4:5 卡面上部主视觉裁切，catalogPosition 用于目录 16:10 横图裁切。
+   */
+  var DEMO_COVERS = Object.freeze({
+    'wealth-button-paradox': Object.freeze({
+      src: 'images/demo-covers/wealth-button-paradox.webp',
+      cardPosition: '50% 12%',
+      catalogPosition: '50% 30%'
+    }),
+    'invisible-watermark': Object.freeze({
+      src: 'images/demo-covers/invisible-watermark.webp',
+      cardPosition: '50% 14%',
+      catalogPosition: '50% 30%'
+    }),
+    'dithering': Object.freeze({
+      src: 'images/demo-covers/dithering.webp',
+      cardPosition: '50% 12%',
+      catalogPosition: '50% 32%'
+    }),
+    'right-hand-maze': Object.freeze({
+      src: 'images/demo-covers/right-hand-maze.webp',
+      cardPosition: '50% 14%',
+      catalogPosition: '50% 30%'
+    }),
+    'monty-hall-simulator': Object.freeze({
+      src: 'images/demo-covers/monty-hall-simulator.webp',
+      cardPosition: '50% 12%',
+      catalogPosition: '50% 32%'
+    }),
+    'switch-answer-probability': Object.freeze({
+      src: 'images/demo-covers/switch-answer-probability.webp',
+      cardPosition: '50% 12%',
+      catalogPosition: '50% 34%'
+    })
+  });
+
   /** 抽卡权重：SSR/SR 略高于 R，但不至于让 R 绝迹。 */
   var RARITY_WEIGHTS = Object.freeze({ SSR: 3, SR: 2, R: 1 });
 
@@ -291,6 +338,96 @@
     return Array.isArray(demos) && demos.some(function(d) {
       return typeof d.timestamp === 'number';
     });
+  }
+
+  /**
+   * 查询某个 demo 是否有专属封面。
+   * @param {string} slug demo slug
+   * @returns {{src:string, cardPosition:string, catalogPosition:string}|null}
+   */
+  function getDemoCover(slug) {
+    var key = typeof slug === 'string' ? slug.trim().toLowerCase() : '';
+    if (!key || !Object.prototype.hasOwnProperty.call(DEMO_COVERS, key)) {
+      return null;
+    }
+    return DEMO_COVERS[key];
+  }
+
+  /**
+   * 按给定 slug 顺序取出存在的精选 demo；缺省使用静态兜底三张。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {Array<string>} [slugs] 精选 slug 顺序
+   * @returns {Array<Object>}
+   */
+  function getFeaturedDemos(demos, slugs) {
+    if (!Array.isArray(demos) || demos.length === 0) {
+      return [];
+    }
+    var wanted = Array.isArray(slugs) && slugs.length ? slugs : FEATURED_SLUGS;
+    var bySlug = {};
+    demos.forEach(function(demo) {
+      if (demo && demo.slug) bySlug[demo.slug] = demo;
+    });
+    var result = [];
+    var seen = {};
+    wanted.forEach(function(slug) {
+      if (slug && !seen[slug] && bySlug[slug]) {
+        seen[slug] = true;
+        result.push(bySlug[slug]);
+      }
+    });
+    return result;
+  }
+
+  /**
+   * 从精选池按日期确定性选取中央卡（同一天所有访客一致）。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {Date|string} [date] 日期（默认当前站点日期）
+   * @param {Array<string>} [slugs] 精选 slug 顺序
+   * @returns {Object|null}
+   */
+  function pickFeaturedCenter(demos, date, slugs) {
+    var pool = getFeaturedDemos(demos, slugs);
+    if (pool.length === 0) {
+      return null;
+    }
+    var key = dateKey(date);
+    var index = hashString('numfeel-featured:' + key) % pool.length;
+    return pool[index];
+  }
+
+  /**
+   * 精选三卡的循环相邻卡：左侧上一张、右侧下一张，首尾相接。
+   * @param {Array<Object>} demos 扁平化 demo
+   * @param {string} currentSlug 当前中央卡 slug
+   * @param {Array<string>} [slugs] 精选 slug 顺序
+   * @returns {{left:Array<Object>, right:Array<Object>}}
+   */
+  function getFeaturedNeighbors(demos, currentSlug, slugs) {
+    var pool = getFeaturedDemos(demos, slugs);
+    var result = { left: [], right: [] };
+    if (pool.length < 2) {
+      return result;
+    }
+    var idx = -1;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].slug === currentSlug) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx === -1) {
+      return result;
+    }
+    var left = pool[(idx - 1 + pool.length) % pool.length];
+    var right = pool[(idx + 1) % pool.length];
+    if (left && left.slug !== currentSlug) {
+      result.left.push(left);
+    }
+    if (right && right.slug !== currentSlug && right.slug !== (left && left.slug)) {
+      result.right.push(right);
+    }
+    return result;
   }
 
   /**
@@ -713,6 +850,8 @@
   var api = {
     SSR_SLUGS: SSR_SLUGS,
     SR_SLUGS: SR_SLUGS,
+    FEATURED_SLUGS: FEATURED_SLUGS,
+    DEMO_COVERS: DEMO_COVERS,
     RARITY_WEIGHTS: RARITY_WEIGHTS,
     RARITY_RANK: RARITY_RANK,
     slugFromHref: slugFromHref,
@@ -729,6 +868,10 @@
     resolveSwipeDirection: resolveSwipeDirection,
     clampDragOffset: clampDragOffset,
     hasDateData: hasDateData,
+    getDemoCover: getDemoCover,
+    getFeaturedDemos: getFeaturedDemos,
+    pickFeaturedCenter: pickFeaturedCenter,
+    getFeaturedNeighbors: getFeaturedNeighbors,
     pickDailyRecommendation: pickDailyRecommendation,
     getNeighborRecommendations: getNeighborRecommendations,
     weightedPick: weightedPick,
