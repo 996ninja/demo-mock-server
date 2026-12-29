@@ -66,40 +66,85 @@
   ]);
 
   /**
-   * 已有专属封面的 demo（按 slug 匹配，不依赖目录位置）。
-   * cardPosition 用于 4:5 卡面上部主视觉裁切，catalogPosition 用于目录 16:10 横图裁切。
+   * 全量专属封面（251 个 demo 全部有封面，存 R2 img.996.ninja，不进仓库）。
+   * COVER_SLUGS 为有封面的 slug 清单；src 由 COVER_BASE + slug（/ 换 -）拼出。
+   * cardPosition 用于 4:5 卡面上部主视觉裁切，catalogPosition 用于目录 16:10 横图裁切，
+   * 个别封面在 COVER_POSITIONS 里单独调过，其余用默认值。
    */
-  var DEMO_COVERS = Object.freeze({
-    'wealth-button-paradox': Object.freeze({
-      src: 'images/demo-covers/wealth-button-paradox.webp',
-      cardPosition: '50% 12%',
-      catalogPosition: '50% 30%'
-    }),
-    'invisible-watermark': Object.freeze({
-      src: 'images/demo-covers/invisible-watermark.webp',
-      cardPosition: '50% 14%',
-      catalogPosition: '50% 30%'
-    }),
-    'dithering': Object.freeze({
-      src: 'images/demo-covers/dithering.webp',
-      cardPosition: '50% 12%',
-      catalogPosition: '50% 32%'
-    }),
-    'right-hand-maze': Object.freeze({
-      src: 'images/demo-covers/right-hand-maze.webp',
-      cardPosition: '50% 14%',
-      catalogPosition: '50% 30%'
-    }),
-    'monty-hall-simulator': Object.freeze({
-      src: 'images/demo-covers/monty-hall-simulator.webp',
-      cardPosition: '50% 12%',
-      catalogPosition: '50% 32%'
-    }),
-    'switch-answer-probability': Object.freeze({
-      src: 'images/demo-covers/switch-answer-probability.webp',
-      cardPosition: '50% 12%',
-      catalogPosition: '50% 34%'
-    })
+  var COVER_BASE = 'https://img.996.ninja/numfeel-covers/';
+  var COVER_SLUGS = Object.freeze([
+    'right-hand-maze', 'monty-hall-simulator', 'switch-answer-probability', 'coin-flip-probability',
+    'poisson-distribution', 'simpsons-paradox', 'counter-intuitive-probability', 'counter-intuitive-probability-2',
+    'drug-relapse-dice', 'chicken-leg-problem', 'probability-fraction', 'quantum-random-visualizer',
+    'quantum-lottery', 'multiple-choice-cracker', 'game-probability', 'weapon-damage-compare',
+    'ehp-affix', 'crit-rate-vs-damage', 'glass-cannon', 'survivor-bias',
+    'base-rate-neglect', 'luck-existence', 'coupon-collector', 'benfords-law',
+    'queue-theory', 'takeout-peak', 'wisdom-of-crowds', 'parrondo-paradox',
+    'matthew-effect', 'law-of-large-numbers', 'lindy-effect', 'bayes-guess',
+    'worldcup-simulator', 'rating-inflation', 'sample-inference', 'zipf-law',
+    'optimal-stopping', 'penneys-game', 'bin-packing', 'debunked-myths',
+    'regression-to-mean', 'random-number-illusion', 'lottery-randomness', 'randomized-response',
+    'yibanshang-ev', 'wealth-button-paradox', 'ten-bets', 'musk-wealth-burner',
+    'be-the-house', 'gamblers-fallacy', 'gambler-ruin', 'gambler-ruin-positive',
+    'why-gamblers-lose', 'gambling-relapse', 'kelly-criterion', 'martingale-simulator',
+    'doubling-box', 'lottery-winner-bankruptcy', 'debt-payoff-bill', 'subscription-ownership',
+    'compound-interest-calculator', 'compound-power', 'fund-dca-simulator', 'trading-strategy-simulator',
+    'stock-trading-difficulty', 'financial-risk-simulator', 'financial-freedom-calculator', 'save-million-calculator',
+    'salary-vs-growth', 'winners-curse', 'subscription-audit', 'full-reduction',
+    'retirement-gap', 'mortgage-30-years', 'primitive-accumulation', 'frequent-trading-death',
+    'ubisoft-decline', 'gomoku-fog', 'game-currencies', 'prisoners-dilemma',
+    'tian-ji-horse-racing', 'game-theory-life', 'braess-paradox', 'boba-clustering',
+    'nim-game', 'black-white-stones', 'newcomb-paradox', 'cosmic-reaper',
+    'winning-strategy', 'lanchester-law', 'tesseract', 'euler-formula',
+    'exponential-growth', 'data-size-visualizer', 'pi-birthday', 'pi-contains',
+    'ab-equation-overkill', 'poincare-recurrence', 'earth-rope-puzzle', 'collatz',
+    'game-of-life', 'mandelbrot', 'newton-fractal', 'penrose-tiling',
+    'fourier-transform', 'quaternary-system', 'conjunction-fallacy', 'tattoo-signal',
+    'predict-100ms', 'loss-aversion', '200w-vs-2yi', 'education-signaling',
+    'placebo-buttons', 'doomsday-button', 'ship-of-theseus', 'attention-challenge',
+    'memory-challenge', 'true-self-test', 'reinforcement-schedules', 'anchoring-effect',
+    'stroop-effect', 'devil-deal', 'barnum-blind-test', 'time-perception',
+    'choice-overload', 'veil-of-ignorance', 'framing-effect', 'sorites-paradox',
+    'iq-matrix-test', 'one-kb-letter', 'iowa-gambling-task', 'spend-100-million',
+    'tombstone-generator', 'christmas-hat', 'face-score', 'word-cloud',
+    'commute-cost', 'inception-maze', 'infinite-monkey', 'dialup-download',
+    'brutalism-lab', 'zhihu-marry-choice', 'eim1-daughter', 'shence-96mb',
+    'qr-logo', 'borderline-traffic-lab', 'uuid-collision-lab', 'jni-boundary-lab',
+    'amdahls-law', 'notification-lab', 'ocr-evasion-lab', 'rpc-chain',
+    'java-agent-lab', 'crud-race', 'k8s-controllers', 'compression-limit',
+    'zhihu-analyzer', 'html-in-canvas', 'game-size-lab', 'opus5-prompt-leak',
+    'fast-inverse-sqrt', 'dsstore-lab', 'miller-rabin', 'ecb-penguin',
+    'visual-cryptography', 'quantum-random', 'pi-as-random-source', 'brain-compute',
+    'password-pwned-check', 'mock-data', 'sync-async-demo', 'chinese-names',
+    'jquery-20-years', 'scaling-law', 'tech-hype-cycle', 'ipv8-lab',
+    'ai-tools-value', 'invisible-watermark', 'document-steganography', 'image-retro-lab',
+    'dithering', 'browser-fingerprint', 'phishing-domain', 'social-engineering',
+    'qr-hijack', 'avatar-risk-lab', 'qr-file-transfer/sender', 'file-encrypt',
+    'clipboard-spy', 'exif-leak', 'captcha-lab', 'cascade-failure',
+    'password-strength', 'hash-crack-race', 'deepfake-challenge', 'goose-vs-duck',
+    'tracking-heatmap', 'seckill-lab', 'dark-pattern-atlas', 'p2p-spy',
+    'html-vs-markdown', 'copy-protection', 'screenshot-guard', 'bloom-filter',
+    'differential-privacy-lab', 'cipher-crack', 'merkle-tree', 'homomorphic-encryption',
+    'millionaire-problem', 'sri-checker', 'filter-bubble', 'genetic-hello',
+    'markdown-selfcontained', 'pseudo-element-magic', 'websocket-transport', 'idle-heartbeat',
+    'pwa-capability-lab', 'http-binary-vs-text', 'rest-vs-graphql', 'multipart-form-data',
+    'cors-lab', 'offline-storage-lab', 'sqlite-lab', 'sqlite-vs-grep',
+    'filesystem-is-database', 'reed-solomon', 'gps-time', 'dns-resolve',
+    'canvas-vs-html', 'color-standard-17', 'bug-dependency', 'game-size-analysis',
+    'dna-storage', 'crop-residue-lab', 'jbig2-swap-lab', 'seam-carving',
+    'fractal-compression', 'jpeg2000', 'luhn-lab', 'arnold-cat',
+    'cipher-ambiguity', 'diffie-hellman', 'keystroke-fingerprint', 'java-memory',
+    'yaml-minefield', 'sql-turing-lab', 'sqlite-rag-lab', 'zhihu-dynamic-avatar',
+    'hyperloglog-lab', 'therac25-race', 'qr-max'
+  ]);
+  var COVER_SLUG_SET = {};
+  COVER_SLUGS.forEach(function(slug) { COVER_SLUG_SET[slug] = true; });
+  var COVER_POSITIONS = Object.freeze({
+    'invisible-watermark': Object.freeze({ cardPosition: '50% 14%' }),
+    'dithering': Object.freeze({ catalogPosition: '50% 32%' }),
+    'right-hand-maze': Object.freeze({ cardPosition: '50% 14%' }),
+    'monty-hall-simulator': Object.freeze({ catalogPosition: '50% 32%' }),
+    'switch-answer-probability': Object.freeze({ catalogPosition: '50% 34%' })
   });
 
   /** 抽卡权重：SSR/SR 略高于 R，但不至于让 R 绝迹。 */
@@ -347,10 +392,15 @@
    */
   function getDemoCover(slug) {
     var key = typeof slug === 'string' ? slug.trim().toLowerCase() : '';
-    if (!key || !Object.prototype.hasOwnProperty.call(DEMO_COVERS, key)) {
+    if (!key || !Object.prototype.hasOwnProperty.call(COVER_SLUG_SET, key)) {
       return null;
     }
-    return DEMO_COVERS[key];
+    var pos = COVER_POSITIONS[key] || {};
+    return {
+      src: COVER_BASE + key.replace(/\//g, '-') + '.webp',
+      cardPosition: pos.cardPosition || '50% 12%',
+      catalogPosition: pos.catalogPosition || '50% 30%'
+    };
   }
 
   /**
@@ -851,7 +901,8 @@
     SSR_SLUGS: SSR_SLUGS,
     SR_SLUGS: SR_SLUGS,
     FEATURED_SLUGS: FEATURED_SLUGS,
-    DEMO_COVERS: DEMO_COVERS,
+    COVER_BASE: COVER_BASE,
+    COVER_SLUGS: COVER_SLUGS,
     RARITY_WEIGHTS: RARITY_WEIGHTS,
     RARITY_RANK: RARITY_RANK,
     slugFromHref: slugFromHref,

@@ -1004,7 +1004,7 @@
     var cover = L.getDemoCover(demo.slug);
     var coverHtml = cover
       ? '<div class="home-dir-cover">' +
-          '<img src="' + esc(cover.src) + '" alt="" loading="eager" decoding="async"' +
+          '<img src="' + esc(cover.src) + '" alt="" loading="lazy" decoding="async"' +
             (cover.catalogPosition ? ' style="--cover-pos:' + esc(cover.catalogPosition) + '"' : '') + '>' +
         '</div>'
       : '';

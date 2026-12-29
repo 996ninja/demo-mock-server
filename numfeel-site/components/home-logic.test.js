@@ -101,10 +101,18 @@ var coverSlugs = [
 ];
 coverSlugs.forEach(function(slug) {
   var cover = logic.getDemoCover(slug);
-  assert(!!cover && cover.src === 'images/demo-covers/' + slug + '.webp', '专属封面按 slug 匹配：' + slug);
-  assert(!!cover && fs.existsSync(path.join(__dirname, '..', cover.src)), '专属封面文件存在：' + slug);
+  assert(!!cover && cover.src === 'https://img.996.ninja/numfeel-covers/' + slug + '.webp', '专属封面走 R2 地址：' + slug);
 });
-assertEqual(logic.getDemoCover('browser-fingerprint'), null, '无专属封面的 demo 回退为 null');
+assertEqual(logic.COVER_SLUGS.length, demos.length, '全量封面清单与 demo 总数一致');
+demos.forEach(function(demo) {
+  assert(!!logic.getDemoCover(demo.slug), '每个 demo 都有专属封面：' + demo.slug);
+});
+assertEqual(
+  logic.getDemoCover('qr-file-transfer/sender').src,
+  'https://img.996.ninja/numfeel-covers/qr-file-transfer-sender.webp',
+  '带斜杠的 slug 封面文件名换成连字符'
+);
+assertEqual(logic.getDemoCover('no-such-demo'), null, '无专属封面的 demo 回退为 null');
 assertEqual(logic.getDemoCover(''), null, '空 slug 封面查询容错');
 assertEqual(logic.getDemoCover('toString'), null, '不命中原型链属性');
 
