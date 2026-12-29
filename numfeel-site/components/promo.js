@@ -14,8 +14,8 @@
  * 三个槽位（slot）：
  *   rail   详情页右侧 sticky 侧栏第三张卡（≥1281px 可见，复用 .rail-card 样式）
  *   inline 详情页「继续探索」之后的横向赞助卡（全设备可见，可关闭，7 天内不再出现）
- *   band   首页赞助位：桌面端（≥1280px）右侧悬浮竖版小卡（图上文下、可关闭）；
- *         窄屏（<1280px）降级为内容流内小卡，不悬浮遮挡内容
+ *   band   首页赞助位：桌面端（≥1280px）固定悬浮在右下角的竖版小卡（图上文下、可关闭），
+ *         不占布局宽度；窄屏（<1280px）自动降级为页面底部内容流小卡，不遮挡内容
  *
  * 曝光/点击/切 tab 都通过 window.NFTrack 上报（同时镜像 umami），用来算每个槽位、
  * 每条物料、每个 demo 的 CTR——收益数据靠它说话。
@@ -612,12 +612,11 @@
       return false;
     }
     var content = document.querySelector('.site-content') || document.body;
-    var gallery = content.querySelector('.home-gallery') || document.querySelector('.home-gallery');
-    // DOM 上仍放在收藏墙之后、完整目录之前：
-    // 桌面端由 CSS 固定到页面右侧不占文档流；窄屏则就地降级成一张不遮挡内容的小卡。
-    var anchor = (gallery && gallery.querySelector('#categoriesContainer')) ||
+    // DOM 上放到页脚前：桌面端由 CSS 固定悬浮到右下角，完全不占文档流；
+    // 窄屏则自然成为页面底部的一张内容流小卡，不遮挡正文也不挤压布局。
+    var anchor = content.querySelector('.home-footer') ||
                  content.querySelector('.footer') ||
-                 content.querySelector('.home-footer');
+                 content.querySelector('.home-gallery');
 
     var card = document.createElement('aside');
     card.className = 'nf-promo nf-promo-band nf-promo-side';
@@ -636,8 +635,6 @@
       content.appendChild(card);
     }
 
-    // 桌面端悬浮卡需要给正文/卡牌扇形区让出右侧空间，避免压住内容
-    document.body.classList.add('nf-promo-side-open');
     bindClose(card, 'band');
     bindArtFallback(card);
     bindTabs(card, 'band');
@@ -655,9 +652,6 @@
       event.preventDefault();
       event.stopPropagation();
       card.remove();
-      if (slot === 'band' && document.body) {
-        document.body.classList.remove('nf-promo-side-open');
-      }
       writeDismiss();
       track('promo_dismiss', slot || 'inline', card.getAttribute('data-offer'));
     });
