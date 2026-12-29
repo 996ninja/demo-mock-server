@@ -13,7 +13,7 @@ const BACK_TURN = { N: 'S', S: 'N', E: 'W', W: 'E' };
 const PRESET_MAZES = {
   simple: {
     id: 'simple',
-    name: '连通无环迷宫（右手法可行）',
+    name: '单通路老商场（右手法可行）',
     rows: [
       '###########',
       '#S#.....#E#',
@@ -26,7 +26,7 @@ const PRESET_MAZES = {
   },
   complex: {
     id: 'complex',
-    name: '进阶蛇形迷宫（路径更长）',
+    name: '蛇形医院老楼（路径更长）',
     rows: [
       '#################',
       '#S......#......E#',
@@ -45,7 +45,7 @@ const PRESET_MAZES = {
   },
   trap: {
     id: 'trap',
-    name: '带环孤岛迷宫（右手法失灵）',
+    name: '带中庭的商场（有孤岛，会绕圈）',
     rows: [
       '#############',
       '#E.....######',
@@ -109,12 +109,21 @@ function nextMoveOrder(dir) {
   return [RIGHT_TURN[dir], dir, LEFT_TURN[dir], BACK_TURN[dir]];
 }
 
+function clampInt(value, min, max, fallback) {
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
 function simulateRightHand(rows, options = {}) {
   const maze = Array.isArray(rows) ? parseMaze(rows) : rows;
   const initialDir = options.initialDir || 'N';
-  const maxSteps = options.maxSteps || 3000;
+  const maxSteps = clampInt(options.maxSteps, 1, 100000, 3000);
   if (!DIRECTIONS.includes(initialDir)) {
     throw new Error('initialDir 必须是 N/E/S/W');
+  }
+  if (maze.start.r === maze.exit.r && maze.start.c === maze.exit.c) {
+    return { success: true, reason: 'EXIT', steps: 0, path: [{ ...maze.start }], finalDir: initialDir };
   }
 
   let position = { ...maze.start };
@@ -199,11 +208,20 @@ function shortestPath(rows) {
 }
 
 function runBatchExperiment(trials = 200, options = {}) {
-  const maxSteps = options.maxSteps || 2000;
-  const pool = options.mazeIds || Object.keys(PRESET_MAZES);
-  const directions = options.directions || DIRECTIONS;
+  const count = clampInt(trials, 1, 5000, 200);
+  const maxSteps = clampInt(options.maxSteps, 1, 100000, 2000);
+  const requestedPool = Array.isArray(options.mazeIds) && options.mazeIds.length > 0
+    ? options.mazeIds
+    : Object.keys(PRESET_MAZES);
+  const pool = requestedPool.filter(id => PRESET_MAZES[id]);
+  if (pool.length === 0) {
+    throw new Error('至少需要一个有效的迷宫');
+  }
+  const directions = Array.isArray(options.directions) && options.directions.length > 0
+    ? options.directions
+    : DIRECTIONS;
   const summary = {
-    total: trials,
+    total: count,
     rightHandSuccess: 0,
     rightHandFailLoop: 0,
     rightHandFailStuck: 0,
@@ -213,16 +231,22 @@ function runBatchExperiment(trials = 200, options = {}) {
     avgShortestDistance: 0
   };
 
+  // 预设迷宫只需要解析和求最短路一次，批量试验里重复使用
+  const prepared = pool.map(id => {
+    const preset = PRESET_MAZES[id];
+    const maze = parseMaze(preset.rows);
+    return { maze, shortest: shortestPath(maze) };
+  });
+
   let successStepsSum = 0;
   let shortestDistanceSum = 0;
   let shortestCount = 0;
 
-  for (let i = 0; i < trials; i++) {
-    const mazeId = pool[Math.floor(Math.random() * pool.length)];
-    const maze = PRESET_MAZES[mazeId];
+  for (let i = 0; i < count; i++) {
+    const item = prepared[Math.floor(Math.random() * prepared.length)];
     const dir = directions[Math.floor(Math.random() * directions.length)];
-    const right = simulateRightHand(maze.rows, { initialDir: dir, maxSteps });
-    const shortest = shortestPath(maze.rows);
+    const right = simulateRightHand(item.maze, { initialDir: dir, maxSteps });
+    const shortest = item.shortest;
 
     if (shortest.reachable) {
       summary.reachableByShortestPath += 1;
@@ -254,6 +278,7 @@ if (typeof module !== 'undefined' && module.exports) {
     parseMaze,
     simulateRightHand,
     shortestPath,
-    runBatchExperiment
+    runBatchExperiment,
+    clampInt
   };
 }

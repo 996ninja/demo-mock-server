@@ -9,392 +9,277 @@
   <meta name="description" content="非传递骰子、男孩女孩悖论、假阳性悖论、集齐问题、睡美人问题。5个新的概率悖论，全部配有交互式模拟验证。">
   <title>反直觉概率论 II — 非传递骰子、睡美人等 | 数字直觉</title>
   <script src="../components/header.js" defer></script>
+  <script src="./counter-intuitive-probability-2-logic.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: var(--nf-sans, 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif);
+      background: linear-gradient(180deg, #08060e 0%, #0d0a16 50%, #07060c 100%);
       min-height: 100vh;
-      padding: 20px;
-      color: #fff;
+      padding: 30px 20px;
+      color: var(--nf-paper, #f2eadb);
     }
-    .container { max-width: 900px; margin: 0 auto; }
-    .back-link {
-      display: inline-block;
-      color: rgba(255,255,255,0.8);
-      text-decoration: none;
-      margin-bottom: 15px;
-      font-size: 0.9rem;
+    .container { max-width: 960px; margin: 0 auto; }
+    .header { text-align: center; margin: 20px 0 28px; }
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+      color: var(--nf-gold-bright, #f8e4b0);
     }
-    .back-link:hover { text-decoration: underline; }
-    h1 {
-      text-align: center;
-      margin-bottom: 10px;
-      font-size: 2rem;
-      background: linear-gradient(135deg, #f5af19, #f12711, #f5af19);
-      background-size: 200% 200%;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      animation: shimmer 3s ease infinite;
+    .header h1 i { color: var(--nf-gold, #e4c17c); margin-right: 8px; }
+    .header p {
+      color: var(--nf-muted, rgba(242,234,219,0.68));
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.8;
     }
-    @keyframes shimmer {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    .subtitle {
-      text-align: center;
-      color: rgba(255,255,255,0.7);
-      margin-bottom: 30px;
-      font-size: 1rem;
-      line-height: 1.6;
-    }
-    .nav-tabs {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-bottom: 25px;
-    }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
     .nav-tab {
-      padding: 10px 20px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 25px;
-      color: rgba(255,255,255,0.8);
-      cursor: pointer;
-      transition: all 0.3s;
-      font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px;
+      background: rgba(228,193,124,0.05);
+      border: 1px solid rgba(228,193,124,0.18);
+      border-radius: 999px;
+      color: rgba(242,234,219,0.72);
+      cursor: pointer; transition: all 0.2s; font-size: 13.5px; font-family: inherit;
     }
     .nav-tab:hover, .nav-tab.active {
-      background: linear-gradient(135deg, #f5af19, #f12711);
-      border-color: transparent;
-      color: white;
-      transform: translateY(-2px);
+      background: rgba(228,193,124,0.14);
+      border-color: rgba(228,193,124,0.46);
+      color: var(--nf-gold-bright, #f8e4b0);
     }
+    .nav-tab.active { box-shadow: 0 0 18px rgba(228,193,124,0.12); }
+
     .card {
-      background: rgba(255,255,255,0.05);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(160deg, rgba(22,16,34,0.82), rgba(10,8,17,0.78));
+      border: 1px solid var(--nf-line, rgba(228,193,124,0.16));
       border-radius: 20px;
-      padding: 30px;
-      margin-bottom: 25px;
-      border: 1px solid rgba(255,255,255,0.1);
+      padding: 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.24);
       display: none;
     }
     .card.active { display: block; }
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 20px;
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .card-icon {
+      width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; background: rgba(228,193,124,0.08); border: 1px solid rgba(228,193,124,0.18);
+      color: var(--nf-gold, #e4c17c); font-size: 22px;
     }
-    .card-icon { font-size: 2.5rem; }
-    .card-title {
-      font-size: 1.5rem;
-      background: linear-gradient(135deg, #f5af19, #f12711);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .card-subtitle {
-      color: rgba(255,255,255,0.6);
-      font-size: 0.9rem;
-      margin-top: 5px;
-    }
+    .card-title { font-size: 1.45rem; font-weight: 600; font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif); color: #f7f0e2; }
+    .card-subtitle { color: var(--nf-muted, rgba(242,234,219,0.68)); font-size: 13px; margin-top: 4px; }
+
     .question-box {
-      background: linear-gradient(135deg, rgba(245,175,25,0.15), rgba(241,39,17,0.1));
-      border-left: 4px solid #f5af19;
-      padding: 20px;
-      border-radius: 0 15px 15px 0;
-      margin-bottom: 25px;
-      line-height: 1.8;
+      background: linear-gradient(135deg, rgba(228,193,124,0.1), rgba(180,136,76,0.04));
+      border-left: 3px solid var(--nf-gold, #e4c17c);
+      padding: 16px 18px; border-radius: 0 12px 12px 0; margin-bottom: 20px;
+      line-height: 1.85; font-size: 14.5px; color: rgba(242,234,219,0.84);
     }
-    .question-box strong { color: #f5af19; }
+    .question-box strong { color: var(--nf-gold-bright, #f8e4b0); }
+
     .interactive-area {
-      background: rgba(0,0,0,0.2);
-      border-radius: 15px;
-      padding: 25px;
-      margin: 20px 0;
+      background: rgba(7,5,12,0.38); border: 1px solid rgba(228,193,124,0.1);
+      border-radius: 14px; padding: 20px; margin: 18px 0;
     }
+    .control-line {
+      display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 14px; color: var(--nf-muted, rgba(242,234,219,0.68)); font-size: 14px;
+    }
+    input[type="range"] { accent-color: var(--nf-gold, #e4c17c); width: min(220px, 100%); }
+    select {
+      padding: 9px 12px; border-radius: 10px; background: rgba(7,5,12,0.55);
+      color: var(--nf-paper, #f2eadb); border: 1px solid rgba(228,193,124,0.22); font-size: 14px; font-family: inherit;
+    }
+
     .btn {
-      padding: 12px 28px;
-      border: none;
-      border-radius: 25px;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 22px; border: none; border-radius: 999px; font-size: 14px;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-weight: 700; font-family: inherit;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #f5af19, #f12711);
-      color: white;
-    }
-    .btn-secondary {
-      background: rgba(255,255,255,0.1);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-    .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 20px rgba(245,175,25,0.3);
-    }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-group {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 15px;
-      margin: 20px 0;
-    }
-    .stat-box {
-      background: rgba(0,0,0,0.3);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: bold;
-      color: #f5af19;
-    }
-    .stat-value.green { color: #4ade80; }
-    .stat-value.red { color: #f87171; }
-    .stat-value.blue { color: #60a5fa; }
-    .stat-label {
-      font-size: 0.8rem;
-      color: rgba(255,255,255,0.5);
-      margin-top: 5px;
-    }
-    .explanation {
-      background: rgba(255,255,255,0.03);
-      border-radius: 15px;
-      padding: 25px;
-      margin-top: 25px;
-    }
-    .explanation h3 {
-      color: #f5af19;
-      margin-bottom: 15px;
-      font-size: 1.1rem;
-    }
-    .explanation p {
-      color: rgba(255,255,255,0.85);
-      line-height: 1.9;
-      margin-bottom: 12px;
-    }
-    .formula {
-      background: rgba(255,255,255,0.08);
-      padding: 15px 20px;
-      border-radius: 10px;
-      font-family: 'Courier New', monospace;
-      margin: 15px 0;
-      overflow-x: auto;
-      border-left: 3px solid #f5af19;
-    }
-    .highlight { color: #f87171; font-weight: bold; }
-    .success { color: #4ade80; font-weight: bold; }
+    .btn-primary { background: linear-gradient(135deg, #f6e0a4, #c99a52); color: #1b1209; box-shadow: 0 6px 18px rgba(228,193,124,0.2); }
+    .btn-secondary { background: rgba(228,193,124,0.06); color: var(--nf-gold-bright, #f8e4b0); border: 1px solid rgba(228,193,124,0.24); }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
 
-    /* 骰子样式 */
-    .dice-arena {
-      display: flex;
-      justify-content: center;
-      gap: 40px;
-      margin: 25px 0;
-      flex-wrap: wrap;
-    }
-    .dice-group {
-      text-align: center;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat-box { background: rgba(7,5,12,0.42); border: 1px solid rgba(228,193,124,0.1); border-radius: 12px; padding: 15px 10px; text-align: center; }
+    .stat-value { font-size: 1.7rem; font-weight: 800; color: var(--nf-gold-bright, #f8e4b0); font-variant-numeric: tabular-nums; }
+    .stat-value.green { color: #81c784; }
+    .stat-value.red { color: #ff8a8a; }
+    .stat-value.blue { color: #90caf9; }
+    .stat-label { font-size: 12px; color: var(--nf-muted, rgba(242,234,219,0.68)); margin-top: 4px; }
+
+    /* 非传递骰子 */
+    .dice-arena { display: flex; justify-content: center; align-items: center; gap: clamp(10px, 4vw, 36px); margin: 18px 0; flex-wrap: wrap; }
+    .dice-group { text-align: center; }
     .dice {
-      width: 80px;
-      height: 80px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      font-weight: bold;
-      margin: 10px auto;
-      transition: all 0.3s;
-      cursor: pointer;
+      width: clamp(58px, 16vw, 76px); height: clamp(58px, 16vw, 76px);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 800; margin: 8px auto;
+      color: #fff; border: 1px solid rgba(255,255,255,0.18);
     }
-    .dice-a { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .dice-b { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .dice-c { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .dice-label { font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 5px; }
-    .dice-faces { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
-    .vs-text { font-size: 1.5rem; color: #f5af19; align-self: center; font-weight: bold; }
+    .dice-a { background: linear-gradient(135deg, #b94a4a, #8d3535); }
+    .dice-b { background: linear-gradient(135deg, #4b79b5, #35598d); }
+    .dice-c { background: linear-gradient(135deg, #4c9a63, #34784a); }
+    .dice-label { font-size: 13px; color: rgba(242,234,219,0.78); }
+    .dice-faces { font-size: 11px; color: rgba(242,234,219,0.48); margin-top: 2px; }
+    .vs-text { font-size: 1.1rem; color: var(--nf-gold, #e4c17c); font-weight: 700; align-self: center; }
 
-    /* 家庭模拟 */
-    .family-display {
-      display: flex;
-      gap: 15px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
+    /* 男孩女孩 */
+    .family-display { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
     .child-icon {
-      font-size: 2.5rem;
-      padding: 10px;
-      background: rgba(0,0,0,0.2);
-      border-radius: 12px;
-      min-width: 60px;
-      text-align: center;
+      min-width: 86px; padding: 14px 10px; text-align: center; border-radius: 12px;
+      background: rgba(7,5,12,0.42); border: 1px solid rgba(228,193,124,0.14);
+      font-size: 18px; font-weight: 700; color: rgba(242,234,219,0.5);
     }
+    .child-icon.boy { color: #90caf9; border-color: rgba(144,202,249,0.32); }
+    .child-icon.girl { color: #f0a6c7; border-color: rgba(240,166,199,0.32); }
+    .child-icon .tag { display: block; font-size: 11px; color: rgba(242,234,219,0.45); font-weight: 500; margin-top: 4px; }
 
-    /* 检测悖论 */
+    /* 假阳性 */
+    .fp-sliders { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+    .fp-slider-item { min-width: 150px; flex: 1 1 160px; max-width: 220px; }
+    .fp-slider-item label { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--nf-muted, rgba(242,234,219,0.68)); margin-bottom: 6px; }
+    .fp-slider-item label strong { color: var(--nf-gold-bright, #f8e4b0); }
+    .fp-slider-item input { width: 100%; }
     .population-grid {
-      display: grid;
-      grid-template-columns: repeat(20, 1fr);
-      gap: 3px;
-      margin: 20px 0;
-      max-width: 500px;
-      margin-left: auto;
-      margin-right: auto;
+      display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px;
+      max-width: 520px; margin: 14px auto; padding: 10px; background: rgba(7,5,12,0.36); border-radius: 12px;
     }
-    .person-dot {
-      width: 100%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.15);
-      transition: all 0.3s;
-    }
-    .person-dot.sick { background: #ef4444; }
-    .person-dot.false-positive { background: #f59e0b; }
-    .person-dot.true-negative { background: #22c55e; }
+    .person-dot { width: 100%; aspect-ratio: 1; border-radius: 50%; background: rgba(242,234,219,0.12); }
+    .person-dot.true-positive { background: #ff6b6b; }
+    .person-dot.false-positive { background: #f0b95b; }
+    .person-dot.false-negative { background: #a78bfa; }
+    .person-dot.true-negative { background: #6d9f73; }
+    .fp-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; font-size: 11.5px; color: rgba(242,234,219,0.6); margin: 4px 0 8px; }
+    .fp-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .fp-note { text-align: center; color: rgba(242,234,219,0.56); font-size: 12.5px; line-height: 1.7; min-height: 22px; }
 
-    /* 集齐问题 */
-    .coupon-display {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
+    /* 集齐优惠券 */
+    .coupon-display { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
     .coupon {
-      width: 50px;
-      height: 50px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      transition: all 0.3s;
-      background: rgba(255,255,255,0.08);
-      border: 2px solid rgba(255,255,255,0.1);
+      width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 700; transition: all 0.25s;
+      background: rgba(7,5,12,0.5); border: 1px dashed rgba(228,193,124,0.28); color: rgba(242,234,219,0.35);
     }
     .coupon.collected {
-      background: linear-gradient(135deg, #f5af19, #f12711);
-      border-color: transparent;
-      transform: scale(1.1);
+      background: linear-gradient(135deg, #f6e0a4, #c99a52);
+      border: 1px solid #f8e4b0; color: #1b1209; transform: translateY(-2px);
     }
 
     /* 睡美人 */
-    .timeline {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      margin: 20px 0;
-      flex-wrap: wrap;
-    }
+    .timeline { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0; flex-wrap: wrap; }
     .timeline-node {
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      text-align: center;
-      min-width: 80px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; text-align: center;
+      min-width: 78px; background: rgba(7,5,12,0.42); border: 1px solid rgba(228,193,124,0.14);
+      color: rgba(242,234,219,0.82); line-height: 1.6;
     }
-    .timeline-arrow {
-      color: rgba(255,255,255,0.4);
-      font-size: 1.2rem;
+    .timeline-node.coin { border-color: rgba(228,193,124,0.4); color: var(--nf-gold-bright, #f8e4b0); }
+    .timeline-node.wake { border-color: rgba(144,202,249,0.36); color: #b9dcff; }
+    .timeline-node.sleep { border-color: rgba(240,166,199,0.28); color: #f0c4d8; }
+    .timeline-arrow { color: rgba(242,234,219,0.35); font-size: 1.1rem; }
+    .sb-message { text-align: center; min-height: 40px; margin: 10px 0; font-size: 14px; color: rgba(242,234,219,0.82); line-height: 1.7; }
+
+    .explanation {
+      background: rgba(228,193,124,0.05); border: 1px solid rgba(228,193,124,0.12);
+      border-radius: 14px; padding: 20px; margin-top: 20px;
     }
-    .timeline-node.coin { background: rgba(245,175,25,0.3); border: 1px solid #f5af19; }
-    .timeline-node.wake { background: rgba(96,165,250,0.3); border: 1px solid #60a5fa; }
-    .timeline-node.sleep { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); }
+    .explanation h3 { color: var(--nf-gold, #e4c17c); margin-bottom: 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .explanation p { color: rgba(242,234,219,0.78); line-height: 1.9; margin-bottom: 10px; font-size: 14px; }
+    .explanation p:last-child { margin-bottom: 0; }
+    .formula {
+      background: rgba(7,5,12,0.45); border-left: 3px solid var(--nf-gold, #e4c17c);
+      padding: 12px 15px; border-radius: 0 10px 10px 0; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px; margin: 12px 0; overflow-x: auto; line-height: 1.85; color: #e8dfce;
+    }
+    .highlight { color: #ff8a8a; font-weight: 600; }
+    .success { color: #81c784; font-weight: 600; }
 
     .conclusion-box {
-      background: linear-gradient(135deg, rgba(245,175,25,0.15), rgba(241,39,17,0.1));
-      border: 2px solid rgba(245,175,25,0.3);
-      border-radius: 15px;
-      padding: 25px;
-      text-align: center;
-      margin-top: 25px;
+      background: linear-gradient(145deg, rgba(228,193,124,0.1), rgba(16,12,26,0.75));
+      border: 1px solid rgba(228,193,124,0.24); border-radius: 20px; padding: 24px;
+      text-align: center; margin-top: 24px; line-height: 1.9; color: rgba(242,234,219,0.82); font-size: 14px;
     }
-    .conclusion-box h3 { color: #f5af19; margin-bottom: 15px; }
-    .conclusion-box p { color: rgba(255,255,255,0.9); line-height: 1.8; }
+    .conclusion-box h3 { color: var(--nf-gold-bright, #f8e4b0); font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif); margin-bottom: 12px; }
 
-    @media (max-width: 600px) {
-      .card { padding: 20px; }
+    @media (max-width: 640px) {
+      .card { padding: 16px 13px; border-radius: 16px; }
       .card-title { font-size: 1.2rem; }
-      .dice-arena { gap: 15px; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .population-grid { grid-template-columns: repeat(10, 1fr); }
+      .interactive-area { padding: 14px 10px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-value { font-size: 1.4rem; }
+      .population-grid { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+      .btn { padding: 10px 16px; font-size: 13px; }
+      .header h1 { overflow-wrap: anywhere; }
+      .timeline-node { min-width: 68px; padding: 8px; font-size: 11.5px; }
+    }
+
+    @media (max-width: 640px) {
+      body.numfeel-shell.detail-page .site-content .header h1 { font-size: 1.75rem; line-height: 1.25; }
+      body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <a href="../index.html" class="back-link"><i class="ti ti-arrow-left"></i> 返回首页</a>
-    <h1><i class="ti ti-brain"></i> 反直觉概率论 II</h1>
-    <p class="subtitle">五个新的概率悖论，每一个都会让你怀疑自己的直觉<br>全部配有交互式模拟，眼见为实</p>
+    <div class="header">
+      <h1><i class="ti ti-brain"></i> 反直觉概率论 II</h1>
+      <p>五个会让人怀疑直觉的概率问题。<br>每个都能亲手点、亲手跑模拟，别急着相信第一反应。</p>
+    </div>
 
-    <div class="nav-tabs">
-      <div class="nav-tab active" data-tab="nontransitive"><i class="ti ti-dice-3"></i> 非传递骰子</div>
-      <div class="nav-tab" data-tab="boyorgirl"><i class="ti ti-gender-bigender"></i> 男孩女孩悖论</div>
-      <div class="nav-tab" data-tab="falsepositive"><i class="ti ti-test-pipe"></i> 检测悖论</div>
-      <div class="nav-tab" data-tab="coupon"><i class="ti ti-ticket"></i> 集齐问题</div>
-      <div class="nav-tab" data-tab="sleepingbeauty"><i class="ti ti-moon-stars"></i> 睡美人问题</div>
+    <div class="nav-tabs" role="tablist" aria-label="概率悖论选择">
+      <button class="nav-tab active" type="button" data-tab="nontransitive"><i class="ti ti-dice-3"></i> 非传递骰子</button>
+      <button class="nav-tab" type="button" data-tab="boyorgirl"><i class="ti ti-users"></i> 男孩女孩悖论</button>
+      <button class="nav-tab" type="button" data-tab="falsepositive"><i class="ti ti-test-pipe"></i> 检测悖论</button>
+      <button class="nav-tab" type="button" data-tab="coupon"><i class="ti ti-ticket"></i> 集齐问题</button>
+      <button class="nav-tab" type="button" data-tab="sleepingbeauty"><i class="ti ti-moon-stars"></i> 睡美人问题</button>
     </div>
 
     <!-- 1. 非传递骰子 -->
-    <div class="card active" id="nontransitive">
+    <section class="card active" id="nontransitive">
       <div class="card-header">
         <div class="card-icon"><i class="ti ti-dice-3"></i></div>
         <div>
           <div class="card-title">非传递骰子</div>
-          <div class="card-subtitle">A赢B，B赢C，C却赢A — 石头剪刀布的概率版</div>
+          <div class="card-subtitle">A 赢 B，B 赢 C，C 却反过来赢 A</div>
         </div>
       </div>
 
       <div class="question-box">
-        <strong>设定：</strong>三颗特殊骰子：<br>
-        骰子A：面值 [2, 2, 4, 4, 9, 9]<br>
-        骰子B：面值 [1, 1, 6, 6, 8, 8]<br>
-        骰子C：面值 [3, 3, 5, 5, 7, 7]<br><br>
-        <strong>直觉：</strong>如果A赢B，B赢C，那A应该赢C吧？<br>
-        <strong>真相：</strong>A赢B（5/9），B赢C（5/9），但 <span class="highlight">C赢A（5/9）</span>！
+        <strong>设定：</strong>三颗六面特制骰子，每面点数如下：<br>
+        骰子 A：<strong>[2, 2, 4, 4, 9, 9]</strong>
+        骰子 B：<strong>[1, 1, 6, 6, 8, 8]</strong>
+        骰子 C：<strong>[3, 3, 5, 5, 7, 7]</strong><br>
+        <strong>直觉：</strong>如果 A 赢 B、B 赢 C，那 A 应该也赢 C 吧？<br>
+        <strong>真相：</strong>A 赢 B 的概率是 5/9，B 赢 C 是 5/9，而 <strong class="highlight">C 赢 A 也是 5/9</strong>。
       </div>
 
       <div class="interactive-area">
         <div class="dice-arena">
           <div class="dice-group">
             <div class="dice dice-a" id="diceADisplay">?</div>
-            <div class="dice-label">骰子A</div>
+            <div class="dice-label">骰子 A</div>
             <div class="dice-faces">[2,2,4,4,9,9]</div>
           </div>
           <div class="vs-text">VS</div>
           <div class="dice-group">
             <div class="dice dice-b" id="diceBDisplay">?</div>
-            <div class="dice-label">骰子B</div>
+            <div class="dice-label">骰子 B</div>
             <div class="dice-faces">[1,1,6,6,8,8]</div>
           </div>
           <div class="vs-text">VS</div>
           <div class="dice-group">
             <div class="dice dice-c" id="diceCDisplay">?</div>
-            <div class="dice-label">骰子C</div>
+            <div class="dice-label">骰子 C</div>
             <div class="dice-faces">[3,3,5,5,7,7]</div>
           </div>
         </div>
 
-        <div style="text-align:center;margin-bottom:15px;">
-          <label style="color:rgba(255,255,255,0.7);">对决：</label>
-          <select id="diceMatchup" style="padding:8px 15px;border-radius:8px;background:rgba(0,0,0,0.3);color:white;border:1px solid rgba(255,255,255,0.2);">
+        <div class="control-line">
+          <label for="diceMatchup">选择对决：</label>
+          <select id="diceMatchup">
             <option value="ab">A vs B</option>
             <option value="bc">B vs C</option>
             <option value="ca">C vs A</option>
@@ -408,67 +293,67 @@
           </div>
           <div class="stat-box">
             <div class="stat-value green" id="diceLeftWin">0</div>
-            <div class="stat-label" id="diceLeftLabel">A胜</div>
+            <div class="stat-label" id="diceLeftLabel">A 胜</div>
           </div>
           <div class="stat-box">
             <div class="stat-value red" id="diceRightWin">0</div>
-            <div class="stat-label" id="diceRightLabel">B胜</div>
+            <div class="stat-label" id="diceRightLabel">B 胜</div>
           </div>
           <div class="stat-box">
             <div class="stat-value blue" id="diceWinRate">-</div>
-            <div class="stat-label" id="diceWinRateLabel">A胜率</div>
+            <div class="stat-label" id="diceWinRateLabel">A 胜率</div>
           </div>
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="rollDice()"><i class="ti ti-dice-3"></i> 掷一次</button>
-          <button class="btn btn-secondary" onclick="rollDiceMany(1000)"><i class="ti ti-bolt"></i> 掷1000次</button>
-          <button class="btn btn-secondary" onclick="resetDice()"><i class="ti ti-refresh"></i> 重置</button>
+          <button class="btn btn-primary" type="button" onclick="rollDice()"><i class="ti ti-dice-3"></i> 掷一次</button>
+          <button class="btn btn-secondary" type="button" onclick="rollDiceMany(1000)"><i class="ti ti-bolt"></i> 掷 1000 次</button>
+          <button class="btn btn-secondary" type="button" onclick="resetDice()"><i class="ti ti-refresh"></i> 重置</button>
         </div>
       </div>
 
       <div class="explanation">
-        <h3><i class="ti ti-bulb"></i> 为什么会这样？</h3>
-        <p>这叫<span class="success">非传递性</span>（Nontransitivity）。在日常生活中，"比较"通常是传递的：如果小明比小红高，小红比小刚高，那小明一定比小刚高。</p>
-        <p>但骰子比大小不是单一维度的比较，每颗骰子的面值分布不同，导致了循环克制关系。</p>
+        <h3><i class="ti ti-bulb"></i> 为什么会循环克制？</h3>
+        <p>这叫<strong>非传递性</strong>（Nontransitivity）。日常比较身高、体重这类单一数值时，“更高/更重”天然可传递；但骰子比大小看的是整组面值的分布，不满足传递性。</p>
         <div class="formula">
-A vs B: A的9能赢B所有面，A的4能赢B的1 → A赢的概率 = 5/9<br>
-B vs C: B的8能赢C的3,5,7中的两个... → B赢的概率 = 5/9<br>
-C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
+          A vs B（36 种等可能组合）：<br>
+          A=2 赢 B=1（2×2=4 种）；A=4 赢 B=1（4 种）；A=9 赢 B 全部 6 面（2×6=12 种）<br>
+          A 胜率 = (4+4+12)/36 = 20/36 = 5/9<br><br>
+          B vs C：B=6 赢 C 的 3、5（2×4=8 种）；B=8 赢全部 6 面（12 种）→ 20/36 = 5/9<br><br>
+          C vs A：C=3 赢 A=2（4 种）；C=5 赢 A 的 2、4（8 种）；C=7 赢 A 的 2、4（8 种）→ 20/36 = 5/9
         </div>
-        <p><span class="highlight">沃伦·巴菲特</span>曾用非传递骰子和比尔·盖茨玩游戏，让盖茨先选骰子。盖茨研究了一会儿后说："你先选。"</p>
+        <p>如果让你先选骰子、再让对手从剩下两颗里挑一颗，对手总能选到克制你的那一颗——先手反而吃亏。</p>
       </div>
-    </div>
+    </section>
 
     <!-- 2. 男孩女孩悖论 -->
-    <div class="card" id="boyorgirl">
+    <section class="card" id="boyorgirl">
       <div class="card-header">
-        <div class="card-icon"><i class="ti ti-gender-bigender"></i></div>
+        <div class="card-icon"><i class="ti ti-users"></i></div>
         <div>
           <div class="card-title">男孩女孩悖论</div>
-          <div class="card-subtitle">同样是"有一个男孩"，概率却不同</div>
+          <div class="card-subtitle">同样是“有一个男孩”，条件不同概率就差一倍</div>
         </div>
       </div>
 
       <div class="question-box">
-        <strong>问题A：</strong>一个家庭有两个孩子，已知<strong>老大是男孩</strong>，老二也是男孩的概率？<br>
-        <strong>答案A：</strong><span class="success">1/2</span>（很直观）<br><br>
-        <strong>问题B：</strong>一个家庭有两个孩子，已知<strong>至少有一个男孩</strong>，两个都是男孩的概率？<br>
-        <strong>答案B：</strong><span class="highlight">1/3</span>（反直觉！）
+        <strong>假设：</strong>一个家庭有两个孩子，生男生女独立且各 50%。<br>
+        <strong>问题 A：</strong>已知老大是男孩，老二也是男孩的概率？→ <strong class="success">1/2</strong><br>
+        <strong>问题 B：</strong>已知至少有一个男孩，两个都是男孩的概率？→ <strong class="highlight">1/3</strong>
       </div>
 
       <div class="interactive-area">
-        <div style="text-align:center;margin-bottom:15px;">
-          <label style="color:rgba(255,255,255,0.7);">条件：</label>
-          <select id="boygirlCondition" style="padding:8px 15px;border-radius:8px;background:rgba(0,0,0,0.3);color:white;border:1px solid rgba(255,255,255,0.2);" onchange="resetBoyGirl()">
+        <div class="control-line">
+          <label for="boygirlCondition">已知条件：</label>
+          <select id="boygirlCondition" onchange="resetBoyGirl()">
             <option value="elder">老大是男孩</option>
             <option value="atleast">至少有一个男孩</option>
           </select>
         </div>
 
         <div class="family-display" id="familyDisplay">
-          <div class="child-icon">?</div>
-          <div class="child-icon">?</div>
+          <div class="child-icon">?<span class="tag">老大</span></div>
+          <div class="child-icon">?<span class="tag">老二</span></div>
         </div>
 
         <div class="stats-grid">
@@ -482,7 +367,7 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
           </div>
           <div class="stat-box">
             <div class="stat-value blue" id="bgRate">-</div>
-            <div class="stat-label">双男孩概率</div>
+            <div class="stat-label">模拟双男孩概率</div>
           </div>
           <div class="stat-box">
             <div class="stat-value" id="bgTheory">1/2</div>
@@ -491,127 +376,126 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="simBoyGirl()"><i class="ti ti-dice-3"></i> 模拟一次</button>
-          <button class="btn btn-secondary" onclick="simBoyGirlMany(5000)"><i class="ti ti-bolt"></i> 模拟5000次</button>
-          <button class="btn btn-secondary" onclick="resetBoyGirl()"><i class="ti ti-refresh"></i> 重置</button>
+          <button class="btn btn-primary" type="button" onclick="simBoyGirl()"><i class="ti ti-dice-3"></i> 模拟一个家庭</button>
+          <button class="btn btn-secondary" type="button" onclick="simBoyGirlMany(5000)"><i class="ti ti-bolt"></i> 模拟 5000 个家庭</button>
+          <button class="btn btn-secondary" type="button" onclick="resetBoyGirl()"><i class="ti ti-refresh"></i> 重置</button>
         </div>
       </div>
 
       <div class="explanation">
-        <h3><i class="ti ti-bulb"></i> 为什么"至少一个男孩"变成了1/3？</h3>
-        <p>两个孩子的所有可能组合（等概率）：</p>
-        <div class="formula">
-(男,男)  (男,女)  (女,男)  (女,女)
-        </div>
-        <p><strong>条件A "老大是男孩"：</strong>排除后两种 → 剩 (男,男)(男,女) → 双男概率 = 1/2</p>
-        <p><strong>条件B "至少一个男孩"：</strong>只排除(女,女) → 剩 (男,男)(男,女)(女,男) → 双男概率 = <span class="highlight">1/3</span></p>
-        <p>关键区别：条件B保留了更多的样本空间。"至少一个男孩"是比"老大是男孩"更弱的条件，所以双男孩的比例更低。</p>
+        <h3><i class="ti ti-bulb"></i> 为什么“至少一个男孩”变成 1/3？</h3>
+        <p>两个孩子的性别组合（等概率）一共 4 种：</p>
+        <div class="formula">(男,男)　(男,女)　(女,男)　(女,女)</div>
+        <p><strong>条件 A “老大是男孩”：</strong>排除后两种，剩 (男,男)、(男,女) → 双男孩概率 = 1/2。</p>
+        <p><strong>条件 B “至少一个男孩”：</strong>只排除 (女,女)，剩 (男,男)、(男,女)、(女,男) → 双男孩概率 = <strong class="highlight">1/3</strong>。</p>
+        <p>注意条件 B 指的是“只知道至少一个男孩”，而不是“随机见到一个孩子发现是男孩”——后者又是另一种条件，答案会变回 1/2。</p>
       </div>
-    </div>
+    </section>
 
     <!-- 3. 假阳性悖论 -->
-    <div class="card" id="falsepositive">
+    <section class="card" id="falsepositive">
       <div class="card-header">
         <div class="card-icon"><i class="ti ti-test-pipe"></i></div>
         <div>
           <div class="card-title">假阳性悖论（检测悖论）</div>
-          <div class="card-subtitle">99%准确率的检测，阳性结果可能只有50%可信</div>
+          <div class="card-subtitle">99% 准确的检测，阳性结果可能只有 50% 是真的</div>
         </div>
       </div>
 
       <div class="question-box">
-        <strong>场景：</strong>某罕见病发病率 1%。检测准确率 99%（灵敏度99%，特异度99%）。<br>
-        你检测呈阳性，你真的得病的概率是多少？<br><br>
-        <strong>直觉答案：</strong>99%？<br>
-        <strong>真实答案：</strong><span class="highlight">只有 50%</span>！
+        <strong>场景：</strong>某罕见病在人群中的发病率是 1%。检测灵敏度 99%（患者中被检出阳性的比例），特异度 99%（健康人中被判为阴性的比例）。<br>
+        <strong>问题：</strong>你检测呈阳性，真的患病的概率是多少？<br>
+        <strong>直觉答案：</strong>99%？　<strong>真实答案：</strong><strong class="highlight">只有 50%</strong>。
       </div>
 
       <div class="interactive-area">
-        <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
-          <div>
-            <label style="color:rgba(255,255,255,0.7);font-size:0.9rem;">发病率</label><br>
-            <input type="range" id="prevalence" min="0.1" max="10" step="0.1" value="1" style="width:150px;" oninput="updateFPDisplay()">
-            <span id="prevalenceDisplay" style="color:#f5af19;font-weight:bold;">1%</span>
+        <div class="fp-sliders">
+          <div class="fp-slider-item">
+            <label for="prevalence">发病率 <strong id="prevalenceDisplay">1%</strong></label>
+            <input type="range" id="prevalence" min="0.1" max="10" step="0.1" value="1" oninput="updateFPDisplay()">
           </div>
-          <div>
-            <label style="color:rgba(255,255,255,0.7);font-size:0.9rem;">灵敏度</label><br>
-            <input type="range" id="sensitivity" min="80" max="99.9" step="0.1" value="99" style="width:150px;" oninput="updateFPDisplay()">
-            <span id="sensitivityDisplay" style="color:#4ade80;font-weight:bold;">99%</span>
+          <div class="fp-slider-item">
+            <label for="sensitivity">灵敏度 <strong id="sensitivityDisplay">99%</strong></label>
+            <input type="range" id="sensitivity" min="80" max="99.9" step="0.1" value="99" oninput="updateFPDisplay()">
           </div>
-          <div>
-            <label style="color:rgba(255,255,255,0.7);font-size:0.9rem;">特异度</label><br>
-            <input type="range" id="specificity" min="80" max="99.9" step="0.1" value="99" style="width:150px;" oninput="updateFPDisplay()">
-            <span id="specificityDisplay" style="color:#60a5fa;font-weight:bold;">99%</span>
+          <div class="fp-slider-item">
+            <label for="specificity">特异度 <strong id="specificityDisplay">99%</strong></label>
+            <input type="range" id="specificity" min="80" max="99.9" step="0.1" value="99" oninput="updateFPDisplay()">
           </div>
         </div>
 
-        <div class="population-grid" id="populationGrid"></div>
-        <div style="text-align:center;margin:10px 0;font-size:0.8rem;color:rgba(255,255,255,0.5);">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;margin-right:3px;vertical-align:middle;"></span>真阳性
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin:0 3px 0 15px;vertical-align:middle;"></span>假阳性
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin:0 3px 0 15px;vertical-align:middle;"></span>真阴性
-          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.15);margin:0 3px 0 15px;vertical-align:middle;"></span>未检测
+        <div class="population-grid" id="populationGrid" aria-label="200 人抽样检测结果示意"></div>
+        <div class="fp-legend">
+          <span><i style="background:#ff6b6b;"></i>真阳性</span>
+          <span><i style="background:#f0b95b;"></i>假阳性</span>
+          <span><i style="background:#a78bfa;"></i>假阴性</span>
+          <span><i style="background:#6d9f73;"></i>真阴性</span>
         </div>
+        <div class="fp-note" id="fpNote">示意图：每次随机抽取 200 人；缩放参数可看构成变化。</div>
 
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-value red" id="fpTruePositive">-</div>
-            <div class="stat-label">真阳性</div>
+            <div class="stat-label">真阳性（累计）</div>
           </div>
           <div class="stat-box">
-            <div class="stat-value" style="color:#f59e0b;" id="fpFalsePositive">-</div>
-            <div class="stat-label">假阳性</div>
+            <div class="stat-value" style="color:#f0b95b;" id="fpFalsePositive">-</div>
+            <div class="stat-label">假阳性（累计）</div>
           </div>
           <div class="stat-box">
             <div class="stat-value blue" id="fpPPV">-</div>
-            <div class="stat-label">阳性预测值</div>
+            <div class="stat-label">模拟阳性预测值</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value green" id="fpTheoryPPV">50.0%</div>
+            <div class="stat-label">理论阳性预测值</div>
           </div>
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="simulateFP()"><i class="ti ti-test-pipe"></i> 模拟检测</button>
-          <button class="btn btn-secondary" onclick="simulateFPMany(10000)"><i class="ti ti-bolt"></i> 检测10000人</button>
-          <button class="btn btn-secondary" onclick="resetFP()"><i class="ti ti-refresh"></i> 重置</button>
+          <button class="btn btn-primary" type="button" onclick="simulateFP()"><i class="ti ti-test-pipe"></i> 检测 1 人</button>
+          <button class="btn btn-secondary" type="button" onclick="simulateFPMany(10000)"><i class="ti ti-bolt"></i> 检测 10000 人</button>
+          <button class="btn btn-secondary" type="button" onclick="resetFP()"><i class="ti ti-refresh"></i> 重置统计</button>
         </div>
       </div>
 
       <div class="explanation">
         <h3><i class="ti ti-bulb"></i> 贝叶斯定理的威力</h3>
-        <p>假设10000人接受检测：</p>
+        <p>用 10000 人来看最清楚：</p>
         <div class="formula">
-真正患病：10000 × 1% = 100人<br>
-其中检测阳性（真阳性）：100 × 99% = 99人<br><br>
-没有患病：10000 × 99% = 9900人<br>
-其中检测阳性（假阳性）：9900 × 1% = <span class="highlight">99人</span><br><br>
-总阳性 = 99 + 99 = 198人<br>
-阳性中真正患病 = 99 / 198 = <span class="highlight">50%</span>
+          真正患病：10000 × 1% = 100 人<br>
+          其中检出阳性：100 × 99% = <strong>99 人</strong>（真阳性）<br><br>
+          没有患病：10000 × 99% = 9900 人<br>
+          其中误判阳性：9900 × 1% = <strong>99 人</strong>（假阳性）<br><br>
+          总阳性 = 99 + 99 = 198 人<br>
+          P(患病 | 阳性) = 99 / 198 = <strong class="highlight">50%</strong>
         </div>
-        <p>关键洞察：当疾病很罕见时，健康人的基数远大于患病人数。即使假阳性率很低（1%），乘以巨大的健康人基数，假阳性的绝对数量也很大。</p>
-        <p>这就是为什么医生通常不建议对低风险人群做罕见病筛查。</p>
+        <p>关键洞察：疾病很罕见时，健康人的基数远大于患病人数。即使假阳性率只有 1%，乘以近万人的基数后，假阳性的绝对数量也会和真阳性一样多。</p>
+        <p>这也解释了为什么低风险人群做罕见病筛查容易出现大量假阳性：阳性结果通常需要复查确认，不能直接当成确诊。检测准确率高和“阳性后可信度高”是两件事。</p>
       </div>
-    </div>
+    </section>
 
-    <!-- 4. 集齐问题 -->
-    <div class="card" id="coupon">
+    <!-- 4. 集齐优惠券 -->
+    <section class="card" id="coupon">
       <div class="card-header">
         <div class="card-icon"><i class="ti ti-ticket"></i></div>
         <div>
           <div class="card-title">集齐优惠券问题</div>
-          <div class="card-subtitle">集齐5种卡片平均要买多少包？答案比你想的多得多</div>
+          <div class="card-subtitle">集齐 5 种卡片平均要买多少包？答案比直觉多一倍</div>
         </div>
       </div>
 
       <div class="question-box">
-        <strong>问题：</strong>干脆面里有5种卡片，每包随机一张。集齐所有5种平均要买多少包？<br><br>
-        <strong>直觉答案：</strong>5包？10包？<br>
-        <strong>真实答案：</strong><span class="highlight">约 11.42 包</span>！
+        <strong>问题：</strong>干脆面里有 5 种卡片，每包随机放 1 种（等概率、可重复）。想集齐全部 5 种，平均要买多少包？<br>
+        <strong>直觉答案：</strong>5 包？10 包？<br>
+        <strong>真实答案：</strong><strong class="highlight">约 11.42 包</strong>。
       </div>
 
       <div class="interactive-area">
-        <div style="text-align:center;margin-bottom:15px;">
-          <label style="color:rgba(255,255,255,0.7);">卡片种类数：</label>
-          <input type="range" id="couponTypes" min="3" max="20" value="5" style="width:200px;vertical-align:middle;" oninput="updateCouponTheory()">
-          <span id="couponTypesDisplay" style="font-size:1.5rem;font-weight:bold;color:#f5af19;margin-left:10px;">5</span>
+        <div class="control-line">
+          <label for="couponTypes">卡片种类数：</label>
+          <input type="range" id="couponTypes" min="3" max="20" value="5" oninput="updateCouponTheory()">
+          <strong id="couponTypesDisplay" style="font-size:1.35rem; color:var(--nf-gold-bright, #f8e4b0);">5</strong>
         </div>
 
         <div class="coupon-display" id="couponDisplay"></div>
@@ -619,15 +503,15 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-value" id="couponBought">0</div>
-            <div class="stat-label">已购买</div>
+            <div class="stat-label">当前已购买</div>
           </div>
           <div class="stat-box">
-            <div class="stat-value green" id="couponCollected">0</div>
-            <div class="stat-label">已集齐</div>
+            <div class="stat-value green" id="couponCollected">0 / 5</div>
+            <div class="stat-label">已集齐种数</div>
           </div>
           <div class="stat-box">
             <div class="stat-value blue" id="couponAvg">-</div>
-            <div class="stat-label">平均购买数</div>
+            <div class="stat-label">平均集齐包数</div>
           </div>
           <div class="stat-box">
             <div class="stat-value" id="couponTheory">11.42</div>
@@ -636,32 +520,31 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="buyCoupon()"><i class="ti ti-shopping-cart"></i> 买一包</button>
-          <button class="btn btn-secondary" onclick="collectAll()"><i class="ti ti-bolt"></i> 集齐一次</button>
-          <button class="btn btn-secondary" onclick="collectAllMany(1000)"><i class="ti ti-bolt"></i> 模拟1000次</button>
-          <button class="btn btn-secondary" onclick="resetCoupon()"><i class="ti ti-refresh"></i> 重置</button>
+          <button class="btn btn-primary" type="button" onclick="buyCoupon()"><i class="ti ti-shopping-cart"></i> 买一包</button>
+          <button class="btn btn-secondary" type="button" onclick="collectAll()"><i class="ti ti-sparkles"></i> 直接集齐一次</button>
+          <button class="btn btn-secondary" type="button" onclick="collectAllMany(1000)"><i class="ti ti-bolt"></i> 模拟 1000 轮</button>
+          <button class="btn btn-secondary" type="button" onclick="resetCoupon()"><i class="ti ti-refresh"></i> 重置</button>
         </div>
       </div>
 
       <div class="explanation">
-        <h3><i class="ti ti-bulb"></i> 为什么需要这么多？</h3>
-        <p>这是经典的<span class="success">优惠券收集问题</span>（Coupon Collector's Problem）。</p>
-        <p>关键在于：集齐最后几张的难度远大于前几张。</p>
+        <h3><i class="ti ti-bulb"></i> 为什么需要这么多包？</h3>
+        <p>这就是经典的<strong>优惠券收集问题</strong>（Coupon Collector's Problem）。核心在于：越接近集齐，抽到新卡越难。</p>
+        <p>以 5 种卡为例，已有 k 种时，抽到新卡的概率是 (5−k)/5，凑到下一张新卡平均要买 5/(5−k) 包：</p>
         <div class="formula">
-已有0张 → 下一张新的概率 = 5/5 = 100%，期望 1 包<br>
-已有1张 → 下一张新的概率 = 4/5 = 80%，期望 1.25 包<br>
-已有2张 → 下一张新的概率 = 3/5 = 60%，期望 1.67 包<br>
-已有3张 → 下一张新的概率 = 2/5 = 40%，期望 2.5 包<br>
-已有4张 → 下一张新的概率 = 1/5 = 20%，期望 <span class="highlight">5 包</span><br><br>
-总期望 = 5×(1/5 + 1/4 + 1/3 + 1/2 + 1/1) = 5 × 2.283 ≈ <span class="success">11.42 包</span>
+          已有 0 张 → 概率 5/5 = 100%，期望 1 包<br>
+          已有 1 张 → 概率 4/5 = 80%，期望 1.25 包<br>
+          已有 2 张 → 概率 3/5 = 60%，期望 1.67 包<br>
+          已有 3 张 → 概率 2/5 = 40%，期望 2.5 包<br>
+          已有 4 张 → 概率 1/5 = 20%，期望 <strong>5 包</strong><br><br>
+          总期望 = 5 × (1/5 + 1/4 + 1/3 + 1/2 + 1/1) ≈ <strong class="success">11.42 包</strong>
         </div>
-        <p>一般公式：n种卡片的期望购买数 = n × H(n)，其中 H(n) = 1 + 1/2 + 1/3 + ... + 1/n 是调和级数。</p>
-        <p>如果是集齐<strong>108张水浒卡</strong>？期望要买约 <span class="highlight">569包</span>。</p>
+        <p>一般公式：集齐 n 种卡片的期望包数 = n × H(n)，H(n) = 1 + 1/2 + 1/3 + … + 1/n 是调和级数。比如集齐 108 张水浒卡，期望要买约 <strong>569 包</strong>。</p>
       </div>
-    </div>
+    </section>
 
     <!-- 5. 睡美人问题 -->
-    <div class="card" id="sleepingbeauty">
+    <section class="card" id="sleepingbeauty">
       <div class="card-header">
         <div class="card-icon"><i class="ti ti-moon-stars"></i></div>
         <div>
@@ -673,23 +556,23 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
       <div class="question-box">
         <strong>实验：</strong>周日抛一枚公平硬币。<br>
         - 如果正面：周一叫醒睡美人，实验结束。<br>
-        - 如果反面：周一叫醒她，给她吃遗忘药，周二再叫醒她。<br><br>
-        每次被叫醒时，睡美人不知道今天是周几。<br>
-        <strong>问题：</strong>被叫醒时，她认为硬币正面朝上的概率是多少？<br><br>
-        <strong>1/2派：</strong>硬币是公平的，当然是1/2。<br>
-        <strong>1/3派：</strong>三次醒来中只有一次是正面，所以是1/3。
+        - 如果反面：周一叫醒她，给她吃让记忆消失的药，周二再叫醒她。<br><br>
+        每次醒来时，睡美人都不知道今天是周几，也不记得之前醒过。<br>
+        <strong>问题：</strong>当她醒来时，认为硬币是正面的概率应该是多少？<br>
+        <strong>1/2 派：</strong>硬币本来就是公平的，概率是 1/2。<br>
+        <strong>1/3 派：</strong>按醒来次数统计，正面只占全部醒来的 1/3。
       </div>
 
       <div class="interactive-area">
         <div class="timeline">
-          <div class="timeline-node coin" id="sbCoin">抛硬币<br><span style="font-size:1.5rem;">🪙</span></div>
+          <div class="timeline-node coin" id="sbCoin">抛硬币<br><i class="ti ti-coin"></i></div>
           <div class="timeline-arrow">→</div>
-          <div class="timeline-node wake" id="sbMon">周一醒来<br><span style="font-size:1.2rem;" id="sbMonIcon">😴</span></div>
+          <div class="timeline-node wake" id="sbMon">周一醒来<br><span id="sbMonIcon">—</span></div>
           <div class="timeline-arrow" id="sbArrow2">→</div>
-          <div class="timeline-node sleep" id="sbTue">周二<br><span style="font-size:1.2rem;" id="sbTueIcon">?</span></div>
+          <div class="timeline-node sleep" id="sbTue">周二<br><span id="sbTueIcon">?</span></div>
         </div>
 
-        <div style="text-align:center;min-height:40px;margin:15px 0;" id="sbMessage">点击模拟开始实验</div>
+        <div class="sb-message" id="sbMessage">点击模拟开始一次实验</div>
 
         <div class="stats-grid">
           <div class="stat-box">
@@ -702,7 +585,7 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
           </div>
           <div class="stat-box">
             <div class="stat-value green" id="sbHeadsWake">0</div>
-            <div class="stat-label">正面时醒来</div>
+            <div class="stat-label">正面时醒来次数</div>
           </div>
           <div class="stat-box">
             <div class="stat-value blue" id="sbRatio">-</div>
@@ -711,48 +594,42 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="simSleepingBeauty()"><i class="ti ti-zzz"></i> 做一次实验</button>
-          <button class="btn btn-secondary" onclick="simSleepingBeautyMany(1000)"><i class="ti ti-bolt"></i> 做1000次</button>
-          <button class="btn btn-secondary" onclick="resetSleepingBeauty()"><i class="ti ti-refresh"></i> 重置</button>
+          <button class="btn btn-primary" type="button" onclick="simSleepingBeauty()"><i class="ti ti-moon-stars"></i> 做一次实验</button>
+          <button class="btn btn-secondary" type="button" onclick="simSleepingBeautyMany(1000)"><i class="ti ti-bolt"></i> 做 1000 次实验</button>
+          <button class="btn btn-secondary" type="button" onclick="resetSleepingBeauty()"><i class="ti ti-refresh"></i> 重置</button>
         </div>
       </div>
 
       <div class="explanation">
-        <h3><i class="ti ti-bulb"></i> 为什么两个答案都"对"？</h3>
-        <p>这取决于你怎么理解"概率"：</p>
+        <h3><i class="ti ti-bulb"></i> 为什么会有两个答案？</h3>
+        <p>两个阵营其实在回答不同的问题：</p>
         <div class="formula">
-<span class="success">1/2派（Halfer）：</span><br>
-硬币是公平的，没有新信息改变这个事实。<br>
-"被叫醒"不是新证据，因为无论正反面都会被叫醒。<br>
-所以概率仍然是 1/2。<br><br>
-<span class="highlight">1/3派（Thirder）：</span><br>
-三种等可能的醒来情况：<br>
-① 正面 + 周一（概率1/2 × 1 = 1/2）<br>
-② 反面 + 周一（概率1/2 × 1/2 = 1/4）<br>
-③ 反面 + 周二（概率1/2 × 1/2 = 1/4）<br>
-但从"醒来次数"角度：正面1次，反面2次 → 1/3
+          <span class="success">1/2 派（按“实验”计）：</span><br>
+          每次实验的硬币结果都是独立公平的，正面概率 1/2。<br>
+          无论正反她都会被叫醒，所以“醒来”并没有提供区分正反的新信息。<br><br>
+          <span class="highlight">1/3 派（按“醒来时刻”计）：</span><br>
+          假设重复很多次实验：每 2 次实验（1 次正面 + 1 次反面）<br>
+          共产生 1 + 2 = 3 次醒来，其中只有 1 次来自正面 → 1/3。
         </div>
-        <p>模拟结果支持1/3派：如果你统计所有醒来时刻，正面只占1/3。</p>
-        <p>但1/2派认为这是在偷换概念——把"实验次数"和"醒来次数"混淆了。</p>
-        <p><span class="highlight">这个问题至今没有公认的正确答案</span>，它触及了概率论的哲学基础。</p>
+        <p>上面的模拟正是在统计所有醒来时刻，所以结果会收敛到 1/3；但这不代表 1/2 派算错了，他们选择按“实验”作为等可能样本。问题至今没有公认答案，它触及了概率论里“自我定位”和“该把什么当成样本空间”的哲学分歧。</p>
       </div>
-    </div>
+    </section>
 
-    <!-- 总结 -->
     <div class="conclusion-box">
-      <h3><i class="ti ti-sparkles"></i> 概率的世界没有"显然"</h3>
+      <h3><i class="ti ti-sparkles"></i> 概率的世界没有“显然”</h3>
       <p>
-        非传递骰子告诉我们：<strong>优势不可传递</strong><br>
-        男孩女孩悖论告诉我们：<strong>条件不同，概率不同</strong><br>
-        假阳性悖论告诉我们：<strong>基数比准确率更重要</strong><br>
-        集齐问题告诉我们：<strong>最后一步永远最难</strong><br>
-        睡美人问题告诉我们：<strong>"概率"本身的定义就有争议</strong><br><br>
-        <span style="color: #f5af19;">当你觉得一个概率问题"显然"时，多想三秒钟。</span>
+        非传递骰子：优势不一定能传递<br>
+        男孩女孩：条件怎么给，概率就怎么变<br>
+        假阳性：基数比准确率更容易被忽略<br>
+        集齐问题：最后一张总是最难抽<br>
+        睡美人：连“概率该怎么定义”本身都能吵上百年
       </p>
     </div>
   </div>
 
   <script>
+    const Logic = window.CounterIntuitiveProbability2Logic;
+
     // ========== 行为埋点（通用埋点 SDK，见 components/track.js） ==========
     // 事件清单：
     // - session_start: 首次进入页面初始化（trackOnce），回答"有多少独立访问"
@@ -810,11 +687,7 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
     });
 
     // ========== 1. 非传递骰子 ==========
-    const DICE = {
-      A: [2, 2, 4, 4, 9, 9],
-      B: [1, 1, 6, 6, 8, 8],
-      C: [3, 3, 5, 5, 7, 7]
-    };
+    const DICE = Logic.DICE;
     let diceStats = { total: 0, leftWin: 0 };
 
     function getMatchup() {
@@ -828,7 +701,29 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
       return faces[Math.floor(Math.random() * faces.length)];
     }
 
-    function rollDice(animate) {
+    function setDiceLabels(left, right) {
+      document.getElementById('diceLeftLabel').textContent = left + ' 胜';
+      document.getElementById('diceRightLabel').textContent = right + ' 胜';
+      document.getElementById('diceWinRateLabel').textContent = left + ' 胜率';
+    }
+
+    function paintDiceValues(left, right, lv, rv) {
+      document.getElementById('diceADisplay').textContent = left === 'A' ? lv : (right === 'A' ? rv : rollOneDie(DICE.A));
+      document.getElementById('diceBDisplay').textContent = left === 'B' ? lv : (right === 'B' ? rv : rollOneDie(DICE.B));
+      document.getElementById('diceCDisplay').textContent = left === 'C' ? lv : (right === 'C' ? rv : rollOneDie(DICE.C));
+    }
+
+    function renderDiceStats(left, right) {
+      document.getElementById('diceTotal').textContent = diceStats.total;
+      document.getElementById('diceLeftWin').textContent = diceStats.leftWin;
+      document.getElementById('diceRightWin').textContent = diceStats.total - diceStats.leftWin;
+      document.getElementById('diceWinRate').textContent = diceStats.total > 0
+        ? (diceStats.leftWin / diceStats.total * 100).toFixed(1) + '%'
+        : '-';
+      setDiceLabels(left, right);
+    }
+
+    function rollDice() {
       const [left, right] = getMatchup();
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'nontransitive', action: 'roll', matchup: left + '-' + right });
@@ -836,47 +731,35 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
       const rv = rollOneDie(DICE[right]);
       diceStats.total++;
       if (lv > rv) diceStats.leftWin++;
-
-      if (animate !== false) {
-        // 所有骰子都掷出结果，参与对决的显示实际值，未参与的也随机掷一次
-        const aVal = left === 'A' ? lv : (right === 'A' ? rv : rollOneDie(DICE.A));
-        const bVal = left === 'B' ? lv : (right === 'B' ? rv : rollOneDie(DICE.B));
-        const cVal = left === 'C' ? lv : (right === 'C' ? rv : rollOneDie(DICE.C));
-        document.getElementById('diceADisplay').textContent = aVal;
-        document.getElementById('diceBDisplay').textContent = bVal;
-        document.getElementById('diceCDisplay').textContent = cVal;
-      }
-      updateDiceStats(left, right);
+      paintDiceValues(left, right, lv, rv);
+      renderDiceStats(left, right);
     }
 
     function rollDiceMany(n) {
+      const [left, right] = getMatchup();
       trackSessionStart();
-      nfTrack('sim_action', { paradox: 'nontransitive', action: 'roll_many', times: n });
-      for (let i = 0; i < n - 1; i++) rollDice(false);
-      rollDice(true); // 最后一次带动画，更新骰子显示
-    }
-
-    function updateDiceStats(left, right) {
-      document.getElementById('diceTotal').textContent = diceStats.total;
-      document.getElementById('diceLeftWin').textContent = diceStats.leftWin;
-      document.getElementById('diceRightWin').textContent = diceStats.total - diceStats.leftWin;
-      document.getElementById('diceLeftLabel').textContent = left + '胜';
-      document.getElementById('diceRightLabel').textContent = right + '胜';
-      document.getElementById('diceWinRateLabel').textContent = left + '胜率';
-      if (diceStats.total > 0) {
-        document.getElementById('diceWinRate').textContent = (diceStats.leftWin / diceStats.total * 100).toFixed(1) + '%';
+      nfTrack('sim_action', { paradox: 'nontransitive', action: 'roll_many', matchup: left + '-' + right, times: n });
+      let wins = 0;
+      let lv = 0;
+      let rv = 0;
+      for (let i = 0; i < n; i++) {
+        lv = rollOneDie(DICE[left]);
+        rv = rollOneDie(DICE[right]);
+        if (lv > rv) wins++;
       }
+      diceStats.total += n;
+      diceStats.leftWin += wins;
+      paintDiceValues(left, right, lv, rv);
+      renderDiceStats(left, right);
     }
 
     function resetDice() {
+      const [left, right] = getMatchup();
       diceStats = { total: 0, leftWin: 0 };
-      document.getElementById('diceTotal').textContent = '0';
-      document.getElementById('diceLeftWin').textContent = '0';
-      document.getElementById('diceRightWin').textContent = '0';
-      document.getElementById('diceWinRate').textContent = '-';
       document.getElementById('diceADisplay').textContent = '?';
       document.getElementById('diceBDisplay').textContent = '?';
       document.getElementById('diceCDisplay').textContent = '?';
+      renderDiceStats(left, right);
     }
 
     document.getElementById('diceMatchup').addEventListener('change', resetDice);
@@ -884,60 +767,60 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
     // ========== 2. 男孩女孩悖论 ==========
     let bgStats = { total: 0, bothBoys: 0 };
 
-    function simBoyGirl(animate) {
-      const condition = document.getElementById('boygirlCondition').value;
-      trackSessionStart();
-      nfTrack('sim_action', { paradox: 'boyorgirl', action: 'sim', condition: condition });
-      let child1, child2;
-      // 不断生成直到满足条件
-      while (true) {
-        child1 = Math.random() < 0.5 ? 'boy' : 'girl';
-        child2 = Math.random() < 0.5 ? 'boy' : 'girl';
-        if (condition === 'elder' && child1 === 'boy') break;
-        if (condition === 'atleast' && (child1 === 'boy' || child2 === 'boy')) break;
-      }
-      bgStats.total++;
-      if (child1 === 'boy' && child2 === 'boy') bgStats.bothBoys++;
-
-      if (animate !== false) {
-        const display = document.getElementById('familyDisplay');
-        display.innerHTML = `
-          <div class="child-icon">${child1 === 'boy' ? '👦' : '👧'}<br><span style="font-size:0.7rem;color:rgba(255,255,255,0.5);">老大</span></div>
-          <div class="child-icon">${child2 === 'boy' ? '👦' : '👧'}<br><span style="font-size:0.7rem;color:rgba(255,255,255,0.5);">老二</span></div>
-        `;
-      }
-      updateBGStats();
-    }
-
-    function simBoyGirlMany(n) {
-      trackSessionStart();
-      nfTrack('sim_action', { paradox: 'boyorgirl', action: 'sim_many', times: n });
-      for (let i = 0; i < n; i++) simBoyGirl(false);
-      updateBGStats();
+    function renderFamily(child1, child2) {
+      const display = document.getElementById('familyDisplay');
+      display.innerHTML = `
+        <div class="child-icon ${child1}">${child1 === 'boy' ? '男' : '女'}<span class="tag">老大</span></div>
+        <div class="child-icon ${child2}">${child2 === 'boy' ? '男' : '女'}<span class="tag">老二</span></div>
+      `;
     }
 
     function updateBGStats() {
       document.getElementById('bgTotal').textContent = bgStats.total;
       document.getElementById('bgBothBoys').textContent = bgStats.bothBoys;
-      if (bgStats.total > 0) {
-        document.getElementById('bgRate').textContent = (bgStats.bothBoys / bgStats.total * 100).toFixed(1) + '%';
-      }
+      document.getElementById('bgRate').textContent = bgStats.total > 0
+        ? (bgStats.bothBoys / bgStats.total * 100).toFixed(1) + '%'
+        : '-';
       const condition = document.getElementById('boygirlCondition').value;
       document.getElementById('bgTheory').textContent = condition === 'elder' ? '1/2' : '1/3';
+    }
+
+    function simBoyGirl() {
+      const condition = document.getElementById('boygirlCondition').value;
+      trackSessionStart();
+      nfTrack('sim_action', { paradox: 'boyorgirl', action: 'sim', condition: condition });
+      const family = Logic.simulateBoyGirlOnce(condition);
+      bgStats.total++;
+      if (family.bothBoys) bgStats.bothBoys++;
+      renderFamily(family.child1, family.child2);
+      updateBGStats();
+    }
+
+    function simBoyGirlMany(n) {
+      const condition = document.getElementById('boygirlCondition').value;
+      trackSessionStart();
+      nfTrack('sim_action', { paradox: 'boyorgirl', action: 'sim_many', condition: condition, times: n });
+      let both = 0;
+      let last = null;
+      for (let i = 0; i < n; i++) {
+        last = Logic.simulateBoyGirlOnce(condition);
+        if (last.bothBoys) both++;
+      }
+      bgStats.total += n;
+      bgStats.bothBoys += both;
+      if (last) renderFamily(last.child1, last.child2);
+      updateBGStats();
     }
 
     function resetBoyGirl() {
       bgStats = { total: 0, bothBoys: 0 };
-      document.getElementById('bgTotal').textContent = '0';
-      document.getElementById('bgBothBoys').textContent = '0';
-      document.getElementById('bgRate').textContent = '-';
-      document.getElementById('familyDisplay').innerHTML = '<div class="child-icon">?</div><div class="child-icon">?</div>';
-      const condition = document.getElementById('boygirlCondition').value;
-      document.getElementById('bgTheory').textContent = condition === 'elder' ? '1/2' : '1/3';
+      document.getElementById('familyDisplay').innerHTML =
+        '<div class="child-icon">?<span class="tag">老大</span></div><div class="child-icon">?<span class="tag">老二</span></div>';
+      updateBGStats();
     }
 
     // ========== 3. 假阳性悖论 ==========
-    let fpStats = { truePos: 0, falsePos: 0, total: 0 };
+    let fpStats = { tested: 0, truePos: 0, falsePos: 0, falseNeg: 0, trueNeg: 0 };
 
     function getFPParams() {
       return {
@@ -947,249 +830,237 @@ C vs A: C的7能赢A的2,4，C的5能赢A的2,4 → C赢的概率 = 5/9
       };
     }
 
+    function formatSliderPct(el) {
+      return el.value + '%';
+    }
+
     function updateFPDisplay() {
-      document.getElementById('prevalenceDisplay').textContent = document.getElementById('prevalence').value + '%';
-      document.getElementById('sensitivityDisplay').textContent = document.getElementById('sensitivity').value + '%';
-      document.getElementById('specificityDisplay').textContent = document.getElementById('specificity').value + '%';
+      document.getElementById('prevalenceDisplay').textContent = formatSliderPct(document.getElementById('prevalence'));
+      document.getElementById('sensitivityDisplay').textContent = formatSliderPct(document.getElementById('sensitivity'));
+      document.getElementById('specificityDisplay').textContent = formatSliderPct(document.getElementById('specificity'));
+      resetFP();
+    }
+
+    function renderPopulationGrid() {
+      const params = getFPParams();
+      const grid = document.getElementById('populationGrid');
+      let html = '';
+      for (let i = 0; i < 200; i++) {
+        const result = Logic.simulateFalsePositiveOnce(params);
+        html += `<span class="person-dot ${result.outcome === 'truePositive' ? 'true-positive' : result.outcome === 'falsePositive' ? 'false-positive' : result.outcome === 'falseNegative' ? 'false-negative' : 'true-negative'}"></span>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function updateFPStats() {
+      const params = getFPParams();
+      const theory = Logic.bayesPPV(params.prevalence, params.sensitivity, params.specificity);
+      document.getElementById('fpTruePositive').textContent = fpStats.truePos;
+      document.getElementById('fpFalsePositive').textContent = fpStats.falsePos;
+      const positive = fpStats.truePos + fpStats.falsePos;
+      document.getElementById('fpPPV').textContent = positive > 0
+        ? (fpStats.truePos / positive * 100).toFixed(1) + '%'
+        : '-';
+      document.getElementById('fpTheoryPPV').textContent = (theory * 100).toFixed(1) + '%';
+      document.getElementById('fpNote').textContent =
+        `已检测 ${fpStats.tested} 人，阳性 ${positive} 人（真阳性 ${fpStats.truePos} / 假阳性 ${fpStats.falsePos}）；示意图每次随机抽 200 人。`;
     }
 
     function simulateFP() {
-      const { prevalence, sensitivity, specificity } = getFPParams();
+      const params = getFPParams();
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'falsepositive', action: 'sim' });
-      const isSick = Math.random() < prevalence;
-      let testPositive;
-      if (isSick) {
-        testPositive = Math.random() < sensitivity;
-      } else {
-        testPositive = Math.random() > specificity;
-      }
-      if (testPositive) {
-        fpStats.total++;
-        if (isSick) fpStats.truePos++;
-        else fpStats.falsePos++;
-      }
+      const r = Logic.simulateFalsePositiveOnce(params);
+      fpStats.tested++;
+      if (r.outcome === 'truePositive') fpStats.truePos++;
+      else if (r.outcome === 'falsePositive') fpStats.falsePos++;
+      else if (r.outcome === 'falseNegative') fpStats.falseNeg++;
+      else fpStats.trueNeg++;
       updateFPStats();
     }
 
     function simulateFPMany(n) {
-      const { prevalence, sensitivity, specificity } = getFPParams();
+      const params = getFPParams();
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'falsepositive', action: 'sim_many', times: n });
       for (let i = 0; i < n; i++) {
-        const isSick = Math.random() < prevalence;
-        let testPositive;
-        if (isSick) {
-          testPositive = Math.random() < sensitivity;
-        } else {
-          testPositive = Math.random() > specificity;
-        }
-        if (testPositive) {
-          fpStats.total++;
-          if (isSick) fpStats.truePos++;
-          else fpStats.falsePos++;
-        }
+        const r = Logic.simulateFalsePositiveOnce(params);
+        fpStats.tested++;
+        if (r.outcome === 'truePositive') fpStats.truePos++;
+        else if (r.outcome === 'falsePositive') fpStats.falsePos++;
+        else if (r.outcome === 'falseNegative') fpStats.falseNeg++;
+        else fpStats.trueNeg++;
       }
       updateFPStats();
       renderPopulationGrid();
     }
 
-    function updateFPStats() {
-      document.getElementById('fpTruePositive').textContent = fpStats.truePos;
-      document.getElementById('fpFalsePositive').textContent = fpStats.falsePos;
-      if (fpStats.total > 0) {
-        document.getElementById('fpPPV').textContent = (fpStats.truePos / fpStats.total * 100).toFixed(1) + '%';
-      }
-    }
-
-    function renderPopulationGrid() {
-      const grid = document.getElementById('populationGrid');
-      const { prevalence, sensitivity, specificity } = getFPParams();
-      const total = 200;
-      grid.innerHTML = '';
-      for (let i = 0; i < total; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'person-dot';
-        const isSick = Math.random() < prevalence;
-        if (isSick) {
-          const detected = Math.random() < sensitivity;
-          if (detected) dot.classList.add('sick');
-        } else {
-          const falseAlarm = Math.random() > specificity;
-          if (falseAlarm) dot.classList.add('false-positive');
-          else dot.classList.add('true-negative');
-        }
-        grid.appendChild(dot);
-      }
-    }
-
     function resetFP() {
-      fpStats = { truePos: 0, falsePos: 0, total: 0 };
+      fpStats = { tested: 0, truePos: 0, falsePos: 0, falseNeg: 0, trueNeg: 0 };
       document.getElementById('fpTruePositive').textContent = '-';
       document.getElementById('fpFalsePositive').textContent = '-';
       document.getElementById('fpPPV').textContent = '-';
-      document.getElementById('populationGrid').innerHTML = '';
+      const params = getFPParams();
+      const theory = Logic.bayesPPV(params.prevalence, params.sensitivity, params.specificity);
+      document.getElementById('fpTheoryPPV').textContent = (theory * 100).toFixed(1) + '%';
+      document.getElementById('fpNote').textContent = '示意图：每次随机抽取 200 人；拖动上方参数可看构成变化。';
+      renderPopulationGrid();
     }
 
-    // ========== 4. 集齐优惠券问题 ==========
+    // ========== 4. 集齐优惠券 ==========
     let couponState = { collected: new Set(), bought: 0, rounds: 0, totalBought: 0 };
-    const COUPON_ICONS = ['🐉', '🐅', '🐒', '🐍', '🐎', '🐓', '🐕', '🐖', '🐀', '🐂', '🐇', '🐑', '🦊', '🐻', '🐼', '🦁', '🐧', '🦅', '🐬', '🦄'];
 
     function getCouponCount() {
-      return parseInt(document.getElementById('couponTypes').value);
+      return parseInt(document.getElementById('couponTypes').value, 10) || 5;
     }
 
-    function couponExpected(n) {
-      let sum = 0;
-      for (let i = 1; i <= n; i++) sum += 1 / i;
-      return n * sum;
-    }
-
-    function updateCouponTheory() {
+    function updateCouponUI() {
       const n = getCouponCount();
       document.getElementById('couponTypesDisplay').textContent = n;
-      document.getElementById('couponTheory').textContent = couponExpected(n).toFixed(2);
-      resetCoupon();
+      document.getElementById('couponBought').textContent = couponState.bought;
+      document.getElementById('couponCollected').textContent = couponState.collected.size + ' / ' + n;
+      document.getElementById('couponAvg').textContent = couponState.rounds > 0
+        ? (couponState.totalBought / couponState.rounds).toFixed(1)
+        : '-';
+      document.getElementById('couponTheory').textContent = Logic.couponExpected(n).toFixed(2);
     }
 
     function renderCoupons() {
       const n = getCouponCount();
       const display = document.getElementById('couponDisplay');
-      display.innerHTML = '';
+      let html = '';
       for (let i = 0; i < n; i++) {
-        const c = document.createElement('div');
-        c.className = 'coupon' + (couponState.collected.has(i) ? ' collected' : '');
-        c.textContent = couponState.collected.has(i) ? COUPON_ICONS[i % COUPON_ICONS.length] : '?';
-        display.appendChild(c);
+        const has = couponState.collected.has(i);
+        html += `<div class="coupon ${has ? 'collected' : ''}">${has ? (i + 1) : '?'}</div>`;
       }
+      display.innerHTML = html;
+    }
+
+    function updateCouponTheory() {
+      const n = getCouponCount();
+      resetCoupon();
+      updateCouponUI();
     }
 
     function buyCoupon() {
       const n = getCouponCount();
-      if (couponState.collected.size >= n) return;
-      const card = Math.floor(Math.random() * n);
-      couponState.collected.add(card);
+      if (couponState.collected.size >= n) {
+        // 上一轮已经集齐，点“买一包”自动开始新一轮
+        couponState.collected = new Set();
+        couponState.bought = 0;
+      }
+      trackSessionStart();
+      nfTrack('sim_action', { paradox: 'coupon', action: 'buy', n: n });
+      couponState.collected.add(Math.floor(Math.random() * n));
       couponState.bought++;
-      renderCoupons();
-      document.getElementById('couponBought').textContent = couponState.bought;
-      document.getElementById('couponCollected').textContent = couponState.collected.size + '/' + n;
       if (couponState.collected.size >= n) {
         couponState.rounds++;
         couponState.totalBought += couponState.bought;
-        document.getElementById('couponAvg').textContent = (couponState.totalBought / couponState.rounds).toFixed(1);
       }
+      renderCoupons();
+      updateCouponUI();
     }
 
     function collectAll() {
       const n = getCouponCount();
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'coupon', action: 'collect', n: n });
-      couponState.collected = new Set();
-      couponState.bought = 0;
-      while (couponState.collected.size < n) {
-        couponState.collected.add(Math.floor(Math.random() * n));
-        couponState.bought++;
-      }
+      couponState.collected = new Set(Array.from({ length: n }, (_, i) => i));
+      couponState.bought = Logic.couponSimOnce(n);
       couponState.rounds++;
       couponState.totalBought += couponState.bought;
       renderCoupons();
-      document.getElementById('couponBought').textContent = couponState.bought;
-      document.getElementById('couponCollected').textContent = n + '/' + n;
-      document.getElementById('couponAvg').textContent = (couponState.totalBought / couponState.rounds).toFixed(1);
+      updateCouponUI();
     }
 
     function collectAllMany(times) {
       const n = getCouponCount();
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'coupon', action: 'collect_many', n: n, times: times });
-      for (let t = 0; t < times; t++) {
-        const s = new Set();
-        let b = 0;
-        while (s.size < n) {
-          s.add(Math.floor(Math.random() * n));
-          b++;
-        }
-        couponState.rounds++;
-        couponState.totalBought += b;
-      }
-      document.getElementById('couponAvg').textContent = (couponState.totalBought / couponState.rounds).toFixed(1);
+      let total = 0;
+      for (let i = 0; i < times; i++) total += Logic.couponSimOnce(n);
+      couponState.rounds += times;
+      couponState.totalBought += total;
+      couponState.collected = new Set();
+      couponState.bought = 0;
+      renderCoupons();
+      updateCouponUI();
       document.getElementById('couponBought').textContent = '批量';
-      document.getElementById('couponCollected').textContent = `${times}轮完成`;
+      document.getElementById('couponCollected').textContent = `${times} 轮完成`;
     }
 
     function resetCoupon() {
       couponState = { collected: new Set(), bought: 0, rounds: 0, totalBought: 0 };
       renderCoupons();
-      document.getElementById('couponBought').textContent = '0';
-      document.getElementById('couponCollected').textContent = '0';
-      document.getElementById('couponAvg').textContent = '-';
+      updateCouponUI();
     }
 
     // ========== 5. 睡美人问题 ==========
     let sbStats = { experiments: 0, wakeups: 0, headsWake: 0 };
 
-    function simSleepingBeauty(animate) {
-      const isHeads = Math.random() < 0.5;
+    function updateSBStats() {
+      document.getElementById('sbExperiments').textContent = sbStats.experiments;
+      document.getElementById('sbWakeups').textContent = sbStats.wakeups;
+      document.getElementById('sbHeadsWake').textContent = sbStats.headsWake;
+      document.getElementById('sbRatio').textContent = sbStats.wakeups > 0
+        ? (sbStats.headsWake / sbStats.wakeups * 100).toFixed(1) + '%'
+        : '-';
+    }
+
+    function paintSleepingBeauty(round) {
+      document.getElementById('sbCoin').innerHTML = '抛硬币<br>' + (round.isHeads ? '正面' : '反面');
+      document.getElementById('sbMonIcon').textContent = '醒来';
+      if (round.isHeads) {
+        document.getElementById('sbTue').style.opacity = '0.4';
+        document.getElementById('sbTueIcon').textContent = '不再醒';
+        document.getElementById('sbMessage').textContent = '正面 → 只在周一醒来 1 次，实验结束。';
+      } else {
+        document.getElementById('sbTue').style.opacity = '1';
+        document.getElementById('sbTueIcon').textContent = '醒来';
+        document.getElementById('sbMessage').textContent = '反面 → 周一醒来、吃遗忘药、周二再醒来，共 2 次。';
+      }
+    }
+
+    function simSleepingBeauty() {
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'sleepingbeauty', action: 'sim' });
+      const round = Logic.sleepingBeautyRound();
       sbStats.experiments++;
-      if (isHeads) {
-        sbStats.wakeups += 1;
-        sbStats.headsWake += 1;
-      } else {
-        sbStats.wakeups += 2;
-      }
-
-      if (animate !== false) {
-        document.getElementById('sbCoin').innerHTML = '抛硬币<br><span style="font-size:1.5rem;">' + (isHeads ? '🌟正面' : '🌑反面') + '</span>';
-        document.getElementById('sbMonIcon').textContent = '😃';
-        if (isHeads) {
-          document.getElementById('sbTue').style.opacity = '0.3';
-          document.getElementById('sbTueIcon').textContent = '💤';
-          document.getElementById('sbMessage').innerHTML = '<span style="color:#4ade80;">正面</span> → 周一醒来1次，实验结束';
-        } else {
-          document.getElementById('sbTue').style.opacity = '1';
-          document.getElementById('sbTueIcon').textContent = '😃';
-          document.getElementById('sbMessage').innerHTML = '<span style="color:#f87171;">反面</span> → 周一醒来 + 遗忘药 + 周二再醒来，共2次';
-        }
-      }
+      sbStats.wakeups += round.wakeups;
+      sbStats.headsWake += round.headsWake;
+      paintSleepingBeauty(round);
       updateSBStats();
     }
 
     function simSleepingBeautyMany(n) {
       trackSessionStart();
       nfTrack('sim_action', { paradox: 'sleepingbeauty', action: 'sim_many', times: n });
-      for (let i = 0; i < n; i++) simSleepingBeauty(false);
+      const result = Logic.sleepingBeautySim(n);
+      sbStats.experiments += result.experiments;
+      sbStats.wakeups += result.wakeups;
+      sbStats.headsWake += result.headsWake;
+      document.getElementById('sbMessage').textContent = `已完成 ${result.experiments} 次实验：共醒来 ${result.wakeups} 次，正面占比 ${(result.ratio * 100).toFixed(1)}%。`;
       updateSBStats();
-    }
-
-    function updateSBStats() {
-      document.getElementById('sbExperiments').textContent = sbStats.experiments;
-      document.getElementById('sbWakeups').textContent = sbStats.wakeups;
-      document.getElementById('sbHeadsWake').textContent = sbStats.headsWake;
-      if (sbStats.wakeups > 0) {
-        document.getElementById('sbRatio').textContent = (sbStats.headsWake / sbStats.wakeups * 100).toFixed(1) + '%';
-      }
     }
 
     function resetSleepingBeauty() {
       sbStats = { experiments: 0, wakeups: 0, headsWake: 0 };
-      document.getElementById('sbExperiments').textContent = '0';
-      document.getElementById('sbWakeups').textContent = '0';
-      document.getElementById('sbHeadsWake').textContent = '0';
-      document.getElementById('sbRatio').textContent = '-';
-      document.getElementById('sbCoin').innerHTML = '抛硬币<br><span style="font-size:1.5rem;">🪙</span>';
-      document.getElementById('sbMonIcon').textContent = '😴';
+      document.getElementById('sbCoin').innerHTML = '抛硬币<br><i class="ti ti-coin"></i>';
+      document.getElementById('sbMonIcon').textContent = '—';
       document.getElementById('sbTueIcon').textContent = '?';
       document.getElementById('sbTue').style.opacity = '1';
-      document.getElementById('sbMessage').textContent = '点击模拟开始实验';
+      document.getElementById('sbMessage').textContent = '点击模拟开始一次实验';
+      updateSBStats();
     }
 
     // ========== 初始化 ==========
-    renderCoupons();
-    updateCouponTheory();
     trackSessionStart();
     registerTrackLeaveHandler();
+    resetDice();
+    updateBGStats();
+    updateFPDisplay();
+    resetCoupon();
+    resetSleepingBeauty();
   </script>
 </body>
 </html>

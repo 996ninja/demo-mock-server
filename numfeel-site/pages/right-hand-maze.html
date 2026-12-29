@@ -14,50 +14,46 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: var(--nf-sans, 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif);
+      background: linear-gradient(180deg, #08060e 0%, #0d0a16 50%, #07060c 100%);
       min-height: 100vh;
-      color: #e4e4e4;
+      color: var(--nf-paper, #f2eadb);
       padding: 30px 20px;
     }
     .container { max-width: 1020px; margin: 0 auto; }
     .header { text-align: center; margin: 20px 0 35px; }
     .header h1 {
       font-size: 2.2rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
-      background-size: 200% 100%;
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 3s ease infinite;
+      font-weight: 600;
+      font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+      color: var(--nf-gold-bright, #f8e4b0);
     }
     .header p {
-      color: rgba(255,255,255,0.55);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       margin-top: 12px;
       font-size: 15px;
-      line-height: 1.7;
+      line-height: 1.8;
     }
-    @keyframes shimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
     .card {
-      background: rgba(255,255,255,0.03);
-      border-radius: 16px;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(160deg, rgba(22,16,34,0.82), rgba(10,8,17,0.78));
+      border-radius: 20px;
+      border: 1px solid var(--nf-line, rgba(228,193,124,0.16));
+      box-shadow: 0 18px 46px rgba(0,0,0,0.24);
       padding: 24px;
       margin-bottom: 22px;
     }
     .card-title {
-      color: #fbbf24;
+      color: var(--nf-gold, #e4c17c);
       font-size: 16px;
       margin-bottom: 18px;
       padding-left: 10px;
-      border-left: 3px solid #fbbf24;
+      border-left: 3px solid var(--nf-gold, #e4c17c);
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .card-desc {
-      color: rgba(255,255,255,0.55);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       font-size: 13px;
       margin-bottom: 14px;
       line-height: 1.7;
@@ -68,18 +64,18 @@
       gap: 12px;
     }
     .fact {
-      background: rgba(0,0,0,0.2);
+      background: rgba(7,5,12,0.42);
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(228,193,124,0.12);
       padding: 14px;
     }
     .fact .k {
-      color: #fbbf24;
+      color: var(--nf-gold, #e4c17c);
       font-size: 12px;
       margin-bottom: 6px;
     }
     .fact .v {
-      color: rgba(255,255,255,0.86);
+      color: rgba(242,234,219,0.86);
       font-size: 13px;
       line-height: 1.7;
     }
@@ -92,19 +88,20 @@
     label {
       display: block;
       font-size: 12px;
-      color: rgba(255,255,255,0.55);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       margin-bottom: 8px;
     }
     select, input[type="number"] {
       width: 100%;
       border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(0,0,0,0.25);
-      color: #e4e4e4;
+      border: 1px solid rgba(228,193,124,0.2);
+      background: rgba(7,5,12,0.55);
+      color: var(--nf-paper, #f2eadb);
       padding: 10px 12px;
       font-size: 14px;
       outline: none;
     }
+    select:focus, input[type="number"]:focus { border-color: rgba(228,193,124,0.55); }
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -114,19 +111,19 @@
     .btn {
       padding: 10px 20px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       border: none;
       border-radius: 20px;
       cursor: pointer;
-      transition: all 0.3s;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #1a1a2e;
+      transition: all 0.25s;
+      background: linear-gradient(135deg, #f6e0a4, #c99a52);
+      color: #1b1209;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(251,191,36,0.28); }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(228,193,124,0.28); }
     .btn.secondary {
-      background: rgba(255,255,255,0.08);
-      color: #fbbf24;
-      border: 1px solid rgba(251,191,36,0.3);
+      background: rgba(228,193,124,0.06);
+      color: var(--nf-gold-bright, #f8e4b0);
+      border: 1px solid rgba(228,193,124,0.28);
     }
     .result-grid {
       display: grid;
@@ -135,52 +132,53 @@
       margin-top: 14px;
     }
     .result-item {
-      background: rgba(0,0,0,0.2);
+      background: rgba(7,5,12,0.42);
       border-radius: 10px;
       padding: 12px;
       text-align: center;
+      border: 1px solid rgba(228,193,124,0.08);
     }
     .result-item .label {
-      color: rgba(255,255,255,0.52);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       font-size: 12px;
       margin-bottom: 6px;
     }
     .result-item .value {
-      color: #fbbf24;
+      color: var(--nf-gold, #e4c17c);
       font-weight: 700;
       font-size: 1.3rem;
     }
-    .result-item.green .value { color: #4ade80; }
-    .result-item.red .value { color: #f87171; }
+    .result-item.green .value { color: #81c784; }
+    .result-item.red .value { color: #ff6b6b; }
     .map-wrap {
       margin-top: 16px;
-      background: rgba(0,0,0,0.2);
+      background: rgba(7,5,12,0.42);
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(228,193,124,0.12);
       padding: 12px;
       overflow-x: auto;
     }
     .map-note {
       margin-top: 8px;
-      color: rgba(255,255,255,0.55);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       font-size: 12px;
       text-align: center;
       line-height: 1.6;
     }
     .dir-note {
       margin-top: 10px;
-      color: rgba(255,255,255,0.68);
+      color: rgba(242,234,219,0.78);
       font-size: 12px;
       line-height: 1.7;
-      background: rgba(0,0,0,0.22);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(7,5,12,0.42);
+      border: 1px solid rgba(228,193,124,0.12);
       border-radius: 10px;
       padding: 10px 12px;
     }
     .replay-box {
       margin-top: 12px;
-      background: rgba(0,0,0,0.22);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(7,5,12,0.42);
+      border: 1px solid rgba(228,193,124,0.12);
       border-radius: 12px;
       padding: 12px;
     }
@@ -191,31 +189,33 @@
       gap: 10px;
     }
     .replay-meta {
-      color: rgba(255,255,255,0.65);
+      color: var(--nf-muted, rgba(242,234,219,0.68));
       font-size: 12px;
       min-width: 140px;
     }
     .replay-slider {
       flex: 1;
       min-width: 180px;
-      accent-color: #fbbf24;
+      accent-color: var(--nf-gold, #e4c17c);
     }
     .mini-btn {
       padding: 6px 12px;
       border-radius: 14px;
-      border: 1px solid rgba(251,191,36,0.3);
-      background: rgba(251,191,36,0.12);
-      color: #fbbf24;
+      border: 1px solid rgba(228,193,124,0.28);
+      background: rgba(228,193,124,0.1);
+      color: var(--nf-gold-bright, #f8e4b0);
       font-size: 12px;
       cursor: pointer;
     }
-    .mini-btn:hover { background: rgba(251,191,36,0.2); }
+    .mini-btn:hover { background: rgba(228,193,124,0.18); }
     #mazeCanvas {
       display: block;
       margin: 0 auto;
+      max-width: 100%;
+      height: auto;
       border-radius: 8px;
-      background: #0b1221;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: #0b0a14;
+      border: 1px solid rgba(228,193,124,0.12);
     }
     .insight {
       margin-top: 14px;
@@ -223,9 +223,9 @@
       padding: 14px;
       line-height: 1.8;
       font-size: 14px;
-      color: rgba(255,255,255,0.78);
-      border: 1px solid rgba(251,191,36,0.2);
-      background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(245,158,11,0.04));
+      color: rgba(242,234,219,0.82);
+      border: 1px solid rgba(228,193,124,0.2);
+      background: linear-gradient(135deg, rgba(228,193,124,0.09), rgba(180,136,76,0.04));
     }
     .chart-box {
       margin-top: 16px;
@@ -233,30 +233,37 @@
       height: 300px;
     }
     @media (max-width: 600px) {
-      .header h1 { font-size: 1.7rem; }
+      .card { padding: 16px 14px; }
       .chart-box { height: 250px; }
+      .replay-meta { min-width: 0; }
+      .replay-slider { min-width: 140px; }
+    }
+
+    @media (max-width: 640px) {
+      body.numfeel-shell.detail-page .site-content .header h1 { font-size: 1.75rem; line-height: 1.25; }
+      body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
-    <h1><i class="ti ti-route"></i> 迷宫里一直向右走就能到出口？</h1>
-    <p>很多人从小听过这个口诀：把右手贴墙，一直走就能出去。<br>它在部分迷宫里是真的，但在有环路和孤岛墙体时会失灵。</p>
+    <h1><i class="ti ti-route"></i> 右手贴墙走，真能摸出迷宫吗？</h1>
+    <p>小时候常听人说：进了迷宫，把右手贴着墙一直走，总能到出口。<br>单通路的老商场里确实管用；一旦中间有中庭或环路，就会绕回原地。</p>
   </div>
 
   <div class="card">
     <div class="card-title"><i class="ti ti-bulb"></i> 先说结论</div>
     <div class="facts">
-      <div class="fact"><div class="k">口诀成立条件</div><div class="v">迷宫墙体是单连通结构，起点和出口与同一外边界连通。</div></div>
-      <div class="fact"><div class="k">口诀失灵条件</div><div class="v">存在内部孤岛或环路时，你可能一直绕圈，不会主动离开当前墙面。</div></div>
-      <div class="fact"><div class="k">对照策略</div><div class="v">最短路搜索（BFS）不依赖墙面跟随，只要出口可达就能找到路径。</div></div>
+      <div class="fact"><div class="k">什么时候管用</div><div class="v">迷宫内部没有孤岛（所有墙体连成一片，等价于没有环路）。最常见的就是单通路（树状）迷宫。</div></div>
+      <div class="fact"><div class="k">什么时候失灵</div><div class="v">中间有孤岛或环路时，手会一直贴着同一圈墙打转，明明出口就在隔壁也过不去。</div></div>
+      <div class="fact"><div class="k">对照策略</div><div class="v">BFS 最短路只看「哪条路最短」，不依赖贴墙方向；只要出口可达就一定能找到。</div></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title"><i class="ti ti-map-2"></i> 单局验证：同一个迷宫，两种算法</div>
-    <div class="card-desc">选择迷宫和初始朝向后，对比「右手法」与「最短路」。金色是右手路径，绿色是最短路径。</div>
+    <div class="card-title"><i class="ti ti-map-2"></i> 先看一局：同一个迷宫，两种走法</div>
+    <div class="card-desc">换一个具体场景和初始朝向，对比「右手法」和「最短路」。金色是右手法实际轨迹，绿色是最短路线。</div>
     <div class="ctrl-row">
       <div>
         <label>迷宫类型</label>
@@ -306,8 +313,8 @@
   </div>
 
   <div class="card">
-    <div class="card-title"><i class="ti ti-chart-bar"></i> 批量试验：口诀到底稳定吗</div>
-    <div class="card-desc">随机抽取迷宫和初始朝向，重复试验。看右手法成功率和失败原因分布。</div>
+    <div class="card-title"><i class="ti ti-chart-bar"></i> 批量试验：换个朝向，口诀还灵吗</div>
+    <div class="card-desc">在三个场景里随机抽迷宫、随机换初始朝向，重复试验，看看右手法到底有多大概率失灵。</div>
     <div class="ctrl-row">
       <div>
         <label>试验次数</label>
@@ -381,9 +388,9 @@
     for (let r = 0; r < maze.height; r++) {
       for (let c = 0; c < maze.width; c++) {
         const wall = maze.grid[r][c] === '#';
-        ctx.fillStyle = wall ? '#10182f' : '#1f2a44';
+        ctx.fillStyle = wall ? '#120e1d' : '#1d1730';
         ctx.fillRect(c * cell, r * cell, cell, cell);
-        ctx.strokeStyle = wall ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.11)';
+        ctx.strokeStyle = wall ? 'rgba(228,193,124,0.05)' : 'rgba(242,234,219,0.10)';
         ctx.lineWidth = 1;
         ctx.strokeRect(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1);
       }
@@ -409,9 +416,9 @@
     };
 
     const rightPathVisible = rightResult.path.slice(0, replayIndex + 1);
-    paintPath(rightPathVisible, '#fbbf24', 0.95);
+    paintPath(rightPathVisible, '#e4c17c', 0.95);
     if (showShortestPath) {
-      paintPath(shortestResult.path, '#4ade80', 0.8);
+      paintPath(shortestResult.path, '#81c784', 0.8);
     }
 
     const drawMarker = (pos, label, bg) => {
@@ -437,24 +444,36 @@
     drawMaze(lastSingle.maze, lastSingle.right, lastSingle.shortest);
   }
 
+  const REASON_LABELS = {
+    EXIT: '到达出口',
+    LOOP: '绕圈（死循环）',
+    STUCK: '无路可走',
+    MAX_STEPS: '超过步数上限'
+  };
+
+  function reasonLabel(reason) {
+    return REASON_LABELS[reason] || reason;
+  }
+
   function singleInsightText(rightResult, shortestResult, mazeName) {
     if (rightResult.success) {
-      return `这次在「${mazeName}」中，右手法成功了，用了 ${rightResult.steps} 步。最短路只要 ${shortestResult.distance} 步。口诀不是错，只是它只在一类迷宫里稳定。`;
+      return `这次在「${mazeName}」中，右手法用了 ${rightResult.steps} 步到达出口，最短路只要 ${shortestResult.distance} 步。口诀在这类没有孤岛的迷宫里确实有效，只是经常绕远路。`;
     }
     if (rightResult.reason === 'LOOP' && shortestResult.reachable) {
-      return `这次右手法进入了循环，但最短路依然能到出口。核心原因是你一直贴着同一面墙走，遇到内部孤岛时会绕圈。`;
+      return `右手法绕回了走过的格子，但最短路依然能到出口。原因是你一直贴着同一圈墙走，遇到中庭孤岛就出不去了。`;
     }
     if (!shortestResult.reachable) {
       return '这个迷宫本身不可达，任何算法都到不了出口。';
     }
-    return `这次右手法失败（${rightResult.reason}），但最短路可达。说明“贴墙走”不是通用解法。`;
+    return `这次右手法失败了（${reasonLabel(rightResult.reason)}），但最短路可达。说明贴墙走不是通用解法。`;
   }
 
   function runSingle() {
     const mazeId = mazeSelect.value;
     const mazeData = PRESET_MAZES[mazeId];
     const initialDir = dirSelect.value;
-    const maxSteps = Math.max(100, Number(maxStepsInput.value || 3000));
+    const maxSteps = clampInt(maxStepsInput.value, 100, 10000, 3000);
+    maxStepsInput.value = String(maxSteps);
     const maze = parseMaze(mazeData.rows);
     const right = simulateRightHand(maze, { initialDir, maxSteps });
     const shortest = shortestPath(maze);
@@ -465,8 +484,7 @@
     replayIndex = Math.max(0, right.path.length - 1);
     updateReplayView();
 
-    const reasonLabel = right.reason === 'LOOP' ? '死循环' : right.reason;
-    document.getElementById('rightOutcome').textContent = right.success ? '到达出口' : reasonLabel;
+    document.getElementById('rightOutcome').textContent = right.success ? '到达出口' : reasonLabel(right.reason);
     document.getElementById('rightSteps').textContent = String(right.steps);
     document.getElementById('shortestReach').textContent = shortest.reachable ? '可达' : '不可达';
     document.getElementById('shortestLen').textContent = shortest.reachable ? String(shortest.distance) : '-';
@@ -474,7 +492,7 @@
 
     const dirResults = ['N', 'E', 'S', 'W'].map(d => {
       const r = simulateRightHand(maze, { initialDir: d, maxSteps });
-      const label = r.success ? `到达:${r.steps}` : `${r.reason === 'LOOP' ? '死循环' : r.reason}:${r.steps}`;
+      const label = r.success ? `到达:${r.steps}` : `${reasonLabel(r.reason)}:${r.steps}`;
       return { d, label, success: r.success, reason: r.reason, steps: r.steps };
     });
     const uniqueLabels = new Set(dirResults.map(x => x.label));
@@ -503,8 +521,8 @@
         datasets: [{
           label: '次数',
           data,
-          backgroundColor: ['rgba(74, 222, 128, 0.75)', 'rgba(248, 113, 113, 0.75)', 'rgba(96, 165, 250, 0.75)'],
-          borderColor: ['#4ade80', '#f87171', '#60a5fa'],
+          backgroundColor: ['rgba(129, 199, 132, 0.75)', 'rgba(255, 107, 107, 0.75)', 'rgba(144, 202, 249, 0.75)'],
+          borderColor: ['#81c784', '#ff6b6b', '#90caf9'],
           borderWidth: 1.5
         }]
       },
@@ -521,7 +539,8 @@
   }
 
   function runBatch() {
-    const trials = Math.max(20, Number(batchTrialsInput.value || 400));
+    const trials = clampInt(batchTrialsInput.value, 20, 5000, 400);
+    batchTrialsInput.value = String(trials);
     const summary = runBatchExperiment(trials, { maxSteps: 3000 });
     const successRate = ((summary.rightHandSuccess / summary.total) * 100).toFixed(1);
     const loopRate = ((summary.rightHandFailLoop / summary.total) * 100).toFixed(1);
@@ -579,6 +598,7 @@
     if (replayTimer) {
       clearReplayTimer();
       replayPlayBtn.textContent = '播放';
+      replayPlayBtn.click();
     }
   });
   buildMazeOptions();

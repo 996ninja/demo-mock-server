@@ -135,7 +135,7 @@
   }
 
   /**
-   * 该 demo 是否属于当前精选三张。
+   * 该 demo 是否属于当前精选卡组。
    * @param {string} slug demo slug
    * @returns {boolean}
    */
@@ -144,7 +144,7 @@
   }
 
   /**
-   * 当前卡组的相邻卡：精选模式在精选三张里循环，其余模式沿用相邻推荐。
+   * 当前卡组的相邻卡：精选模式在精选五张里循环（左右各 2 张），其余模式沿用相邻推荐。
    * @param {Object} demo 当前中央卡
    * @param {number} [count=2] 非精选模式每侧数量
    * @returns {{left:Array<Object>, right:Array<Object>}}
@@ -1273,8 +1273,9 @@
   }
 
   /**
-   * 后台尝试用 /leaderboard 历史总榜前 3 更新精选卡组。
-   * 首屏已用静态三张立即渲染；此请求 8 秒超时，失败/超时静默保留静态兜底。
+   * 后台尝试用 /leaderboard 历史总榜前 5 更新精选卡组。
+   * 首屏已用静态五张立即渲染；只有凑满 5 个有效 slug 才覆盖静态兜底，
+   * 此请求 8 秒超时，失败/超时/不足 5 个时静默保留静态五张。
    */
   function refreshFeaturedFromLeaderboard() {
     if (typeof window.fetch !== 'function') {
@@ -1325,7 +1326,7 @@
       })
       .catch(function() {
         if (timer) window.clearTimeout(timer);
-        // 静默保留静态精选三张，不影响首屏
+        // 静默保留静态精选五张，不影响首屏
       });
   }
 

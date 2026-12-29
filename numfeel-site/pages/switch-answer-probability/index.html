@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="../../favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
@@ -15,16 +15,21 @@
 <body>
 <div class="container">
 
-  <!-- ════════════ Hero ════════════ -->
+  <div class="header">
+    <h1><i class="ti ti-exchange"></i> 排除了两个选项，你该不该改答案？</h1>
+    <p>考场上遇到四选一单选题，你完全不会，先蒙了 A。检查时能确定 B、C 是错的，只剩 A 和 D——<br>直觉说五五开，数学说改选胜率会从 25% 跳到 75%。</p>
+  </div>
+
+  <!-- ════════════ 开场引导 ════════════ -->
   <section class="hero">
     <div class="hero-bg"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <span class="hero-eyebrow"><i class="ti ti-school"></i> 蒙提霍尔的四选一变体</span>
-      <h1 class="hero-title">排除了两个选项后，<br>你该不该改答案？</h1>
-      <p class="hero-sub">第一遍随机选了 A，检查时排除了 B 和 C。剩下 A 和 D，改不改？<br>直觉说各 50%，数学说改了从 25% 跳到 75%。</p>
+      <h2 class="hero-title">先亲手蒙 10 道题，再看 10000 次模拟</h2>
+      <p class="hero-sub">每轮系统会随机生成一个正确答案，并可靠排除两个错误选项。你可以坚持，也可以换选，最后看两种策略各自的战绩。</p>
       <button class="btn btn-primary btn-lg" id="heroStartBtn">
-        <i class="ti ti-edit"></i> 开始答题
+        <i class="ti ti-edit"></i> 开始蒙题
       </button>
       <button class="btn btn-ghost" id="heroSkipBtn">
         <i class="ti ti-player-track-next"></i> 跳过，直接看模拟
@@ -36,8 +41,8 @@
   <section class="module" id="module1">
     <div class="module-head">
       <span class="module-tag"><i class="ti ti-hand-click"></i> 模块一 · 亲自答题</span>
-      <h2>先按直觉玩 10 轮，积累你自己的数据</h2>
-      <p class="module-hint">每轮：随机猜一个 → 系统排除两个错误选项 → 你决定改不改 → 揭晓。两种策略分别记分。</p>
+      <h2>先在考场上蒙 10 道题，攒自己的数据</h2>
+      <p class="module-hint">每轮：完全不会，随机蒙一个 → 检查时确定两个错误项 → 你决定改不改 → 揭晓。两种策略分别记分。</p>
     </div>
 
     <div class="quiz-card">
@@ -48,7 +53,7 @@
 
       <div class="quiz-prompt" id="quizPrompt">
         <i class="ti ti-help"></i>
-        <span>下面这道题，你毫无头绪。凭直觉点一个选项。</span>
+        <span>考场上遇到第 1 道四选一题，你完全没复习到，只能凭直觉先蒙一个。</span>
       </div>
 
       <div class="options-row" id="optionsRow">
@@ -106,7 +111,7 @@
     <div class="module-head">
       <span class="module-tag tag-purple"><i class="ti ti-dice-5"></i> 模块二 · 万次模拟</span>
       <h2>10000 次模拟，让结论无可辩驳</h2>
-      <p class="module-hint">三个策略同时跑，数字逐帧跳动，看曲线各自趋近理论值。</p>
+      <p class="module-hint">三个策略在同一批随机题目上同时跑，数字逐帧跳动，看曲线各自趋近理论值。</p>
     </div>
 
     <div class="sim-controls card">
@@ -183,8 +188,8 @@
       <div class="flow-steps" id="flowSteps">
         <div class="flow-step" data-step="0"><span class="fs-num">1</span><span class="fs-text">初始：四个选项各 25%</span></div>
         <div class="flow-step" data-step="1"><span class="fs-num">2</span><span class="fs-text">你随机选了 A —— 选择不改变概率，A 仍 25%</span></div>
-        <div class="flow-step" data-step="2"><span class="fs-num">3</span><span class="fs-text">排除 B、C —— 它们的概率流向剩余选项</span></div>
-        <div class="flow-step" data-step="3"><span class="fs-num">4</span><span class="fs-text">A 仍 25%，D 升到 75%</span></div>
+        <div class="flow-step" data-step="2"><span class="fs-num">3</span><span class="fs-text">可靠排除了 B、C —— 它们合起来的 50% 概率要重新分配</span></div>
+        <div class="flow-step" data-step="3"><span class="fs-num">4</span><span class="fs-text">A 仍 25%，剩下的 D 拿到 75%</span></div>
       </div>
       <button class="btn btn-primary" id="flowReplayBtn"><i class="ti ti-refresh"></i> 重播动画</button>
       <p class="flow-caption" id="flowCaption">你的随机选择没有创造任何信息，A 的概率始终是 1/4。</p>
@@ -297,7 +302,7 @@
   <details class="why-details card">
     <summary><i class="ti ti-question-mark"></i> 为什么？一句话解释 + 展开推导</summary>
     <div class="why-body">
-      <p><b class="hl-gold">一句话：</b>你第一遍随机猜的 A 没有携带任何信息，它的正确概率始终是 1/4；排除 B、C 后，它们原本承担的 2/4 概率全部转移到唯一剩下的 D 上，所以 D = 3/4。</p>
+      <p><b class="hl-gold">一句话：</b>第一遍靠蒙选出的 A 没有携带任何信息，正确概率始终是 1/4；可靠排除 B、C 后，它们原本合起来的 2/4 概率只能落到剩下的 D 上，所以 D = 3/4。</p>
       <p><b class="hl-blue">展开：</b>用贝叶斯看。记"排除 BC"为证据 E。</p>
       <ul class="formula-list">
         <li>P(E | 答案=A) = 1/3（从 {BC, BD, CD} 三种排除组合里恰好选到 BC）</li>
@@ -306,7 +311,7 @@
         <li>P(答案=A | E) = (1/3 × 1/4) / (1/12 + 1/4) = 1/4</li>
         <li>P(答案=D | E) = (1 × 1/4) / (1/3) = 3/4</li>
       </ul>
-      <p>关键前提：排除必须是"可靠的"——你确实能判断 B、C 是错的。如果排除本身可能误伤正确答案，优势就消失，A 和 D 退回各 1/2。</p>
+      <p>关键前提：排除必须是「可靠的」——你确实能判断 B、C 是错的。如果排除本身可能误伤正确答案（随机排除），仅知道 B、C 被划掉时，A 仍 25%、D 仍 25%，另有 50% 概率正确项已被误删；只有事后确认 B、C 恰好都错时，A 和 D 才各占 50%。</p>
     </div>
   </details>
 

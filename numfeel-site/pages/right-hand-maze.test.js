@@ -3,7 +3,8 @@ const {
   parseMaze,
   simulateRightHand,
   shortestPath,
-  runBatchExperiment
+  runBatchExperiment,
+  clampInt
 } = require('./right-hand-maze-logic.js');
 
 let passed = 0;
@@ -64,6 +65,29 @@ console.log('\n📊 批量实验');
   assert(summary.reachableByShortestPath === 300, '预设迷宫均可达');
   assert(summary.rightHandSuccess > 0, '批量实验存在成功样本');
   assert(summary.rightHandFailLoop > 0, '批量实验存在绕圈失败样本');
+}
+
+console.log('\n🧪 边界与异常输入');
+{
+  const same = parseMaze(['#####', '#SE.#', '#####']);
+  const r = simulateRightHand(same, { initialDir: 'E' });
+  assert(r.success && r.reason === 'EXIT' && r.steps === 1, '起点紧邻出口时 1 步到达');
+
+  const sameCell = parseMaze(['#####', '#S..#', '#.E.#', '#####']);
+  const startAtExit = { ...sameCell, exit: { ...sameCell.start } };
+  const r0 = simulateRightHand(startAtExit, { initialDir: 'N' });
+  assert(r0.success && r0.steps === 0 && r0.path.length === 1, '起点就是出口时 0 步成功');
+
+  assert(clampInt('999999', 100, 10000, 3000) === 10000, '超大最大步数会被钳制到上限');
+  assert(clampInt(-5, 20, 5000, 400) === 20, '负数试验次数会被钳制到下限');
+  assert(clampInt('abc', 20, 5000, 400) === 400, '非法输入回退到默认值');
+
+  const zero = runBatchExperiment(0, { maxSteps: 50 });
+  assert(zero.total === 1 && zero.reachableByShortestPath === 1, '0 次批量会被钳制为 1 次且不产生 NaN');
+
+  let threw = false;
+  try { simulateRightHand(PRESET_MAZES.simple.rows, { initialDir: 'X' }); } catch (e) { threw = true; }
+  assert(threw, '非法初始朝向会抛错');
 }
 
 console.log(`\n${'='.repeat(36)}`);

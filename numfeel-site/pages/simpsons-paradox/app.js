@@ -81,7 +81,7 @@
     cardsWrap.innerHTML = '';
 
     rates.forEach(function (r) {
-      var femaleWin = r.diff >= 0;
+      var femaleWin = r.diff > 0;
 
       // 桌面端表格
       var tr = document.createElement('tr');
@@ -141,35 +141,48 @@
     wrap.innerHTML = '';
     var o = overallRates();
 
-    DEPARTMENTS.forEach(function (d) {
-      var mPct = (d.maleApply / o.maleApply * 100);
-      var fPct = (d.femaleApply / o.femaleApply * 100);
-      var total = mPct + fPct;
-      var avgRate = ((deptRate(d).maleRate * 100 + deptRate(d).femaleRate * 100) / 2).toFixed(0);
+    // 各系申请人数占该性别总申请人数的比例
+    var shares = DEPARTMENTS.map(function (d) {
+      return {
+        dept: d,
+        malePct: d.maleApply / o.maleApply * 100,
+        femalePct: d.femaleApply / o.femaleApply * 100
+      };
+    });
+    var maxShare = 0;
+    shares.forEach(function (s) {
+      maxShare = Math.max(maxShare, s.malePct, s.femalePct);
+    });
 
+    shares.forEach(function (s) {
+      var d = s.dept;
+      var rate = deptRate(d);
       var row = document.createElement('div');
       row.className = 'dist-row';
       row.innerHTML =
         '<div class="dist-label">' + d.id + '</div>' +
-        '<div class="dist-bar-wrap">' +
-          '<div class="dist-seg male" style="width:' + (mPct / total * 100) + '%;">' +
-            (mPct >= 5 ? mPct.toFixed(0) + '%' : '') +
+        '<div class="dist-bars">' +
+          '<div class="dist-bar-line">' +
+            '<span class="dist-gender male">男</span>' +
+            '<div class="dist-track"><div class="dist-fill male" style="width:' + (s.malePct / maxShare * 100) + '%;"></div></div>' +
+            '<span class="dist-value male">' + s.malePct.toFixed(1) + '%</span>' +
           '</div>' +
-          '<div class="dist-seg female" style="width:' + (fPct / total * 100) + '%;">' +
-            (fPct >= 5 ? fPct.toFixed(0) + '%' : '') +
+          '<div class="dist-bar-line">' +
+            '<span class="dist-gender female">女</span>' +
+            '<div class="dist-track"><div class="dist-fill female" style="width:' + (s.femalePct / maxShare * 100) + '%;"></div></div>' +
+            '<span class="dist-value female">' + s.femalePct.toFixed(1) + '%</span>' +
           '</div>' +
         '</div>' +
-        '<div class="dist-rate-label">' + avgRate + '%</div>';
+        '<div class="dist-rate-label">男 ' + (rate.maleRate * 100).toFixed(0) + '%<br>女 ' + (rate.femaleRate * 100).toFixed(0) + '%</div>';
       wrap.appendChild(row);
     });
 
-    // 图例
     var legend = document.createElement('div');
     legend.className = 'chart-legend';
     legend.innerHTML =
-      '<span style="color:#60a5fa;">■ 男生申请占比</span>' +
-      '<span style="color:#f472b6;">■ 女生申请占比</span>' +
-      '<span style="color:#64748b;">右侧 = 平均录取率</span>';
+      '<span style="color:#90caf9;">■ 男生申请占比（占全部男性申请）</span>' +
+      '<span style="color:#f0a6c7;">■ 女生申请占比（占全部女性申请）</span>' +
+      '<span style="color:#8d8171;">右侧 = 该系男女录取率</span>';
     wrap.appendChild(legend);
   }
 
@@ -213,8 +226,16 @@
 
   function renderCounterfactual() {
     var sim = simulateEqualDistribution();
+    var o = overallRates();
     document.getElementById('simOriginal').textContent = (sim.originalRate * 100).toFixed(1) + '%';
     document.getElementById('simCounterfactual').textContent = (sim.simulatedRate * 100).toFixed(1) + '%';
+    var note = document.getElementById('simNote');
+    if (note) {
+      note.innerHTML = '按同样的系别录取率、只把申请分布换成男生的分布，女生整体录取率会从 <strong>' +
+        (sim.originalRate * 100).toFixed(1) + '%</strong> 升到 <strong>' +
+        (sim.simulatedRate * 100).toFixed(1) + '%</strong>，甚至高于男生的 ' +
+        (o.maleRate * 100).toFixed(1) + '%。';
+    }
   }
 
   // ── Step 3: 蒙特卡洛 ──
@@ -228,10 +249,11 @@
 
   window.runMonteCarlo = function () {
     var btn = document.getElementById('runSimBtn');
+    if (btn.disabled) return;
     btn.disabled = true;
     btn.innerHTML = '<i class="ti ti-loader-2"></i> 模拟中...';
 
-    var trials = parseInt(trialSlider.value) || 1000;
+    var trials = Math.min(5000, Math.max(100, parseInt(trialSlider.value, 10) || 1000));
     nfTrack('run_mc', { trials: trials });
 
     setTimeout(function () {
@@ -240,13 +262,13 @@
       document.getElementById('simResult').style.display = 'block';
       document.getElementById('mcRate').textContent = (result.rate * 100).toFixed(1) + '%';
       document.getElementById('mcLabel').textContent =
-        result.trials + ' 次模拟中，' + result.paradoxCount + ' 次出现辛普森悖论';
+        result.trials + ' 次模拟中，' + result.paradoxCount + ' 次出现“多数分组方向与合并方向相反”';
 
       btn.disabled = false;
       btn.innerHTML = '<i class="ti ti-player-play"></i> 再跑一次';
 
       renderMCChart(result);
-    }, 50);
+    }, 30);
   };
 
   function renderMCChart(result) {
@@ -267,7 +289,7 @@
     // 跑多批次获取分布
     var rates = [];
     for (var i = 0; i < 20; i++) {
-      var r = monteCarloParadox(Math.floor(result.trials / 20), 6);
+      var r = monteCarloParadox(Math.max(5, Math.floor(result.trials / 20)), 6);
       rates.push(r.rate * 100);
     }
 
