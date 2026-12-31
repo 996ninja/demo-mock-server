@@ -15,6 +15,7 @@ import java.util.function.Function;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -26,6 +27,8 @@ class StatsProxyControllerTest {
 
     private WebClient mockWebClient;
     private WebClient.RequestBodyUriSpec mockPostUriSpec;
+    private WebClient.RequestHeadersSpec mockGetHeadersSpec;
+    private WebClient.RequestBodySpec mockPostBodySpec;
     private WebClient.ResponseSpec mockResponseSpec;
     private WebTestClient client;
 
@@ -37,8 +40,8 @@ class StatsProxyControllerTest {
         mockResponseSpec = mock(WebClient.ResponseSpec.class);
 
         WebClient.RequestHeadersUriSpec mockGetUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
-        WebClient.RequestHeadersSpec mockGetHeadersSpec = mock(WebClient.RequestHeadersSpec.class);
-        WebClient.RequestBodySpec mockPostBodySpec = mock(WebClient.RequestBodySpec.class);
+        mockGetHeadersSpec = mock(WebClient.RequestHeadersSpec.class);
+        mockPostBodySpec = mock(WebClient.RequestBodySpec.class);
 
         when(mockWebClient.get()).thenReturn(mockGetUriSpec);
         when(mockGetUriSpec.uri(any(Function.class))).thenReturn(mockGetHeadersSpec);
@@ -102,6 +105,7 @@ class StatsProxyControllerTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data").isEqualTo(42);
+        verify(mockGetHeadersSpec).header("X-Api-Token", "fake-token");
     }
 
     @Test
@@ -131,6 +135,7 @@ class StatsProxyControllerTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data").isEqualTo(151);
+        verify(mockPostBodySpec).header("X-Api-Token", "fake-token");
     }
 
     @Test

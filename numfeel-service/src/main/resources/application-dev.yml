@@ -20,12 +20,11 @@ server:
 quantum:
   base-url: https://cfapi.996.ninja
 
-# 上游统计 API（旧域名 api.996.ninja 当前不可用；counter 接口尚未迁移到 cfapi.996.ninja，
-# 此配置与 NINJA_API_TOKEN 仅为统计代理保留，待迁移后更新）
+# 上游统计 API（counter 接口已迁移到 cfapi.996.ninja，统计代理仍携带 X-Api-Token）
 ninja:
   api:
     token: ${NINJA_API_TOKEN:}
-    base-url: https://api.996.ninja
+    base-url: https://cfapi.996.ninja
 
 # Cloudflare Turnstile 密钥（切勿硬编码到代码中）
 turnstile:

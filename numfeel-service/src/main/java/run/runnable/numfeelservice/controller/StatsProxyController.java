@@ -22,8 +22,7 @@ import reactor.core.publisher.Mono;
 import java.util.Set;
 
 /**
- * 统计代理 Handler：转发计数到旧统计域名 api.996.ninja/counter，附带 X-Api-Token。
- * 注意：旧域名当前不可用，counter 接口尚未迁移到 cfapi.996.ninja，统计代理暂不可用。
+ * 统计代理 Handler：转发计数到 cfapi.996.ninja/counter，附带 X-Api-Token。
  * GET/POST /stats?action=incr|get|getAll&key=...&n=...
  */
 @RestController

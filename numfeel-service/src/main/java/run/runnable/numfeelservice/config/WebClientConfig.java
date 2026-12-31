@@ -18,8 +18,8 @@ import java.time.Duration;
  * 量子随机数与统计代理使用相互独立的 base-url：
  * <ul>
  *   <li>{@code quantumWebClient}：默认 {@code https://cfapi.996.ninja}，公开接口，无 token；</li>
- *   <li>{@code ninjaApiWebClient}：默认旧统计域名 {@code https://api.996.ninja}，
- *       旧域名当前不可用，{@code /counter/*} 接口尚未迁移，保留独立配置与 token。</li>
+ *   <li>{@code ninjaApiWebClient}：默认 {@code https://cfapi.996.ninja}，
+ *       {@code /counter/*} 已迁移到 cfapi，统计代理仍携带 X-Api-Token。</li>
  * </ul>
  */
 @Configuration
@@ -28,7 +28,7 @@ public class WebClientConfig {
     @Value("${quantum.base-url:https://cfapi.996.ninja}")
     private String quantumBaseUrl;
 
-    @Value("${ninja.api.base-url:https://api.996.ninja}")
+    @Value("${ninja.api.base-url:https://cfapi.996.ninja}")
     private String ninjaApiBaseUrl;
 
     @Value("${umami.base-url:https://umami.runnable.run}")
@@ -44,8 +44,8 @@ public class WebClientConfig {
     }
 
     /**
-     * 访问旧统计 API api.996.ninja 的客户端（信任全部证书，带超时）。
-     * 旧域名当前不可用，counter 接口待迁移，仅保留给统计代理继续携带 X-Api-Token 使用。
+     * 访问统计 API（默认 cfapi.996.ninja）的客户端（信任全部证书，带超时）。
+     * counter 接口已迁移到 cfapi，统计代理继续携带 X-Api-Token 使用。
      */
     @Bean
     public WebClient ninjaApiWebClient() {
