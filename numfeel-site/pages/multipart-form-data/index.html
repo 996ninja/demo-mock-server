@@ -11,7 +11,14 @@
   <link rel="canonical" href="https://numfeel.996.ninja/pages/multipart-form-data/">
   <title>为什么传文件要用 multipart/form-data | 数字直觉</title>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/multipart-form-data/#webapp","name":"为什么传文件要用 multipart/form-data","description":"直接把文件塞进 body 不行吗？现场把裸 body 和 multipart 都编出来：boundary 切开、每个 part 各自带文件名和 Content-Type，再真上传看后端怎么解；用真 Spring Boot 解析验证一次往返不...","url":"https://numfeel.996.ninja/pages/multipart-form-data/","image":"https://img.996.ninja/numfeel-covers/multipart-form-data.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/multipart-form-data/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"传文件为什么不能直接把文件塞进body，而要用multipart/form-data？","acceptedAnswer":{"@type":"Answer","text":"裸body（application/octet-stream）没有结构；multipart/form-data用boundary把body切成带边界的多个part，每个part可自带字段名、文件名和Content-Type，供服务器按boundary解包。关键是给body装上结构边界，而不是省带宽。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
 
     <div class="header">
@@ -99,7 +106,10 @@
       <p>知乎精选追问的回应：服务器要收到的「所有 part」才拼文件、不能断点续传——都是上层框架/应用的问题，跟 multipart 本身体质无关，见文章。</p>
     </div>
 
-  </div><!-- /container -->
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div><!-- /container -->
 
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>

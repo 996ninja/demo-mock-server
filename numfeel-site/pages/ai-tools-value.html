@@ -176,7 +176,14 @@
       .chart-wrap { height: 280px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -192,7 +199,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ai-tools-value#webapp","name":"AI工具值不值得付费？ROI计算器","description":"把工作拆成起草、检索、润色和核验返工，算清AI工具的付费阈值、盈亏平衡点和ROI区间。","url":"https://numfeel.996.ninja/pages/ai-tools-value","image":"https://img.996.ninja/numfeel-covers/ai-tools-value.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ai-tools-value#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"AI 工具值不值得付费该怎么判断？","acceptedAnswer":{"@type":"Answer","text":"把工作拆成起草、检索、润色和核验返工，先算每任务节省时间 = 手工耗时 −（各项耗时 ×(1−节省比例) + 核验返工），再算净收益 = 每月任务数 × 节省时间 ÷ 60 × 小时价值 − 工具月费；净收益 ≥ 0 才划算，盈亏平衡任务量 = 工具月费 ÷ 每任务节省时间的价值。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-robot"></i> AI工具值不值得付费</h1>
@@ -284,7 +291,10 @@
         <canvas id="roiChart"></canvas>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     let roiChart = null;

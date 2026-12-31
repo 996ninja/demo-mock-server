@@ -191,7 +191,14 @@
       .schedule-card { padding: 12px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -207,7 +214,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/reinforcement-schedules#webapp","name":"变比强化：最强成瘾机制","description":"四种强化时间表对比模拟：固定比率、可变比率、固定间隔、可变间隔。实时响应率曲线，揭示变比强化为何是最强成瘾机制。","url":"https://numfeel.996.ninja/pages/reinforcement-schedules","image":"https://img.996.ninja/numfeel-covers/reinforcement-schedules.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/reinforcement-schedules#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么变比率强化被认为是最强成瘾机制？","acceptedAnswer":{"@type":"Answer","text":"因为奖励不可预测：变比率响应率最高，不确定性让多巴胺持续高位；它没有固定间隔的扇贝效应停顿，停止奖励后消退也最慢，对应老虎机、短视频和盲盒等设计。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-brain"></i> 变比强化：最强成瘾机制</h1>
@@ -354,6 +361,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

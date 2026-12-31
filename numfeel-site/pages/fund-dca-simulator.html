@@ -248,7 +248,14 @@
       .result-card .value { font-size: 1.4rem; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -264,7 +271,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/fund-dca-simulator#webapp","name":"基金定投模拟器 — 微笑曲线vs哭泣曲线","description":"定投一定赚钱吗？模拟不同市场走势，看看微笑曲线和哭泣曲线的区别，理解定投的数学原理。","url":"https://numfeel.996.ninja/pages/fund-dca-simulator","image":"https://img.996.ninja/numfeel-covers/fund-dca-simulator.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/fund-dca-simulator#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"定投一定赚钱吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。定投不是稳赚不赔的魔法，本质是「平均成本法」：净值低时同样的钱买更多份额，净值高时买更少份额；微笑曲线（先跌后涨）是定投最理想的场景，哭泣曲线（先涨后跌）是定投最糟糕的场景，而且你还要能坚持到微笑曲线右半边。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
   <div class="header">
@@ -383,6 +390,9 @@
       </p>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

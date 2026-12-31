@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/crit-rate-vs-damage/#webapp","name":"暴击率+5% vs 暴击伤害+10%：到底选哪个","description":"游戏里「暴击率+5%」和「暴击伤害+10%」到底哪个更值得？四关互动测试，从直觉到期望到方差，把这道经典词条题彻底算清楚。","url":"https://numfeel.996.ninja/pages/crit-rate-vs-damage/","image":"https://img.996.ninja/numfeel-covers/crit-rate-vs-damage.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/crit-rate-vs-damage/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"暴击率+5% vs 暴击伤害+10%：到底选哪个？","acceptedAnswer":{"@type":"Answer","text":"暴伤 / 暴击率 < 2 → 优先补暴伤；> 2 → 优先补暴击率；接近 2 → 哪个便宜堆哪个。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ── Hero：进入互动主入口 ── -->
@@ -401,6 +408,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/mortgage-30-years/#webapp","name":"30年房贷：你的半辈子值多少利息","description":"30年房贷到底意味着什么？交互式计算器，可视化你的还款时间线、利息构成、月供压力和通胀对冲效应。","url":"https://numfeel.996.ninja/pages/mortgage-30-years/","image":"https://img.996.ninja/numfeel-covers/mortgage-30-years.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/mortgage-30-years/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"30年房贷除了月供，还要关注哪些长期成本？","acceptedAnswer":{"@type":"Answer","text":"按默认 100 万元、30 年、年利率 3.5% 做等额本息：月供约 4,490 元，总利息约 61.7 万元，利息占本金 61.7%；前 10 年每月还款中利息都高于本金，到第 11 年本金偿还才超过利息。若年通胀 3%，30 年后同样 4,490 元月供的实际购买力只剩约 1,850 元。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -266,6 +273,9 @@
 
 
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="logic.js"></script>

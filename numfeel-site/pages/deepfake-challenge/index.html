@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/deepfake-challenge/#webapp","name":"Deepfake 识别挑战","description":"12张人脸照片，一半真人一半AI生成。你能分辨几张？用信号检测论量化你的辨别力，对比人类平均24.5%的识别率。","url":"https://numfeel.996.ninja/pages/deepfake-challenge/","image":"https://img.996.ninja/numfeel-covers/deepfake-challenge.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/deepfake-challenge/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么 Deepfake 识别挑战用信号检测论的 d' 而不是准确率来评分？","acceptedAnswer":{"@type":"Answer","text":"因为准确率会被判断偏好污染，例如真假各半时全猜真人也能有 50% 准确率但辨别力为零；信号检测论的 d' 把辨别力和判断偏好分开计算，d' 为 0 表示纯猜，数值越高辨别力越强。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-scan-eye"></i> Deepfake 识别挑战</h1>
@@ -167,6 +174,9 @@
       </button>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <div class="zoom-lightbox" id="zoomLightbox">

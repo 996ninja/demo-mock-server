@@ -14,7 +14,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/tabler-icons.min.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ten-bets/#webapp","name":"十连注 · 十次押注怎么押","description":"十连注互动演示：本金 100 元，10 次下注机会，随机 1 次中 10 倍，其余必打水漂。手动画出资金曲线，看条件概率如何把公平赌局变成一道可解的数学题。","url":"https://numfeel.996.ninja/pages/ten-bets/","image":"https://img.996.ninja/numfeel-covers/ten-bets.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ten-bets/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"怎么押才能确保赚最多？","acceptedAnswer":{"@type":"Answer","text":"前 9 注各 1 元探路，没中第 10 注全押 91。保底 101，期望 185.5。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="wrap">
   <div class="term">
 
@@ -158,6 +165,9 @@
 
     <footer>中签位开局预定 · 中签即停（剩余机会必输）· 数字可在页面复算 · 数字直觉 tenbets.996.ninja</footer>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="ten-bets-logic.js"></script>

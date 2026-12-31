@@ -248,7 +248,14 @@
       .shock-value { font-size: 1.5rem; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -264,7 +271,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/dns-resolve#webapp","name":"DNS 解析：从一人维护到分布式","description":"1983年之前，全球互联网的地址簿是一个人手动维护的文本文件。体验HOSTS.TXT的线性查找之痛，对比DNS分层查询的优雅。","url":"https://numfeel.996.ninja/pages/dns-resolve","image":"https://img.996.ninja/numfeel-covers/dns-resolve.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/dns-resolve#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么 1983 年之前的 HOSTS.TXT 模式撑不起今天的互联网？","acceptedAnswer":{"@type":"Answer","text":"HOSTS.TXT 由一个人手动维护，约 500 条记录要邮件申请加 FTP 下载，查找是 O(n) 线性扫描，还存在单点故障和命名冲突，斯坦福断电就能让全网瘫痪；DNS 用分层命名空间、分布式存储和缓存，把查询变成约 3–4 次、耗时约 80ms（缓存命中 < 1ms）。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -537,6 +544,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

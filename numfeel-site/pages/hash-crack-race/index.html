@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/hash-crack-race/#webapp","name":"密码哈希破解竞速：80ms换800年","description":"同一个密码，MD5瞬间破解，bcrypt要800年。亲眼看四种哈希算法的破解速度差距，再体验一下80ms的登录延迟到底能不能感知。","url":"https://numfeel.996.ninja/pages/hash-crack-race/","image":"https://img.996.ninja/numfeel-covers/hash-crack-race.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/hash-crack-race/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"同一个密码，用不同哈希算法存储，被暴力破解的时间差多少？","acceptedAnswer":{"@type":"Answer","text":"你感受不到的 80ms，是攻击者多等 800 年的原因。bcrypt 一行代码的事，没有\"项目太小不需要\"这种说法。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -169,6 +176,9 @@
     </button>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- Toast -->

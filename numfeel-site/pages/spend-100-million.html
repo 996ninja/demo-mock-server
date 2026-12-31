@@ -351,7 +351,14 @@
       opacity: 1;
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -367,7 +374,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/spend-100-million#webapp","name":"一个亿花钱模拟器","description":"拥有一个亿有多痛苦？来试试把它花光。买豪车、豪宅、私人飞机…你会发现根本花不完。","url":"https://numfeel.996.ninja/pages/spend-100-million","image":"https://img.996.ninja/numfeel-covers/spend-100-million.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/spend-100-million#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"拥有一个亿有多痛苦？","acceptedAnswer":{"@type":"Answer","text":"得操心股市、房市、汇率…… 所以有钱人的痛苦是真实的—— 只是和我们的痛苦不在一个维度。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <a href="/" class="back-link">← 返回首页</a>
     <h1>💰 一个亿花钱模拟器</h1>
@@ -502,7 +509,10 @@
         </span>
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
   
   <div class="toast" id="toast"></div>
 

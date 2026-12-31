@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/commute-cost/#webapp","name":"通勤人生计算器","description":"每天通勤1小时的人，一辈子在路上花了多久？输入你的通勤时间，算出一生浪费了多少小时，换算成电影、书、马拉松。","url":"https://numfeel.996.ninja/pages/commute-cost/","image":"https://img.996.ninja/numfeel-covers/commute-cost.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/commute-cost/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"通勤一辈子会在路上花掉多少时间？","acceptedAnswer":{"@type":"Answer","text":"按页面默认参数（单程 40 分钟、每周 5 天、每年 48 周、工作 35 年）计算，每天往返 80 分钟，每年 320 小时，一辈子累计 11,200 小时（约 466.7 天或 1.28 年）；这些时间约等于 5,600 部电影、1,866 本书或 2,488 次全马（按电影 2h、书 6h、全马 4.5h 换算）。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -151,6 +158,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

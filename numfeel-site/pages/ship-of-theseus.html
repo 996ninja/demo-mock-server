@@ -304,7 +304,14 @@
       .slider { width: 150px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -320,7 +327,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ship-of-theseus#webapp","name":"忒修斯之船悖论","description":"一艘船的木板被逐渐替换，直到全部换新。它还是原来那艘船吗？你还是你吗？交互式探索同一性悖论。","url":"https://numfeel.996.ninja/pages/ship-of-theseus","image":"https://img.996.ninja/numfeel-covers/ship-of-theseus.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ship-of-theseus#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"如果一艘船的木板被逐渐替换，直到所有木板都是新的， 它还是原来那艘船吗？","acceptedAnswer":{"@type":"Answer","text":"你的身体每天都在更新细胞，大部分细胞在7-10年内会完全替换。 但你的记忆、性格、社会关系保持连续，所以你还是「你」。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
   <div class="header">
@@ -445,6 +452,9 @@
       </div>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

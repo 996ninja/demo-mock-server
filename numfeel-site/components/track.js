@@ -42,10 +42,10 @@
   // ── 纯函数（可独立测试，不依赖 DOM / window） ──────────────────────────
 
   /**
-   * 从页面路径推导 demo slug。
-   * 支持目录形式 `/pages/<slug>/`（含 index.html）、单文件形式 `/pages/<slug>.html`
-   * 以及 Cloudflare Pages 的规范 clean URL `/pages/<slug>`。
-   * 解析不出来或不满足后端 slug 格式时返回 null（调用方应据此静默禁用自己）。
+   * 从页面路径推导 demo slug（与 home-logic / scripts 的 derive_slug 同规则）。
+   * 支持单文件 `/pages/foo.html`、目录 `/pages/foo/`（含 index.html）、
+   * 规范 clean URL `/pages/foo`，以及多级路径 `/pages/a/b` → `a/b`。
+   * 解析不出来或不满足字符/长度限制时返回 null。
    *
    * @param {string} pathname location.pathname
    * @returns {string|null} demo slug，或 null
@@ -59,27 +59,42 @@
       return null;
     }
     var rest = pathname.slice(idx + '/pages/'.length);
+    var hashAt = rest.indexOf('#');
+    if (hashAt !== -1) rest = rest.slice(0, hashAt);
+    var queryAt = rest.indexOf('?');
+    if (queryAt !== -1) rest = rest.slice(0, queryAt);
+    rest = rest.replace(/\/+$/, '');
     if (!rest) {
       return null;
     }
-
-    var slug = null;
-    var slashIdx = rest.indexOf('/');
-    if (slashIdx !== -1) {
-      // 目录形式：/pages/<slug>/ 或 /pages/<slug>/index.html
-      slug = rest.slice(0, slashIdx);
-    } else {
-      // 单文件形式：/pages/<slug>.html 或规范 clean URL /pages/<slug>
-      var match = /^([^/]+)\.html$/.exec(rest);
-      slug = match ? match[1] : rest;
+    var parts = rest.split('/');
+    var last = parts[parts.length - 1];
+    if (/\.html$/i.test(last)) {
+      last = last.slice(0, -5);
+      if (!last) {
+        return null;
+      }
+      if (last.toLowerCase() === 'index' && parts.length > 1) {
+        parts.pop();
+      } else {
+        parts[parts.length - 1] = last;
+      }
+    } else if (last.toLowerCase() === 'index' && parts.length > 1) {
+      parts.pop();
     }
-
-    if (!slug) {
+    if (!parts.length) {
       return null;
     }
-    slug = slug.toLowerCase();
-    // 与后端 EventController 的 demo 校验正则保持一致
-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+    var segments = [];
+    for (var i = 0; i < parts.length; i++) {
+      var seg = parts[i].toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(seg)) {
+        return null;
+      }
+      segments.push(seg);
+    }
+    var slug = segments.join('/');
+    if (slug === 'index' || slug.length > 64) {
       return null;
     }
     return slug;

@@ -15,7 +15,14 @@
   <script src="https://cdn.jsdelivr.net/npm/interactjs@1.10.27/dist/interact.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="engine.js" defer></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -31,7 +38,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/visual-cryptography/#webapp","name":"视觉密码学：两张噪声叠出一张照片","description":"视觉密码学交互演示：把一张照片拆成两张噪声图，叠在一起就能看到原图。Naor & Shamir 1994 经典方案的在线体验。","url":"https://numfeel.996.ninja/pages/visual-cryptography/","image":"https://img.996.ninja/numfeel-covers/visual-cryptography.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/visual-cryptography/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"视觉密码学为什么把照片拆成两张噪声图后叠在一起就能还原？","acceptedAnswer":{"@type":"Answer","text":"方案把每个像素扩展为2×2子像素：白像素拆成相同模式、黑像素拆成互补模式，使每张share单独看都是50%黑白随机噪声且不泄露信息；两张透明片重叠后白区呈50%灰、黑区全黑，人眼凭对比度就能识别原图。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -190,6 +197,9 @@
     </div>
   </section>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 <script src="app.js" defer></script>
   <!-- SEO_GEO_SUMMARY_START -->

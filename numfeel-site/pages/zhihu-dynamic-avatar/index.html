@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/zhihu-dynamic-avatar/#webapp","name":"知乎动态头像注入器","description":"知乎换头像时会用 canvas 截第一帧，动图秒变静态。生成一段注入脚本劫持 toBlob，粘贴到知乎控制台即可偷换成完整动图。内置本页模拟器先验证效果，gif 可一键转成 webp（gif 直传会被知乎转静态）。","url":"https://numfeel.996.ninja/pages/zhihu-dynamic-avatar/","image":"https://img.996.ninja/numfeel-covers/zhihu-dynamic-avatar.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/zhihu-dynamic-avatar/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"知乎上传动态头像变静态是怎么回事？如何让它真正动起来？","acceptedAnswer":{"@type":"Answer","text":"知乎保存头像时会用canvas截取第一帧，导致动图变静态；通过注入脚本劫持toBlob并换成完整动图，再利用图床只看内容不认后缀的特性，就能保存动态头像，且必须使用动态webp。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -204,6 +211,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="sample-data.js"></script>

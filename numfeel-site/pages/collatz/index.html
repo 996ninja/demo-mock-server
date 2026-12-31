@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/collatz/#webapp","name":"Collatz 猜想：最简单的未解之谜","description":"一个小学生都能理解的规则，数学家80年证不出来。输入任意正整数，看它如何在3n+1的规则下飞升又坠落，最终回到1。","url":"https://numfeel.996.ninja/pages/collatz/","image":"https://img.996.ninja/numfeel-covers/collatz.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/collatz/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"所有正整数最终都会到1吗？","acceptedAnswer":{"@type":"Answer","text":"截至2024年，计算机已验证 2⁶⁸（约 2.95×10²⁰）以内的所有正整数都满足 Collatz 猜想。没有反例，但没有反例不等于证明。这就像用望远镜看了宇宙的99.99%都是暗的，但不能证明宇宙每个角落都是暗的。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -149,6 +156,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

@@ -14,7 +14,14 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="style.css?v=20261211">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/shence-96mb/#webapp","name":"我拆了那份 96MB 的《沈策》","description":"34,305,593 字、26,910 天、976 个 undefined：拆一份 96MB 的古风 AI 设定集。100 句话撑起一半文本，4 岁的主角提前 14 年被叫「断眉沈」——这位沈策，是机器生成的。","url":"https://numfeel.996.ninja/pages/shence-96mb/","image":"https://img.996.ninja/numfeel-covers/shence-96mb.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/shence-96mb/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"一个上下文能装几份？","acceptedAnswer":{"@type":"Answer","text":"34,305,593 字 ≈ 2,287 万 token。 128K 的上下文要 175 个才装得下，1M 的也要 22 个。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <main class="wrap">
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
@@ -286,6 +293,9 @@
       <a href="#top">回到顶部</a>
     </p>
   </footer>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </main>
 
 <!-- 日卡弹层 -->

@@ -243,7 +243,14 @@
       .header h1 { font-size: 1.6rem; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -259,7 +266,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/save-million-calculator#webapp","name":"存100万有多难？","description":"月薪5000的打工人，存到人生第一个100万需要多久？考虑通胀和复利，算完可能会沉默。","url":"https://numfeel.996.ninja/pages/save-million-calculator","image":"https://img.996.ninja/numfeel-covers/save-million-calculator.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/save-million-calculator#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"月薪 5000 元的打工人，存到人生第一个 100 万要多久？","acceptedAnswer":{"@type":"Answer","text":"按页面默认参数（月薪 5000 元、月支出 5000 元、年终奖 5000 元、年涨薪 5%、通胀 3%、理财年化 3.5%、30 岁结婚支出 20 万），用复利公式「第 N 年财富 = 上年财富 × (1 + 收益率) + 当年结余」逐年模拟，约需 26 年，25 岁开始约 51 岁存到 100 万。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1>💰 存100万有多难？</h1>
@@ -470,6 +477,9 @@
       <p id="formulaText"></p>
     </details>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

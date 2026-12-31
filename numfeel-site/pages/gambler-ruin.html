@@ -466,7 +466,14 @@
       opacity: 1;
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -482,7 +489,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/gambler-ruin#webapp","name":"赌徒破产悖论","description":"50%概率的公平赌博，为什么赌久必输？用蒙特卡洛模拟揭示「随机游走」的残酷真相，理解赌徒破产定理。","url":"https://numfeel.996.ninja/pages/gambler-ruin","image":"https://img.996.ninja/numfeel-covers/gambler-ruin.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/gambler-ruin#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"50%概率，为什么赌久必输？","acceptedAnswer":{"@type":"Answer","text":"50%概率 ≠ 公平游戏：赌博的「公平」是一个幻觉。 即使每一局都是50%，但因为存在「归零即出局」的规则， 长期来看，赌徒的命运只有一个：破产。 这不是运气问题，是数学必然。 「久赌必输」不是迷信，是定理。 唯一的赢法是：不参与。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <a href="/" class="back-link">← 返回首页</a>
     <h1>🎰 赌徒破产悖论</h1>
@@ -727,7 +734,10 @@
         </span>
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
   
   <!-- 游戏结束弹窗 -->
   <div class="game-over-modal" id="gameOverModal">

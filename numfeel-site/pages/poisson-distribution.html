@@ -310,7 +310,14 @@
       body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -326,7 +333,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/poisson-distribution#webapp","name":"泊松分布可视化","description":"为什么排队、来电、Bug、事故都服从同一个分布？交互式理解泊松分布的本质，用动画和模拟揭示随机事件的规律。","url":"https://numfeel.996.ninja/pages/poisson-distribution","image":"https://img.996.ninja/numfeel-covers/poisson-distribution.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/poisson-distribution#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么排队、来电、Bug 和事故近似服从泊松分布？","acceptedAnswer":{"@type":"Answer","text":"泊松分布描述固定时间或空间内随机事件发生次数的概率分布，通常满足事件相互独立、平均发生率稳定、时间切细后每段最多发生一次这三个前提。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
   <div class="header">
@@ -491,6 +498,9 @@
       <li><strong>流行病学：</strong>预测疾病发病数</li>
     </ul>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

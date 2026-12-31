@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/game-of-life/#webapp","name":"康威生命游戏：三条规则如何催生秩序","description":"康威生命游戏：三条规则催生无限复杂的细胞自动机。亲手放置细胞、观察图案演化、了解涌现现象和自组织本质。","url":"https://numfeel.996.ninja/pages/game-of-life/","image":"https://img.996.ninja/numfeel-covers/game-of-life.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/game-of-life/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"康威生命游戏：三条规则如何催生秩序？","acceptedAnswer":{"@type":"Answer","text":"系统的所有复杂度都来自三条底层规则。没有任何一个细胞\"知道\"自己是滑翔机、振荡器或静止物的一部分——这些高层结构是观察者从底层交互中识别出来的模式。这种\"高层现象来自底层规则\"的特性，正是涌现的核心定义。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -489,6 +496,9 @@
     <p class="stat-note" id="globalStatsHint">加载中…</p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

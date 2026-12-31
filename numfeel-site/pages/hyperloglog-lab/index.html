@@ -14,7 +14,14 @@
   <script src="hyperloglog-logic.js"></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/hyperloglog-lab/#webapp","name":"12KB 记住一亿人：HyperLogLog 实验室","description":"一亿访客挤进 12KB 内存，误差不到 1%。亲手灌数据看 HashSet 内存爆掉，再看 HyperLogLog 怎么翻盘。","url":"https://numfeel.996.ninja/pages/hyperloglog-lab/","image":"https://img.996.ninja/numfeel-covers/hyperloglog-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/hyperloglog-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"统计1亿独立访客时，HyperLogLog为什么能用12KB内存做到误差不到1%？","acceptedAnswer":{"@type":"Answer","text":"HyperLogLog用16384个桶、每桶6 bit共12KB，每桶只记录哈希值见过的最长前导零连击；看到连续20个正面意味着大概率已抛上百万次，据此可反推基数，理论标准差0.81%，而HashSet存1亿访客要7.2GB。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -168,6 +175,9 @@
     <p class="ref-line">出处：Flajolet 等，HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm, 2007；Redis PFCOUNT / PFADD 文档。</p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 <script src="app.js"></script>
   <!-- SEO_GEO_SUMMARY_START -->

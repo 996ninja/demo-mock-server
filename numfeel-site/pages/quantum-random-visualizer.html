@@ -250,7 +250,14 @@
     .number-stream.quantum { color: #00d4ff; }
     .number-stream.pseudo { color: #f472b6; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -266,7 +273,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/quantum-random-visualizer#webapp","name":"量子随机数可视化","description":"真随机 vs 伪随机，用眼睛看见随机性的本质。数据来自 LfD（OTH Regensburg 数字实验室）QRNG，经 cfapi.996.ninja 池分发。","url":"https://numfeel.996.ninja/pages/quantum-random-visualizer","image":"https://img.996.ninja/numfeel-covers/quantum-random-visualizer.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/quantum-random-visualizer#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"量子随机数和 Math.random() 生成的伪随机数本质区别是什么？","acceptedAnswer":{"@type":"Answer","text":"量子随机数来自 LfD 的量子随机数发生器，随机性源于量子物理过程本身，单次测量结果在原理上不可预测；Math.random() 则基于确定性算法的伪随机数生成器，给定相同种子会产生相同序列，本质上是可预测的。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <h1>⚛️ 量子随机数可视化</h1>
     <p class="subtitle">真随机 vs 伪随机 —— 用眼睛看见随机性的本质</p>
@@ -370,7 +377,10 @@
         </p>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     // 只镜像低频收尾事件 session_end 到 umami；高频事件一律不镜像。

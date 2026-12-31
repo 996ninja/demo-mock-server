@@ -121,7 +121,14 @@
     .section-title { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: .8rem; display: flex; align-items: center; gap: .5rem; }
     .section-title i { color: #ffd700; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -137,7 +144,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/gambler-ruin-positive#webapp","name":"胜率大于50%，赌徒还会输光吗","description":"胜率50.1%本金5000，破产概率约2×10⁻⁹。用精确公式和蒙特卡洛模拟，回答正期望赌徒能否输光这个问题。","url":"https://numfeel.996.ninja/pages/gambler-ruin-positive","image":"https://img.996.ninja/numfeel-covers/gambler-ruin-positive.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/gambler-ruin-positive#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"胜率大于 50%，赌徒还会输光吗？","acceptedAnswer":{"@type":"Answer","text":"会，只是概率很小：破产概率 = (q/p)^N 大于 0，但随本金 N 指数级缩小。p=0.501、N=5000 时破产概率约 2×10⁻⁹（约 21 亿分之 4），跑 100 亿次模拟期望出现约 20 次破产——没看到只是样本量不够。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1>胜率大于50%，赌徒还会输光吗</h1>
@@ -255,6 +262,9 @@
       调整参数后点击「开始模拟」，这里会显示关键结论。
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

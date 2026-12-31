@@ -53,9 +53,9 @@
   var prefix = '';
   if (pagesIdx !== -1) {
     var afterPages = pathname.slice(pagesIdx + '/pages/'.length);
-    // afterPages 形如 'foo.html' 或 'foo/index.html'
-    var depth = afterPages.split('/').length; // 1 = 直接在pages下, 2 = 子目录
-    prefix = depth >= 2 ? '../../' : '../';
+    // afterPages 形如 'foo.html'、'foo/index.html' 或 'a/b.html'
+    var depth = Math.max(1, afterPages.split('/').length);
+    prefix = '../'.repeat(depth);
   }
   var accentMap = {
     probability: '别赌直觉',

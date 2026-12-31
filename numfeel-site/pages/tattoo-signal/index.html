@@ -18,7 +18,14 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -34,7 +41,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/tattoo-signal/#webapp","name":"纹身是风险因素的可观测信号","description":"用 12 项研究数据拆解「纹身=坏女孩」：相关是相关，因果是因果。贝叶斯反演得出纹身者真犯罪概率不足 3%。","url":"https://numfeel.996.ninja/pages/tattoo-signal/","image":"https://img.996.ninja/numfeel-covers/tattoo-signal.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/tattoo-signal/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"一个人有纹身，他真正犯罪的可能性有多大？","acceptedAnswer":{"@type":"Answer","text":"在合理参数下不足 3%。按保守参数（先验犯罪率 1%、罪犯纹身率 44.7%、普通人纹身率 32%）做贝叶斯反演，纹身者真犯罪概率约 1.4%；即使把罪犯纹身率拉到 83% 也仍在 3% 以内，相关不等于因果。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="read-progress" id="readProgress"></div>
 
@@ -316,6 +323,9 @@
   </aside>
 
 </div><!-- .story -->
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div><!-- .container -->
 
 <textarea id="plainText" hidden></textarea>

@@ -109,11 +109,13 @@
   }
 
   /**
-   * 从 location.pathname 推导当前 demo slug（与 promo.js / track.js 同规则）。
-   * 支持 /pages/foo.html、/pages/foo/、/pages/foo/index.html 与 clean URL。
+   * 从页面路径推导 demo slug（与 home-logic / scripts 的 derive_slug 同规则）。
+   * 支持单文件 `/pages/foo.html`、目录 `/pages/foo/`（含 index.html）、
+   * 规范 clean URL `/pages/foo`，以及多级路径 `/pages/a/b` → `a/b`。
+   * 解析不出来或不满足字符/长度限制时返回 null。
    *
    * @param {string} pathname location.pathname
-   * @returns {string|null}
+   * @returns {string|null} demo slug，或 null
    */
   function deriveSlug(pathname) {
     if (typeof pathname !== 'string') {
@@ -124,26 +126,42 @@
       return null;
     }
     var rest = pathname.slice(idx + '/pages/'.length);
+    var hashAt = rest.indexOf('#');
+    if (hashAt !== -1) rest = rest.slice(0, hashAt);
+    var queryAt = rest.indexOf('?');
+    if (queryAt !== -1) rest = rest.slice(0, queryAt);
+    rest = rest.replace(/\/+$/, '');
     if (!rest) {
       return null;
     }
-    var slug = null;
-    var slashIdx = rest.indexOf('/');
-    if (slashIdx !== -1) {
-      slug = rest.slice(0, slashIdx);
-    } else {
-      var match = /^([^/]+)\.html$/.exec(rest);
-      if (match) {
-        slug = match[1];
-      } else {
-        slug = rest;
+    var parts = rest.split('/');
+    var last = parts[parts.length - 1];
+    if (/\.html$/i.test(last)) {
+      last = last.slice(0, -5);
+      if (!last) {
+        return null;
       }
+      if (last.toLowerCase() === 'index' && parts.length > 1) {
+        parts.pop();
+      } else {
+        parts[parts.length - 1] = last;
+      }
+    } else if (last.toLowerCase() === 'index' && parts.length > 1) {
+      parts.pop();
     }
-    if (!slug) {
+    if (!parts.length) {
       return null;
     }
-    slug = slug.toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+    var segments = [];
+    for (var i = 0; i < parts.length; i++) {
+      var seg = parts[i].toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(seg)) {
+        return null;
+      }
+      segments.push(seg);
+    }
+    var slug = segments.join('/');
+    if (slug === 'index' || slug.length > 64) {
       return null;
     }
     return slug;

@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/html-vs-markdown/#webapp","name":"HTML vs Markdown：谁该写、谁该读","description":"HTML 和 Markdown 该怎么选？同一份数据两种格式渲染对比，量化信息密度差异。结论：人类用 Markdown 写，AI 用 HTML 呈现。","url":"https://numfeel.996.ninja/pages/html-vs-markdown/","image":"https://img.996.ninja/numfeel-covers/html-vs-markdown.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/html-vs-markdown/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"HTML 真的比 Markdown 能多传递多少信息？","acceptedAnswer":{"@type":"Answer","text":"结论：HTML 平均比 Markdown 多消耗 3-6 倍字符，但能多传递 30%-60% 的可视信息。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -181,6 +188,9 @@
     <p>所以与其争"谁取代谁"，更合理的模型是：人类用 Markdown 输入 → AI 理解意图 → AI 用 HTML 输出。输入层和输出层本来就可以用不同格式。</p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="scenarios.js"></script>

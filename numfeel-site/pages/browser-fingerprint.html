@@ -10,10 +10,6 @@
   <link rel="canonical" href="https://numfeel.996.ninja/pages/browser-fingerprint">
   <title>为什么你的推特号、GitHub新号一注册就被封</title>
   <script src="../components/header.js" defer></script>
-  <script src="../components/next-demo-logic.js" defer></script>
-  <script src="../components/next-demo.js" defer></script>
-  <link rel="stylesheet" href="../components/demo-landing.css">
-  <link rel="stylesheet" href="../components/next-demo.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; color: #e0e0e0; }
@@ -64,7 +60,14 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .notice-bar { background: rgba(99,179,237,.1); border: 1px solid rgba(99,179,237,.25); border-radius: 8px; padding: .7rem 1rem; font-size: .82rem; color: #90cdf4; margin-bottom: 1.2rem; display: flex; align-items: center; gap: .5rem; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -91,11 +94,11 @@
   <!-- 首屏内联授权卡：不遮挡页面，点一下就开始 -->
   <section class="card nf-consent" id="privacyModal" aria-labelledby="privacyTitle">
     <div class="card-title" id="privacyTitle"><i class="ti ti-shield-lock"></i>开始前，先看一眼隐私说明</div>
-    <p>本页会采集你的 <strong style="color:#f8e4b0">Canvas、WebGL、字体、屏幕、时区、硬件并发数</strong>等 13 个浏览器特征，仅用于本站匿名统计演示，<strong style="color:#f8e4b0">不会关联你的个人身份</strong>。</p>
+    <p>本页会采集你的 <strong style="color:#f8e4b0">Canvas、WebGL、字体、音频指纹、屏幕、时区、硬件并发数</strong>等 13 个浏览器特征，仅用于本站匿名统计演示，<strong style="color:#f8e4b0">不会关联你的个人身份</strong>。</p>
     <details class="nf-consent-details">
       <summary>会采集哪些维度？</summary>
       <ul>
-        <li>Canvas 渲染指纹、WebGL 渲染指纹</li>
+        <li>Canvas 渲染指纹、WebGL 渲染指纹、音频指纹（AudioContext 振荡器响应）</li>
         <li>已安装字体列表（通过渲染宽度测量）</li>
         <li>屏幕分辨率、色深、像素比</li>
         <li>时区、语言、操作系统平台</li>

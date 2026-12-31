@@ -130,7 +130,14 @@
       .big-number { font-size: 2rem; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -146,7 +153,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/law-of-large-numbers#webapp","name":"大数定律：小样本的谎言","description":"「我身边10个人都这样」有多不靠谱？从10次到10000次，看频率如何收敛到真相，小样本时误差能有多离谱。","url":"https://numfeel.996.ninja/pages/law-of-large-numbers","image":"https://img.996.ninja/numfeel-covers/law-of-large-numbers.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/law-of-large-numbers#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"「我身边10个人都这样」——这句话有多不靠谱？","acceptedAnswer":{"@type":"Answer","text":"统计学上，要让误差控制在 ±3% 以内（95% 置信度），你需要至少 1067 个样本。 「我身边10个人」的误差范围是 ±31%——这不是数据，这是故事。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-coin"></i> 大数定律</h1>
@@ -331,6 +338,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div><!-- end container -->
 
 <script>

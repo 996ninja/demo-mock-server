@@ -36,6 +36,9 @@ assertEqual(promo.deriveSlug('/pages/sample-inference/'), 'sample-inference', '�
 assertEqual(promo.deriveSlug('/pages/sample-inference/index.html'), 'sample-inference', '目录 index.html 推导 slug');
 assertEqual(promo.deriveSlug('/pages/Ai-Tools-Value.html'), 'ai-tools-value', 'slug 统一转小写');
 assertEqual(promo.deriveSlug('/pages/ai-tools-value'), 'ai-tools-value', 'clean URL 推导 slug');
+assertEqual(promo.deriveSlug('/pages/qr-file-transfer/sender'), 'qr-file-transfer/sender', '多级 clean URL 保留路径段');
+assertEqual(promo.deriveSlug('/pages/qr-file-transfer/sender.html'), 'qr-file-transfer/sender', '多级 .html 保留路径段');
+assertEqual(promo.computePrefix('/pages/qr-file-transfer/sender.html'), '../../', '多级子目录文件前缀 ../../');
 assertEqual(promo.deriveSlug('/'), null, '根路径无 slug');
 assertEqual(promo.deriveSlug('/pages/index.html'), null, 'pages 下的 index.html 不算 demo');
 assertEqual(promo.deriveSlug('/pages/foo.bar.html'), null, '非法文件名无 slug');

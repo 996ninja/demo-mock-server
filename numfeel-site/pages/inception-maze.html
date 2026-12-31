@@ -337,7 +337,14 @@
       .legend { gap: 10px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -353,7 +360,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/inception-maze#webapp","name":"筑梦师测试","description":"2分钟设计一个迷宫，让AI（BFS）去解。迷宫必须有解，但绕路倍数越高说明你越有筑梦师潜质。致敬盗梦空间。","url":"https://numfeel.996.ninja/pages/inception-maze","image":"https://img.996.ninja/numfeel-covers/inception-maze.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/inception-maze#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"筑梦师测试里，迷宫怎样才算设计得好？","acceptedAnswer":{"@type":"Answer","text":"迷宫必须有解，系统会自动阻止切断所有通路的墙；评分标准是绕路倍数，即AI用BFS找到的最短路径长度除以理论直线最短路径，倍数越高说明迷宫越绕、筑梦师等级越高，空迷宫倍数为1.0。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-maze"></i> 筑梦师测试</h1>
@@ -471,6 +478,9 @@
     <div class="result-stats" id="globalStats" style="justify-content:flex-start;"></div>
     <div id="globalLevelDist" style="margin-top:14px;"></div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

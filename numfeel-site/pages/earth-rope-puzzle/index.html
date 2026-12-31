@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/earth-rope-puzzle/#webapp","name":"地球绑绳子问题：多1米能抬多高","description":"地球赤道绑绳子多出1米，能抬多高？答案和球的大小无关。拖动滑块亲手验证这个经典反直觉几何问题。","url":"https://numfeel.996.ninja/pages/earth-rope-puzzle/","image":"https://img.996.ninja/numfeel-covers/earth-rope-puzzle.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/earth-rope-puzzle/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"赤道绑一根绳子，多出1米，绳子能抬多高？","acceptedAnswer":{"@type":"Answer","text":"错误的直觉框架：如果问题是\"把地球半径增加 16cm\"，大多数人会认为这是微不足道的改动。 但绳子问题本质正是如此：增加 1 米绳长 ≈ 把地球半径增加 16cm。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-world"></i> 地球绑绳子问题</h1>
@@ -143,6 +150,9 @@
     </ul>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 <script src="math.js"></script>
 <script src="app.js"></script>

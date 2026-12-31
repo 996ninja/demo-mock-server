@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sql-turing-lab/#webapp","name":"SQL 图灵完备实验室：用 SQL 画分形、跑游戏","description":"SQL 不只是 SELECT * FROM xxx。用递归 CTE 在你浏览器里现场画曼德博集合、跑康威生命游戏——所有计算都由 DuckDB 里的真 SQL 完成。","url":"https://numfeel.996.ninja/pages/sql-turing-lab/","image":"https://img.996.ninja/numfeel-covers/sql-turing-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sql-turing-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"SQL 为什么能画曼德博集合、跑康威生命游戏？","acceptedAnswer":{"@type":"Answer","text":"因为 1999 年引入的递归 CTE（WITH RECURSIVE）让 SQL 能像程序一样反复执行自己，具备图灵完备性；具体实现是用浏览器内的 DuckDB-WASM 执行真 SQL，递归 CTE 完成迭代循环，从而画出分形并驱动生命游戏。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -150,6 +157,9 @@ SELECT a AS fibonacci FROM fib;</textarea>
     <p><i class="ti ti-info-circle"></i> 本页依赖 <a href="https://github.com/duckdb/duckdb-wasm" target="_blank" rel="noopener">DuckDB-WASM</a>（浏览器内嵌数据库）。首次使用需下载约 2MB 的 WASM 模块；若长时间停留在「加载中」，多为网络原因，刷新重试即可。</p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

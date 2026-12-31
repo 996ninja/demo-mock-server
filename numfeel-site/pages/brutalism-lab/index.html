@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/brutalism-lab/#webapp","name":"粗野主义装修队：给耳机店做 6 种设计","description":"同一家虚构耳机店，六种设计手法：巨字排印、硬边网格、错位拼贴、荧光对撞、信号故障、滚动字幕。每个案例都能动手调，按住降噪看页面安静下来。","url":"https://numfeel.996.ninja/pages/brutalism-lab/","image":"https://img.996.ninja/numfeel-covers/brutalism-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/brutalism-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"粗野主义设计为什么能带来视觉冲击力？","acceptedAnswer":{"@type":"Answer","text":"粗野主义通过打破预期让注意力停下来：大脑会自动略过和平时一样的版面，却会对不该长这样的设计多停一拍；同时它把网格、边框和接缝暴露出来，让组织方式本身成为看点，且许多手法只需几行 CSS。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -87,6 +94,9 @@
     </div>
   </section>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- ── 全屏案例弹层 ── -->

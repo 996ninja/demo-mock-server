@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/social-engineering/#webapp","name":"社会工程学防骗挑战","description":"社会工程学防骗挑战：12道真实场景题，测测你能识破几种骗局。覆盖AI换脸、杀猪盘、冒充公检法、屏幕共享诈骗等6种高发手法。","url":"https://numfeel.996.ninja/pages/social-engineering/","image":"https://img.996.ninja/numfeel-covers/social-engineering.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/social-engineering/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么连网络安全专业人员也可能中社会工程学骗局？","acceptedAnswer":{"@type":"Answer","text":"骗局攻击的是人类共有的认知弱点：对权威的服从、对损失的恐惧、对熟人的信任。斯坦福研究显示，即使是网络安全专业人员，在模拟社工攻击中也有约 17% 的中招率，这些弱点无法靠更聪明消除，只能靠固定的核实流程防范。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-shield-exclamation"></i> 社会工程学防骗挑战</h1>
@@ -131,6 +138,9 @@
       <p>斯坦福研究显示，即使是网络安全专业人员，在模拟社工攻击中也有约 17% 的中招率。骗局攻击的是人类共有的认知弱点——对权威的服从、对损失的恐惧、对熟人的信任——这些弱点无法通过「更聪明」来消除，只能通过建立固定的核实流程来防范。</p>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="questions.js"></script>

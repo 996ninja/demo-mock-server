@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sqlite-vs-grep/#webapp","name":"文件 vs SQLite：IM 存储对决","description":"文件+Grep vs SQLite：IM消息存储方案对决。10万条真实消息，搜索、写入、复杂查询、删除四大场景实测，用数据回答云风之问。","url":"https://numfeel.996.ninja/pages/sqlite-vs-grep/","image":"https://img.996.ninja/numfeel-covers/sqlite-vs-grep.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sqlite-vs-grep/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"IM 消息存储用文件加 grep 还是 SQLite 更好？","acceptedAnswer":{"@type":"Answer","text":"要看场景：文件 append 在纯追加日志和单次写入上更简单，30MB 单文件 grep 在简单搜索场景也够用；但搜索、复杂查询、删除和多设备同步方面 SQLite 更优，有索引和事务保证，因此功能齐全的 IM 客户端选择 SQLite 是合理的。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -341,6 +348,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

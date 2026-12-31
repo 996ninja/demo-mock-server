@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/nim-game/#webapp","name":"尼姆游戏：二进制里的必胜秘密","description":"看似简单的取石子游戏，背后藏着二进制异或运算的必胜策略。和AI对弈，实时揭示为什么你总是输——因为数学站在它那边。","url":"https://numfeel.996.ninja/pages/nim-game/","image":"https://img.996.ninja/numfeel-covers/nim-game.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/nim-game/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"尼姆游戏中什么情况下当前玩家必败？","acceptedAnswer":{"@type":"Answer","text":"把所有石子堆数写成二进制并逐位做 XOR，得到的尼姆和为 0 时，当前行动方必败；只要尼姆和非零，就能找到一步把尼姆和变为 0，将必败态留给对手。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -213,6 +220,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

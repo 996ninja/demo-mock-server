@@ -1,8 +1,8 @@
 /**
  * next-demo.js — 详情页结论区的「下一步玩什么」强推荐组件。
  *
- * 仅通过页面显式引入（当前只给 3 个高流量样板页使用），不自动跑在全站页面上，
- * 避免未经确认就批量铺开。组件读取：
+ * 通过页面显式引入（批量模板已为 245 个 demo 页引入），不自动注入非 demo 页。
+ * 组件读取：
  *   - data/demos.json（标题 / 分类 / 链接）
  *   - 真实排行榜（优先 /leaderboard，失败回落 data/leaderboard-snapshot.json）
  * 渲染 2-3 张带封面图与一句话钩子的推荐卡；不显示任何虚构的已玩人数或播放数。
@@ -19,8 +19,8 @@
       return '';
     }
     var after = String(pathname).slice(idx + '/pages/'.length);
-    var depth = after.split('/').length;
-    return depth >= 2 ? '../../' : '../';
+    var depth = Math.max(1, after.split('/').length);
+    return '../'.repeat(depth);
   }
 
   function esc(value) {

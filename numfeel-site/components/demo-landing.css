@@ -1,5 +1,5 @@
 /**
- * demo-landing.css — 详情页「首屏可玩」样板层（当前只被 3 个高流量样板页引入）。
+ * demo-landing.css — 详情页「首屏可玩」样板层（批量模板已引入全部 demo 页，仍按 nf-landing opt-in）。
  *
  * 目标：
  * 1. 把标题 / 一句话说明压到一行两行，不再用大 hero + 侧边故事卡挤占首屏；
@@ -7,14 +7,16 @@
  * 3. 只做壳层与间距调整，demo 自己的交互 DOM / 逻辑不改（页面特定排序在各页 HTML 里）。
  *
  * 选择器统一带 body.numfeel-shell.detail-page.nf-landing，确保压过
- * header.css（运行时动态注入）与各页面自带样式，且不影响未加 nf-landing 的 242 页。
+ * header.css（运行时动态注入）与各页面自带样式，且不影响未加 nf-landing 的页面。
  */
 
-html:root {
+/* 根背景只在落地页样板 body 上生效，避免影响其它页面（例如首页 / 未改造页） */
+html:has(body.numfeel-shell.detail-page.nf-landing) {
   background: #07060c;
 }
 
 body.numfeel-shell.detail-page.nf-landing {
+  min-height: 100vh;
   padding: 14px 18px 40px;
   color: var(--nf-paper, #f2eadb);
   font-family: var(--nf-sans, "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -23,6 +25,93 @@ body.numfeel-shell.detail-page.nf-landing {
     radial-gradient(ellipse 42% 34% at 88% 16%, rgba(116, 80, 42, 0.11), transparent 72%),
     radial-gradient(ellipse 50% 42% at 6% 58%, rgba(39, 25, 68, 0.24), transparent 72%),
     linear-gradient(180deg, #08060e 0%, #0a0712 46%, #07060c 100%);
+}
+
+body.numfeel-shell.detail-page.nf-landing,
+body.numfeel-shell.detail-page.nf-landing *,
+body.numfeel-shell.detail-page.nf-landing *::before,
+body.numfeel-shell.detail-page.nf-landing *::after {
+  box-sizing: border-box;
+}
+
+body.numfeel-shell.detail-page.nf-landing .site-backdrop {
+  overflow: hidden;
+}
+
+body.numfeel-shell.detail-page.nf-landing .site-content,
+body.numfeel-shell.detail-page.nf-landing .container {
+  max-width: 100%;
+}
+
+body.numfeel-shell.detail-page.nf-landing img,
+body.numfeel-shell.detail-page.nf-landing canvas,
+body.numfeel-shell.detail-page.nf-landing video {
+  max-width: 100%;
+}
+
+body.numfeel-shell.detail-page.nf-landing code,
+body.numfeel-shell.detail-page.nf-landing pre {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+body.numfeel-shell.detail-page.nf-landing .balance-value {
+  font-size: clamp(1.6rem, 11vw, 3.5rem);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 681px) {
+  body.numfeel-shell.detail-page.nf-landing .canvas-container {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 860px) {
+  body.numfeel-shell.detail-page.nf-landing .hero-figure {
+    display: none !important;
+  }
+}
+
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-card,
+body.numfeel-shell.detail-page.nf-landing .related-footer,
+body.numfeel-shell.detail-page.nf-landing .related-footer-inner {
+  max-width: 100%;
+  min-width: 0;
+}
+
+body.numfeel-shell.detail-page.nf-landing .related-footer,
+body.numfeel-shell.detail-page.nf-landing .related-footer-inner {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  body.numfeel-shell.detail-page.nf-landing .container *,
+  body.numfeel-shell.detail-page.nf-landing .site-content * {
+    min-width: 0;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing input,
+  body.numfeel-shell.detail-page.nf-landing select,
+  body.numfeel-shell.detail-page.nf-landing textarea,
+  body.numfeel-shell.detail-page.nf-landing button {
+    max-width: 100%;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .anim-controls {
+    flex-wrap: wrap;
+  }
 }
 
 body.numfeel-shell.detail-page.nf-landing .site-header {
@@ -106,6 +195,69 @@ body.numfeel-shell.detail-page.nf-landing .header p {
   color: rgba(242, 234, 219, 0.68);
   font-size: 13.5px;
   line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 需要时由 demo-landing.js 加在 body 上：进一步收紧顶部壳层间距 */
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top {
+  padding-top: 4px;
+}
+
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top .site-header {
+  margin-bottom: 5px;
+}
+
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top .site-header-inner {
+  padding: 4px 10px;
+}
+
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top .zhihu-link-card {
+  margin-bottom: 5px;
+  padding: 3px 8px;
+}
+
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top .header,
+body.numfeel-shell.detail-page.nf-landing.nf-tight-top .nf-compact-hero {
+  margin-bottom: 6px !important;
+}
+
+/* 首屏增高 Hero 压缩：由 demo-landing.js 在需要前移主交互时添加 */
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: 160px;
+  padding: 12px 14px !important;
+  margin-bottom: 12px !important;
+  overflow: hidden;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero h1,
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero .hero-title {
+  margin: 0 0 4px !important;
+  font-size: clamp(1.35rem, 4.2vw, 1.9rem) !important;
+  line-height: 1.2 !important;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero p,
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero .hero-sub,
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero .hero-deck,
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero .subtitle {
+  margin: 4px 0 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero img,
+body.numfeel-shell.detail-page.nf-landing .nf-compact-hero video {
+  max-height: 56px;
+  object-fit: cover;
 }
 
 body.numfeel-shell.detail-page.nf-landing .header-sidekick {

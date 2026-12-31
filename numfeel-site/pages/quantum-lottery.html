@@ -351,7 +351,14 @@
       margin-top: 5px;
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -367,7 +374,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/quantum-lottery#webapp","name":"量子大乐透 — 量子随机数生成彩票","description":"用真正的量子随机数生成彩票号码，体验物理学意义上的「真随机」，理解量子随机与伪随机的本质区别。","url":"https://numfeel.996.ninja/pages/quantum-lottery","image":"https://img.996.ninja/numfeel-covers/quantum-lottery.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/quantum-lottery#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"用量子大乐透生成的号码，中奖概率会比普通随机选号更高吗？","acceptedAnswer":{"@type":"Answer","text":"不会。彩票中奖与否和随机数来源无关；量子随机数的价值在于其随机性来自量子物理过程，而不是像 Math.random() 那样给定种子就会复现的确定性算法。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <h1>🎰 量子大乐透</h1>
     <p class="subtitle">用真正的量子随机数，生成你的幸运号码</p>
@@ -475,7 +482,10 @@
         </p>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     // 只镜像低频收尾事件 session_end 到 umami；高频事件一律不镜像。

@@ -14,7 +14,14 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="engine.js" defer></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/seam-carving/#webapp","name":"Seam Carving：删掉30%像素，画面毫发无损","description":"Seam Carving 内容感知缩放：上传图片，拖拽滑块，算法自动找到「能量最低」的像素路径并移除，主体纹丝不动，背景被智能裁剪。","url":"https://numfeel.996.ninja/pages/seam-carving/","image":"https://img.996.ninja/numfeel-covers/seam-carving.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/seam-carving/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Seam Carving 内容感知缩放是怎么做到删像素却不伤主体的？","acceptedAnswer":{"@type":"Answer","text":"它先计算每个像素的能量，变化剧烈的边缘能量高、平坦区域能量低；再用动态规划找一条从顶到底总能量最低的连续接缝并移除，重复这个过程直到删够像素，因此只裁剪背景而绕开主体。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -163,6 +170,9 @@
     </div>
   </section>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="app.js"></script>

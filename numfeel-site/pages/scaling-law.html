@@ -96,7 +96,14 @@
       .chart-box { height: 230px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -112,7 +119,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/scaling-law#webapp","name":"AI缩放定律可视化","description":"大力出奇迹，但奇迹越来越贵。用幂律解释AI军备竞赛：为什么DeepSeek能用1/1000算力追上GPT-4？","url":"https://numfeel.996.ninja/pages/scaling-law","image":"https://img.996.ninja/numfeel-covers/scaling-law.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/scaling-law#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"什么是缩放定律？","acceptedAnswer":{"@type":"Answer","text":"在对数坐标下，幂律关系变成一条直线——这正是它被称为「定律」的原因：无论模型大小，这条线从未弯曲。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-chart-line"></i> AI 缩放定律：大力出奇迹，但奇迹越来越贵</h1>
@@ -218,6 +225,9 @@
     <div class="insight" id="predictorInsight"></div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

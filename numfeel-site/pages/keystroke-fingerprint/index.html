@@ -15,7 +15,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="engine.js" defer></script>
   <script src="app.js" defer></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -31,7 +38,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/keystroke-fingerprint/#webapp","name":"你的打字节奏，就是你的指纹","description":"键盘输入节奏识别演示：每按一下键盘，你留下一个独一无二的节奏指纹。打两遍同样的句子，看看你的按压时长和键间间隔有多稳定，再和全站其他人比一比你的节奏有多独特。","url":"https://numfeel.996.ninja/pages/keystroke-fingerprint/","image":"https://img.996.ninja/numfeel-covers/keystroke-fingerprint.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/keystroke-fingerprint/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"打字节奏为什么能当作身份指纹？","acceptedAnswer":{"@type":"Answer","text":"每一次按键的按压时长和键间间隔会构成一个独一无二的节奏指纹，基于这种键盘输入节奏的识别准确率可以达到90%以上。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -113,6 +120,9 @@
     <button class="btn-restart" onclick="window.restartDemo()"><i class="ti ti-refresh"></i> 再测一遍</button>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
   <!-- SEO_GEO_SUMMARY_START -->
   <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">

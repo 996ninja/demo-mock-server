@@ -11,7 +11,14 @@
   <title>辛普森悖论：数据在说谎 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/simpsons-paradox/#webapp","name":"辛普森悖论：数据在说谎","description":"辛普森悖论交互演示：女生录取率比男生低14个百分点，拆开每个系看却发现多数系女生更高。基于UC Berkeley 1973年真实招生数据，三步揭示数据如何骗人。","url":"https://numfeel.996.ninja/pages/simpsons-paradox/","image":"https://img.996.ninja/numfeel-covers/simpsons-paradox.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/simpsons-paradox/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么伯克利招生数据中女生整体录取率更低，拆开各系后却多数系女生更高？","acceptedAnswer":{"@type":"Answer","text":"这是辛普森悖论：隐藏变量“申请哪个系”同时影响性别分布和录取率，女生更多申请录取率只有7%~35%的难进系，合并数据把申请去向的差异误读成了录取时的歧视。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -236,6 +243,9 @@
     </button>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

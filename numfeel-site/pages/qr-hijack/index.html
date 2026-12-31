@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/qr-hijack/#webapp","name":"二维码劫持实验室","description":"你扫的每一个二维码，都是在盲签一份合同。亲身体验 QRLjacking 攻击全流程，理解为什么扫码登录可能让你丢掉账号。","url":"https://numfeel.996.ninja/pages/qr-hijack/","image":"https://img.996.ninja/numfeel-covers/qr-hijack.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/qr-hijack/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"扫码登录为什么可能被 QRLjacking 劫持账号？","acceptedAnswer":{"@type":"Answer","text":"QRLjacking 会截获网站生成的登录二维码并伪装成 WiFi、红包等诱导受害者扫码确认，而受害者扫码就等于亲手授权登录，无需密码也不触发双因素认证，因此账号会被攻击者接管。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -210,6 +217,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/cors-lab/#webapp","name":"跨域请求限制实验室","description":"浏览器为什么严格限制跨域请求？亲手发一个被 CORS 拦截的请求，看 Network 里请求 200、响应体就在那，JS 却读不到。切换服务器 CORS 策略，看放行如何发生；用一次「读不到响应却扣了款」的转账，证明 CORS 拦的是读、拦不住发。","url":"https://numfeel.996.ninja/pages/cors-lab/","image":"https://img.996.ninja/numfeel-covers/cors-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/cors-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"浏览器严格限制跨域请求，到底限制的是“发请求”还是“读响应”？","acceptedAnswer":{"@type":"Answer","text":"限制的落点是「不让脚本读跨域响应」，而不是拦住请求：请求该发还是发、服务器该处理还是处理，只是响应不交给 JS。因为浏览器是唯一能可靠识别脚本出身的角色；CORS 管「读」，SameSite cookie 管「带身份的写」。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -173,6 +180,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 <script src="engine.js"></script>
 <script src="app.js"></script>

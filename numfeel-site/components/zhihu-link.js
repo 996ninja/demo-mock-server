@@ -18,8 +18,10 @@
   var CONFIG_PATH = 'data/zhihu-links.json';
 
   /**
-   * 从页面路径推导 demo slug，规则与 NFTrack.deriveSlug 保持一致。
-   * 支持 `/pages/<slug>/`（含 index.html）与 `/pages/<slug>.html` 两种形式。
+   * 从页面路径推导 demo slug（与 home-logic / scripts 的 derive_slug 同规则）。
+   * 支持单文件 `/pages/foo.html`、目录 `/pages/foo/`（含 index.html）、
+   * 规范 clean URL `/pages/foo`，以及多级路径 `/pages/a/b` → `a/b`。
+   * 解析不出来或不满足字符/长度限制时返回 null。
    *
    * @param {string} pathname location.pathname
    * @returns {string|null} demo slug，或 null
@@ -33,29 +35,42 @@
       return null;
     }
     var rest = pathname.slice(idx + '/pages/'.length);
+    var hashAt = rest.indexOf('#');
+    if (hashAt !== -1) rest = rest.slice(0, hashAt);
+    var queryAt = rest.indexOf('?');
+    if (queryAt !== -1) rest = rest.slice(0, queryAt);
+    rest = rest.replace(/\/+$/, '');
     if (!rest) {
       return null;
     }
-    var slug = null;
-    var slashIdx = rest.indexOf('/');
-    if (slashIdx !== -1) {
-      // /pages/<slug>/ or /pages/<slug>/index.html
-      slug = rest.slice(0, slashIdx);
-    } else {
-      var match = /^([^/]+)\.html$/.exec(rest);
-      if (match) {
-        // /pages/<slug>.html
-        slug = match[1];
-      } else {
-        // /pages/<slug> (clean URL without .html or trailing slash)
-        slug = rest;
+    var parts = rest.split('/');
+    var last = parts[parts.length - 1];
+    if (/\.html$/i.test(last)) {
+      last = last.slice(0, -5);
+      if (!last) {
+        return null;
       }
+      if (last.toLowerCase() === 'index' && parts.length > 1) {
+        parts.pop();
+      } else {
+        parts[parts.length - 1] = last;
+      }
+    } else if (last.toLowerCase() === 'index' && parts.length > 1) {
+      parts.pop();
     }
-    if (!slug) {
+    if (!parts.length) {
       return null;
     }
-    slug = slug.toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+    var segments = [];
+    for (var i = 0; i < parts.length; i++) {
+      var seg = parts[i].toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(seg)) {
+        return null;
+      }
+      segments.push(seg);
+    }
+    var slug = segments.join('/');
+    if (slug === 'index' || slug.length > 64) {
       return null;
     }
     return slug;
@@ -110,13 +125,16 @@
    * @returns {string} 相对前缀，如 '../' 或 '../../'
    */
   function computePrefix(pathname) {
+    if (typeof pathname !== 'string') {
+      return '';
+    }
     var pagesIdx = pathname.indexOf('/pages/');
     if (pagesIdx === -1) {
       return '';
     }
     var afterPages = pathname.slice(pagesIdx + '/pages/'.length);
-    var depth = afterPages.split('/').length;
-    return depth >= 2 ? '../../' : '../';
+    var depth = Math.max(1, afterPages.split('/').length);
+    return '../'.repeat(depth);
   }
 
   /**

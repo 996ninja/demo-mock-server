@@ -15,7 +15,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -31,7 +38,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ocr-evasion-lab/#webapp","name":"OCR 规避实验室","description":"OCR 规避实验室：把一句话做成图片，调到机器读不出、你还读得出。浏览器里跑真实 OCR 引擎当场验货，看你能找到几条「人机分离」的配方——以及这件事为什么在今天已经不值钱。","url":"https://numfeel.996.ninja/pages/ocr-evasion-lab/","image":"https://img.996.ninja/numfeel-covers/ocr-evasion-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ocr-evasion-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"OCR 规避为什么在今天不再可靠？","acceptedAnswer":{"@type":"Answer","text":"传统 OCR 靠二值化、切字和逐字比对，波浪扭曲、干扰线、笔画切断等手法能骗过它；但现代识别模型把整行送进网络、靠上下文猜整句，多模态大模型还能直接看图补回残缺文字。所以图像技巧挡不住，真正防机器要靠权限、水印追溯和加密通道。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ══════════════════════════════════════════════════════════
@@ -215,6 +222,9 @@
     </div>
   </section>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

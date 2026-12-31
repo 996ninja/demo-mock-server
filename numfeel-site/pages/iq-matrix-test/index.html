@@ -14,7 +14,14 @@
   <script src="./iq-matrix-test-logic.js" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="./app.js" defer></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/iq-matrix-test/#webapp","name":"矩阵推理与工作记忆挑战","description":"完成矩阵推理与 N-back 工作记忆挑战，查看分项成绩和全站排行榜。题目实时生成，本工具仅供趣味认知训练，不用于 IQ 诊断。","url":"https://numfeel.996.ninja/pages/iq-matrix-test/","image":"https://img.996.ninja/numfeel-covers/iq-matrix-test.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/iq-matrix-test/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"矩阵推理与N-back挑战的综合分是怎么计算的，能当作IQ诊断吗？","acceptedAnswer":{"@type":"Answer","text":"综合分由矩阵正确率50%、工作记忆40%、答对题速度10%组成，速度分受矩阵正确率约束以防盲猜获益；题目、计分与样本未经标准化常模验证，仅供趣味认知训练和站内排名，不用于医学、心理学或智力诊断。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <main class="container">
     <header class="header">
       <h1><i class="ti ti-brain"></i> 矩阵推理与工作记忆挑战</h1>
@@ -131,7 +138,10 @@
         <div class="lb-total" id="lbTotal"></div>
       </div>
     </section>
-  </main>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</main>
   <!-- SEO_GEO_SUMMARY_START -->
   <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
     <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>

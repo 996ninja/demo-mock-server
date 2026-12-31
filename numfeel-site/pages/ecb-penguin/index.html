@@ -11,7 +11,14 @@
   <title>ECB 企鹅图 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ecb-penguin/#webapp","name":"ECB 企鹅图","description":"ECB 企鹅图：用真实 AES 加密亲手复现密码学经典视觉梗。ECB 模式加密后企鹅轮廓依然可见，CBC 模式则变成纯噪声。交互式对比，块重复可视化。","url":"https://numfeel.996.ninja/pages/ecb-penguin/","image":"https://img.996.ninja/numfeel-covers/ecb-penguin.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ecb-penguin/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么 AES 的 ECB 模式加密图片会泄露企鹅轮廓，而 CBC 不会？","acceptedAnswer":{"@type":"Answer","text":"ECB对每块独立加密，相同16字节明文总得到相同密文，大片同色区域因此重复泄露轮廓；CBC每块先与前一块密文做XOR再加密，相同明文会因前块不同而产生不同密文，输出变成无法辨认的噪声。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ═══════ Hero ═══════ -->
@@ -259,6 +266,9 @@
     <span class="share-toast" id="shareToast">链接已复制</span>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.js"></script>

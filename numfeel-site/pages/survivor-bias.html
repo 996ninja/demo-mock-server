@@ -356,7 +356,14 @@
       }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -372,7 +379,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/survivor-bias#webapp","name":"幸存者偏差模拟器","description":"为什么你看到的成功都是「幸存者」？用二战轰炸机装甲问题和创业公司存活模拟，理解这个改变历史的统计学故事。","url":"https://numfeel.996.ninja/pages/survivor-bias","image":"https://img.996.ninja/numfeel-covers/survivor-bias.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/survivor-bias#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么你看到的成功都是「幸存者」？","acceptedAnswer":{"@type":"Answer","text":"引擎中弹的飞机都坠毁了，你根本统计不到它们！ 这就是幸存者偏差：返航飞机显示「引擎很少中弹」，但这是因为引擎中弹的飞机根本回不来。 沃尔德的结论：应该在引擎装装甲，而不是机身！"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-plane-arrival"></i> 幸存者偏差模拟器</h1>
@@ -551,7 +558,10 @@
         真正的智慧，是学会问：<strong>「那些没说话的人，会说什么？」</strong></p>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <button class="copy-btn" onclick="copyShareLink()" title="复制分享链接">
     <i class="ti ti-link"></i>

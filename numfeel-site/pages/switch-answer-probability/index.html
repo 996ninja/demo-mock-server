@@ -12,7 +12,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/switch-answer-probability/#webapp","name":"排除选项后改答案，正确率提高吗？","description":"选择题随机选了A，检查时排除了B和C，改选D正确率从25%跳到75%。亲手玩10轮+万次模拟验证，看懂为什么改答案是对的。","url":"https://numfeel.996.ninja/pages/switch-answer-probability/","image":"https://img.996.ninja/numfeel-covers/switch-answer-probability.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/switch-answer-probability/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"排除了两个选项，你该不该改答案？","acceptedAnswer":{"@type":"Answer","text":"该改。第一遍靠蒙选出的 A 没有携带任何信息，正确概率始终是 1/4；可靠排除 B、C 后，它们原本合起来的 2/4 概率只能落到剩下的 D 上，所以改选 D 的正确率是 D = 3/4；通用公式是换选正确率 = (N − 1) / N。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -331,6 +338,9 @@
     </div>
   </details>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="./simulation-engine.js"></script>

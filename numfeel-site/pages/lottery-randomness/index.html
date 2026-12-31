@@ -13,7 +13,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/lottery-randomness/#webapp","name":"彩票随机性检验","description":"3472期双色球真实数据做卡方检验、游程检验，用统计学验证彩票到底有没有规律。","url":"https://numfeel.996.ninja/pages/lottery-randomness/","image":"https://img.996.ninja/numfeel-covers/lottery-randomness.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/lottery-randomness/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"双色球历史开奖号码到底有没有规律？","acceptedAnswer":{"@type":"Answer","text":"基于3472期真实开奖数据做卡方检验、游程检验和相邻期重叠分析，若p大于0.05只能说明未能拒绝随机性假设，不能简单认定存在可预测的规律。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ═══════════ Hero ═══════════ -->
@@ -179,6 +186,9 @@
     <b>方法说明</b>：所有检验在 5% 显著性水平（α=0.05）下进行，临界值取自卡方分布与标准正态分布。卡方临界值用 Wilson-Hilferty 近似，p 值用同一近似反推，对 df≥6 与表值误差 &lt; 0.3。当 p &gt; 0.05 时「未能拒绝随机性假设」是统计的标准说法，绝不等于「证明是随机」，只能说数据找不到非随机的证据。
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="stats-engine.js"></script>

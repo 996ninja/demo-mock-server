@@ -81,7 +81,14 @@
     .result-msg.lose { color: #ff6b6b; }
     .result-msg.draw { color: #ffd93d; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -97,7 +104,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/game-theory-life#webapp","name":"博弈论日常生活指南","description":"砍价、分东西、争执、长期关系…用纳什谈判解、最后通牒、懦夫博弈、重复博弈，揭示日常决策的最优策略。","url":"https://numfeel.996.ninja/pages/game-theory-life","image":"https://img.996.ninja/numfeel-covers/game-theory-life.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/game-theory-life#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"日常砍价、分东西和长期合作中，博弈论给出的最优策略是什么？","acceptedAnswer":{"@type":"Answer","text":"砍价时锚定纳什谈判解，即双方底线的中点；分配利益时给对方感觉公平的方案；多数冲突中让步代价小于硬刚但要偶尔展示底线；长期关系采用以牙还牙，先合作、被背叛立刻回应、对方改过就原谅。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <a href="/" class="back-link"><i class="ti ti-arrow-left"></i> 返回首页</a>
     <h1><i class="ti ti-chess"></i> 博弈论日常生活指南</h1>
@@ -336,7 +343,10 @@
         <span style="color:#00d4ff;">4. 和长期打交道的人：先善良，被欺负就反击，对方改了就原谅。</span>
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
   <script>
     // ========== 行为埋点（NFTrack，见 components/track.js） ==========
     // 事件清单：

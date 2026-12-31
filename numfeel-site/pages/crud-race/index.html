@@ -11,7 +11,14 @@
   <title>增删改查引擎大赛 | 数据库不就是增删改查吗？ | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/crud-race/#webapp","name":"增删改查引擎大赛 | 数据库不就是增删改查吗？","description":"增删改查引擎大赛：一个文本文件就能当数据库——亲手玩一次它的增删改查，再把同一份数据放到 MySQL、Caffeine、IndexedDB 上跑个对比，直观感受数据库到底解决了什么。","url":"https://numfeel.996.ninja/pages/crud-race/","image":"https://img.996.ninja/numfeel-covers/crud-race.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/crud-race/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"既然增删改查很简单，数据库真正难在哪？","acceptedAnswer":{"@type":"Answer","text":"增删改查只是数据库的接口而非难度所在。真正困难在于数据量增长、并发和断电等场景下仍要保证增删改查又快又稳，这需要索引、缓冲池、事务日志和崩溃恢复等机制。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -200,6 +207,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="./engine.js"></script>

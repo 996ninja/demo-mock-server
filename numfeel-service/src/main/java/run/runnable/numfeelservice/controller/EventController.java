@@ -35,7 +35,7 @@ public class EventController {
 
     private static final Logger log = LoggerFactory.getLogger(EventController.class);
 
-    private static final Pattern DEMO_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9-]{0,63}$");
+    private static final Pattern DEMO_PATTERN = Pattern.compile("^(?=.{1,64}$)[a-z0-9][a-z0-9-]{0,62}(/[a-z0-9][a-z0-9-]{0,62})?$");
     private static final Pattern SESSION_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{8,32}$");
 
     private final EventCollectService collectService;

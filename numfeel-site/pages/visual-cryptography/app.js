@@ -94,7 +94,8 @@
   }
 
   function loadDefaultImage() {
-    loadImage('images/beauty.png');
+    // 首屏不自动滚动到步骤二（落地页首屏要保留标题与主入口）
+    loadImage('images/beauty.png', { initial: true });
   }
 
   function selectPreset(preset, card) {
@@ -117,16 +118,16 @@
     reader.readAsDataURL(file);
   }
 
-  function loadImage(src) {
+  function loadImage(src, opts) {
     var img = new Image();
     img.onload = function () {
       currentImage = img;
-      doSplit();
+      doSplit(opts && opts.initial);
     };
     img.src = src;
   }
 
-  function doSplit() {
+  function doSplit(isInitial) {
     if (!currentImage) return;
 
     var threshold = parseInt(el.thresholdSlider.value, 10);
@@ -158,7 +159,9 @@
     el.step3.style.display = 'block';
     setupOverlayStage();
 
-    el.step2.scrollIntoView({ behavior: 'smooth' });
+    if (!isInitial) {
+      el.step2.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   function renderBinaryToCanvas(data, width, height, canvas) {

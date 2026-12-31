@@ -375,7 +375,14 @@
       body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -391,7 +398,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/counter-intuitive-probability#webapp","name":"反直觉概率论 — 生日悖论、圣彼得堡悖论等","description":"生日悖论、圣彼得堡悖论、两信封悖论、辛普森悖论、贝特朗悖论、等待时间悖论。6个反直觉概率结论，全部交互式验证。","url":"https://numfeel.996.ninja/pages/counter-intuitive-probability","image":"https://img.996.ninja/numfeel-covers/counter-intuitive-probability.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/counter-intuitive-probability#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"一个房间里至少要有多少人，才能让“至少两人同生日”的概率超过 50%？","acceptedAnswer":{"@type":"Answer","text":"答案是 23 人。23 人时概率为 50.73%，70 人时已接近 99.9%。关键在于配对数随人数平方增长：C(23, 2) = 253 对，而不是线性的 23 次比较。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-brain"></i> 反直觉概率论</h1>
@@ -823,7 +830,10 @@
         <strong style="color: var(--nf-gold-bright, #f8e4b0);">样本空间是什么？分组比例一样吗？随机方式定义清楚了吗？</strong>
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     const Logic = window.CounterIntuitiveProbabilityLogic;

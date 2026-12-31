@@ -10,7 +10,14 @@
   <link rel="canonical" href="https://numfeel.996.ninja/pages/gamblers-fallacy/">
   <title>赌徒错觉：为什么"公平"游戏越赌越穷 | 数字直觉</title>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -26,7 +33,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/gamblers-fallacy/#webapp","name":"赌徒错觉：为什么\"公平\"游戏越赌越穷","description":"每局50%赢×1.5、50%输×0.5——算术期望是1，为什么大多数人亏了？看1000个赌徒的模拟分布。","url":"https://numfeel.996.ninja/pages/gamblers-fallacy/","image":"https://img.996.ninja/numfeel-covers/gamblers-fallacy.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/gamblers-fallacy/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"每局50%赢×1.5、50%输×0.5的游戏，算术期望明明是1，为什么大多数人还是亏钱？","acceptedAnswer":{"@type":"Answer","text":"因为连玩多局后资金是乘法随机过程，算术均值被极少数暴富者拉高，而中位数和几何均值才反映普通人的命运，大部分人的资金路径被输局拖垮。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1>赌徒错觉</h1>
@@ -171,7 +178,10 @@
 
       </div><!-- /gf-results -->
     </div><!-- /gf-wrap -->
-  </div><!-- /container -->
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div><!-- /container -->
 
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>

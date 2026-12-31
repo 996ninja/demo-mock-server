@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/jpeg2000/#webapp","name":"JPEG2000：更好，为什么却输了","description":"JPEG2000 真实编解码演示：用 OpenJPEG 把图片压成真正的 JPEG2000，与同体积的真实 JPEG 对比画质、方块效应与渐进式加载，再追问它为何输给了市场。","url":"https://numfeel.996.ninja/pages/jpeg2000/","image":"https://img.996.ninja/numfeel-covers/jpeg2000.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/jpeg2000/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"JPEG2000 技术更先进，为什么却在互联网上输了？","acceptedAnswer":{"@type":"Answer","text":"核心算法被商业机构注册大量专利，授权费劝退浏览器和系统；DWT计算量是DCT的10到20倍、编码更慢；加上JPEG已经无处不在，没人愿意为更好一点点的技术重建整个生态。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -324,6 +331,9 @@ decoder.decodeSubResolution(0, layer);     // layer = 1..6</code></pre>
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@cornerstonejs/codec-openjpeg@1.3.2/dist/openjpegwasm.js"></script>

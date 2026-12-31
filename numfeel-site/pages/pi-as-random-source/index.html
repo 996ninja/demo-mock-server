@@ -13,7 +13,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/pi-as-random-source/#webapp","name":"π 能当随机源吗","description":"π 的小数部分能当随机源吗？掷一把 π 色子、当密钥被秒破、看分布收敛、拉远切片看成本爆炸——四步拆穿「确定却看似随机」的真相。","url":"https://numfeel.996.ninja/pages/pi-as-random-source/","image":"https://img.996.ninja/numfeel-covers/pi-as-random-source.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/pi-as-random-source/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"π 能当随机源吗？","acceptedAnswer":{"@type":"Answer","text":"π 不是随机源——它是一张确定的、公开的、无限长的表。不是「宇宙自己也没算好」，而是「人类算得出、结果固定」。它最多是个特定的伪随机源，前提是你不介意它的可复现性。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -194,6 +201,9 @@
   </section>
 
   <button class="top-btn" id="topBtn"><i class="ti ti-arrow-up"></i></button>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <div class="toast" id="toast"></div>

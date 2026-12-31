@@ -28,6 +28,8 @@ assertEqual(link.deriveSlug('/pages/sample-inference/index.html'), 'sample-infer
 assertEqual(link.deriveSlug('/pages/sample-inference/'), 'sample-inference', '目录结尾推导 slug');
 assertEqual(link.deriveSlug('/pages/Coin-Flip.html'), 'coin-flip', 'slug 统一转小写');
 assertEqual(link.deriveSlug('/pages/drug-relapse-dice'), 'drug-relapse-dice', 'clean URL 无 .html 无尾斜杠推导 slug');
+assertEqual(link.deriveSlug('/pages/qr-file-transfer/sender'), 'qr-file-transfer/sender', '多级 clean URL 保留路径段');
+assertEqual(link.deriveSlug('/pages/qr-file-transfer/sender.html'), 'qr-file-transfer/sender', '多级 .html 保留路径段');
 assertEqual(link.deriveSlug('index.html'), null, '首页无 slug');
 assertEqual(link.deriveSlug('/'), null, '根路径无 slug');
 assertEqual(link.deriveSlug('/pages/foo.bar.html'), null, '非法文件名无 slug');
@@ -74,6 +76,7 @@ assert(link.resolveZhihuLink('bad-one', { 'bad-one': [{ url: 'https://x', title:
 assertEqual(link.computePrefix('/pages/benfords-law.html'), '../', '单文件页前缀 ../');
 assertEqual(link.computePrefix('/pages/sample-inference/index.html'), '../../', '目录页前缀 ../../');
 assertEqual(link.computePrefix('/index.html'), '', '首页前缀为空');
+assertEqual(link.computePrefix('/pages/qr-file-transfer/sender.html'), '../../', '多级子目录文件前缀 ../../');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);

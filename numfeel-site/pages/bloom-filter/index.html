@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/bloom-filter/#webapp","name":"布隆过滤器：用 1% 的内存做 99% 的事","description":"用 171MB 内存装下 1 亿个元素的判定能力，查询只要几次数组访问。亲手操作布隆过滤器，感受概率数据结构的 trade-off。","url":"https://numfeel.996.ninja/pages/bloom-filter/","image":"https://img.996.ninja/numfeel-covers/bloom-filter.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/bloom-filter/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"布隆过滤器为什么能用很少内存判断元素是否存在？","acceptedAnswer":{"@type":"Answer","text":"它不保存原始元素，只在位数组上翻几个bit，每个元素约14 bits，而HashSet每个元素约40 bytes；代价是0.1%误判率，但说不在就一定不在。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -244,6 +251,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="bloom.js"></script>

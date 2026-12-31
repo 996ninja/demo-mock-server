@@ -52,6 +52,13 @@ console.log('\n\ud83d\udccd deriveSlug: 规范 clean URL /pages/<slug>');
   assert(deriveSlug('/pages/benfords-law') === 'benfords-law', '另一个规范 URL');
 }
 
+console.log('\n\ud83d\udccd deriveSlug: 多级 slug（与 home-logic/next-demo-logic 一致）');
+{
+  assert(deriveSlug('/pages/qr-file-transfer/sender') === 'qr-file-transfer/sender', '多级 clean URL');
+  assert(deriveSlug('/pages/qr-file-transfer/sender.html') === 'qr-file-transfer/sender', '多级单文件 .html');
+  assert(deriveSlug('/pages/qr-file-transfer/sender/') === 'qr-file-transfer/sender', '多级目录尾斜杠');
+}
+
 console.log('\n\ud83d\udccd deriveSlug: 非 demo 路径应返回 null');
 {
   assert(deriveSlug('/index.html') === null, '首页不是 demo 页');

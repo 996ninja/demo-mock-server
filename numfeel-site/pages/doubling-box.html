@@ -135,7 +135,14 @@
     .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); }
     .tab-content { display: none; } .tab-content.active { display: block; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -151,7 +158,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/doubling-box#webapp","name":"薛定谔的钱箱 — 凯利公式实战","description":"50%翻倍50%消失，放还是不放？凯利公式告诉你最优下注比例，用模拟揭示全押必死的数学真相。","url":"https://numfeel.996.ninja/pages/doubling-box","image":"https://img.996.ninja/numfeel-covers/doubling-box.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/doubling-box#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"放还是不放？","acceptedAnswer":{"@type":"Answer","text":"50%翻倍、50%消失的箱子，放钱进去是对的，但绝不能全押。 如果赢了拿回3倍，最优策略是每次放入总资产的 25%。 如果赢了只拿回2倍（净赚1倍），这是公平游戏，凯利建议 不玩。 利益最大化的关键不是\"放不放\"，而是\"放多少\"。 这就是凯利公式的智慧：在贪婪和恐惧之间，找到数学上的最优平衡点。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-box"></i> 薛定谔的钱箱：50%翻倍or消失</h1>
@@ -390,6 +397,9 @@
       </span>
     </p>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <button class="copy-btn" onclick="copyShareText()"><i class="ti ti-clipboard"></i> 复制分享</button>

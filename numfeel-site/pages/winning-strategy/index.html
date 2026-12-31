@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/winning-strategy/#webapp","name":"必胜策略游戏：数学保证你赢","description":"三个经典必胜策略游戏：巴什博弈、威佐夫博弈、硬币翻转。和AI对弈，学习背后的数学必胜法则。","url":"https://numfeel.996.ninja/pages/winning-strategy/","image":"https://img.996.ninja/numfeel-covers/winning-strategy.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/winning-strategy/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"巴什博弈、威佐夫博弈和硬币翻转游戏为什么都存在数学上的必胜策略？","acceptedAnswer":{"@type":"Answer","text":"它们都是双人轮流、完全信息、有限步且无随机因素的博弈，按 Sprague-Grundy 定理都等价于 Nim 游戏，局面 Grundy 值为 0 即必败；巴什靠凑 m+1，威佐夫靠黄金比例冷局面，硬币翻转靠 Nim 的 XOR = 0。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -252,6 +259,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- 游戏结束弹窗 -->

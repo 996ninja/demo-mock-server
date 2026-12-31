@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sorites-paradox/#webapp","name":"沙堆悖论：多少粒沙子算一堆","description":"10000粒沙子是一堆，减到几粒就不算了？古希腊经典悖论的交互式体验，收集全站数据画出「堆」的模糊边界分布图。","url":"https://numfeel.996.ninja/pages/sorites-paradox/","image":"https://img.996.ninja/numfeel-covers/sorites-paradox.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sorites-paradox/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"多少粒沙子才算一堆？","acceptedAnswer":{"@type":"Answer","text":"沙堆悖论说明堆的概念天生具有模糊边界，人类对多少粒算一堆的信心并非阶梯式突变，而是一条平滑的S型曲线，因此无法给出精确分界。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -241,6 +248,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="logic.js"></script>

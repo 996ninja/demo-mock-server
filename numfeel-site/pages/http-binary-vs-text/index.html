@@ -14,7 +14,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@msgpack/msgpack@2.8.0/dist.es5+umd/msgpack.min.js"></script>
   <!-- pako — gzip 压缩（用于真实体积对比） -->
   <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/http-binary-vs-text/#webapp","name":"HTTP 文本 vs 二进制传输对比实验","description":"同一个社交动态流数据，分别用JSON文本和MessagePack二进制传输——看看体积、速度、可读性到底差多少。","url":"https://numfeel.996.ninja/pages/http-binary-vs-text/","image":"https://img.996.ninja/numfeel-covers/http-binary-vs-text.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/http-binary-vs-text/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"JSON 文本和 MessagePack 二进制传输有什么区别？","acceptedAnswer":{"@type":"Answer","text":"JSON 是可读文本，MessagePack 是二进制编码，必须有对应解码器才能还原，两端协议不匹配数据就是废字节；同一份社交动态流数据下，原始 MessagePack 通常比 JSON 体积小，但 gzip 压缩后体积差距会缩小，关键区别在可读性、可调试性和跨平台通用性，而不是只看体积。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
 
     <!-- Header -->
@@ -206,7 +213,10 @@
       等待数据加载...
     </div>
 
-  </div><!-- /container -->
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div><!-- /container -->
 
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>

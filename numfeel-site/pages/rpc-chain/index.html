@@ -11,7 +11,14 @@
   <title>RPC 链路计时器：分布式了，单体性能就不重要了吗 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/rpc-chain/#webapp","name":"RPC 链路计时器：分布式了，单体性能就不重要了吗","description":"「有分布式了，单体性能就不重要了」是真的吗？这个页面跑一条真实的跨进程链路：一个 Spring Boot 服务经 HTTP 串行调用一个 Python 服务，逐跳计时，再和同一个 JVM 里一次普通方法调用比。六个数级差距，自己跑一遍看。","url":"https://numfeel.996.ninja/pages/rpc-chain/","image":"https://img.996.ninja/numfeel-covers/rpc-chain.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/rpc-chain/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"分布式了，单体性能就不重要了吗？","acceptedAnswer":{"@type":"Answer","text":"反过来看做得最好的那批系统：Kafka、Redis、ClickHouse、Netty，全是先有单机性能怪物，才谈得上分布式。 共识、选主、副本同步这些协调动作的成本是固定的，节点越慢，协调开销占总时间的比重越高，横向扩展的收益递减得越快。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -163,6 +170,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="./engine.js"></script>

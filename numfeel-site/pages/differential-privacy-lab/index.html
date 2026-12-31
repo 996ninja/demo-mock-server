@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/differential-privacy-lab/#webapp","name":"黑客自述：为什么\"匿名统计\"根本不匿名 | 差分隐私实验室","description":"黑客自述：为什么『匿名统计』根本不匿名？三层真实攻击手法拆给你看——公开的平均数、脱敏的病历、匿名的评分数据，是怎么把一个具体的人揪出来的。","url":"https://numfeel.996.ninja/pages/differential-privacy-lab/","image":"https://img.996.ninja/numfeel-covers/differential-privacy-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/differential-privacy-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"只公布平均值、人均这类匿名统计，真的安全吗？","acceptedAnswer":{"@type":"Answer","text":"不安全。攻击者不需要原始数据，只要比较「包含张三」和「不包含张三」的统计结果，极端个体就可能暴露；差分隐私通过按敏感度/ε 加噪，并限制总隐私预算来防止反复查询平均掉噪声。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-shield-half-filled"></i> 匿名统计，根本不匿名</h1>
@@ -217,6 +224,9 @@
       </div>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

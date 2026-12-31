@@ -100,7 +100,14 @@
     .formula-box .green { color: #4CAF50; }
     .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
 </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -116,7 +123,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/luck-existence#webapp","name":"运气到底存不存在？数学揭秘","description":"用等待时间悖论、友谊悖论和峰终定律，揭示「运气」背后的数学真相。你觉得自己运气差，可能只是概率在骗你。","url":"https://numfeel.996.ninja/pages/luck-existence","image":"https://img.996.ninja/numfeel-covers/luck-existence.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/luck-existence#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么总觉得自己运气比别人差？","acceptedAnswer":{"@type":"Answer","text":"运气往往是随机性加认知偏差的产物，等待时间悖论、友谊悖论和峰终定律会让人高估坏运气，负面偏差还会放大坏事权重，使人觉得自己运气差。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-clover"></i> 运气到底存不存在</h1>
@@ -461,7 +468,10 @@
         <strong>你不是运气差，你只是一个正常的随机样本。</strong></p>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <button class="copy-btn" onclick="copyShareLink()" title="复制分享链接">
     <i class="ti ti-link"></i>

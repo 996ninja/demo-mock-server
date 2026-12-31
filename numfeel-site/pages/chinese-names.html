@@ -420,7 +420,14 @@
       to { transform: rotate(360deg); }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -436,7 +443,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/chinese-names#webapp","name":"随机中文名生成器","description":"批量生成随机中文姓名，支持自定义数量，一键复制，适合测试数据填充场景。","url":"https://numfeel.996.ninja/pages/chinese-names","image":"https://img.996.ninja/numfeel-covers/chinese-names.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/chinese-names#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"随机中文名生成器能做什么？","acceptedAnswer":{"@type":"Answer","text":"它可以按设定数量批量生成随机中文姓名，并支持一键复制全部结果或复制单个名字。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="bg-gradient"></div>
 <div class="stars" id="stars"></div>
@@ -477,6 +484,9 @@
     <span class="page-info" id="pageInfo"></span>
     <button class="page-btn" id="nextBtn" onclick="nextPage()">›</button>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <div class="toast" id="toast"></div>

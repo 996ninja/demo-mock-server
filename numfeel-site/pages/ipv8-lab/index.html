@@ -11,7 +11,14 @@
   <title>IPv6 还没活明白，IPv8 就来了 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -27,7 +34,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ipv8-lab/#webapp","name":"IPv6 还没活明白，IPv8 就来了","description":"IPv6 还没活明白，IPv8 就来了。用一个前端实验室把 IPv8 草案里的地址格式、出站验证和迁移诱惑讲清楚。","url":"https://numfeel.996.ninja/pages/ipv8-lab/","image":"https://img.996.ninja/numfeel-covers/ipv8-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ipv8-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"IPv8 草案和 IPv6 相比，最吸引人又最容易卡住的地方是什么？","acceptedAnswer":{"@type":"Answer","text":"它把地址写成 r.r.r.r.n.n.n.n，前半段是 ASN 路由前缀、后半段保留 IPv4 风格主机地址，并用「IPv4 是子集」讲出顺滑的迁移叙事；但每次出站都要先过 DNS8 和 WHOIS8 验证，部署时设备、协议栈、DNS、路由与认证链都得一起变。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="hero">
     <span class="eyebrow"><i class="ti ti-world-question"></i> IPv8 草案实验室</span>
@@ -199,6 +206,9 @@
     </div>
     <ul class="source-list" id="sourceList"></ul>
   </section>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="data.js"></script>

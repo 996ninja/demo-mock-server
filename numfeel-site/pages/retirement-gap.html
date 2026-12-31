@@ -66,7 +66,14 @@
     }
     .insight-box strong { color: #fbbf24; }
 </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -82,16 +89,16 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/retirement-gap#webapp","name":"养老金缺口计算器 — 蒙特卡洛模拟","description":"28%的人退休储蓄为零。用蒙特卡洛模拟5000次，算算你的退休储蓄能撑到几岁，找出养老金缺口。","url":"https://numfeel.996.ninja/pages/retirement-gap","image":"https://img.996.ninja/numfeel-covers/retirement-gap.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/retirement-gap#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"退休后每月少花1000元能让养老金多撑几年？","acceptedAnswer":{"@type":"Answer","text":"相关策略显示，退休后支出每减少 1000 元/月，退休金大约能多撑 3 到 5 年；此外尽早开始存钱、适度投资、延迟退休和建立应急基金也能延长财务寿命。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-old"></i> 养老金缺口计算器</h1>
     <p>28% 的人退休储蓄为零，63% 怕钱花完比怕死还怕。<br>用蒙特卡洛模拟算算，你的钱能撑到几岁？</p>
   </div>
-</div>
+
 
   <!-- Card 1: 输入参数 -->
-  <div class="container">
+  
   <div class="card">
     <div class="card-title"><i class="ti ti-settings"></i> 你的基本情况</div>
     <div class="card-desc">输入你的财务数据，我们用蒙特卡洛方法模拟 5000 种可能的未来，算出你的钱能撑到几岁。</div>
@@ -278,7 +285,10 @@
     </table>
   </div>
 
-  </div><!-- end container -->
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div><!-- end container -->
 
 <style>
     .form-grid {

@@ -100,7 +100,14 @@
       padding: 3px 12px; font-size: 12px; color: #fbbf24; margin: 4px 2px;
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -116,7 +123,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ab-equation-overkill#webapp","name":"大炮打蚊子解方程 — 六种算法","description":"A+B=90，A÷B=17，AB各多少？一道小学题用牛顿迭代、二分法、梯度下降、模拟退火、遗传算法、矩阵法六种方式求解。","url":"https://numfeel.996.ninja/pages/ab-equation-overkill","image":"https://img.996.ninja/numfeel-covers/ab-equation-overkill.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ab-equation-overkill#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"A+B=90，A÷B=17，AB各多少？","acceptedAnswer":{"@type":"Answer","text":"这道题的「正确」解法是：A = 17B，代入 17B + B = 90，得 B = 5，A = 85。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-math-symbols"></i> A+B=90，A÷B=17，AB各多少？</h1>
@@ -193,6 +200,9 @@
     但数值方法的意义在于：当方程组没有解析解时，这些方法依然能找到答案。
     用大炮打蚊子，是为了让你看清楚大炮长什么样。
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

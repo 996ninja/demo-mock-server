@@ -14,7 +14,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/regression-to-mean/#webapp","name":"回归均值：高考考砸了该不该复读","description":"平时稳定600，高考只考540，复读后大概率回到多少？输入你的历次大考成绩一键自测真考砸还是正常波动，再用1000人模拟看清回归均值这条统计铁律。","url":"https://numfeel.996.ninja/pages/regression-to-mean/","image":"https://img.996.ninja/numfeel-covers/regression-to-mean.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/regression-to-mean/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"高考考砸后复读一年，成绩最可能回到什么水平？","acceptedAnswer":{"@type":"Answer","text":"回归均值意味着极端成绩下一次会向平均值靠拢，因此平时稳定 600 分、高考 540 分且水平未变时，复读后成绩最可能回到 580-600 分附近，而不是停留在 540 或必然超过 600。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -223,6 +230,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="regression.js"></script>

@@ -135,7 +135,14 @@
       .stat-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -151,7 +158,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/tech-hype-cycle#webapp","name":"科技热词生命周期","description":"OpenClaw是下一个元宇宙，还是下一个互联网？对比历史热词曲线，用参数评估「这次是不是真的」。","url":"https://numfeel.996.ninja/pages/tech-hype-cycle","image":"https://img.996.ninja/numfeel-covers/tech-hype-cycle.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/tech-hype-cycle#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"科技热词生命周期页面怎么判断一个热词是泡沫还是基础设施？","acceptedAnswer":{"@type":"Answer","text":"它按历史规律判断：泡沫型热词呈「快速拉升→崩塌」，基础设施型热词呈「持续增长」；评估器用峰值年份、是否有真实用户驱动、企业 PR 占比等参数对照历史案例，给出这次是不是真的判断。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-trending-up"></i> 科技热词生命周期</h1>
@@ -210,6 +217,9 @@
     </table>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

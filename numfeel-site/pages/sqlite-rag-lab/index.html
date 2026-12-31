@@ -13,7 +13,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sqlite-rag-lab/#webapp","name":"一个文件的 AI 大脑 · SQLite RAG 实验室","description":"一个 SQLite 文件装下整个 AI 知识库：提问看它毫秒级检索，盲测对战关键词与向量的混合检索，投喂一段文字立即变成它的记忆。","url":"https://numfeel.996.ninja/pages/sqlite-rag-lab/","image":"https://img.996.ninja/numfeel-covers/sqlite-rag-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sqlite-rag-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"SQLite 如何用一个文件实现 RAG 知识库的检索？","acceptedAnswer":{"@type":"Answer","text":"它把原文、向量和全文索引存在同一个 .db 文件里，无需单独部署数据库服务；检索时关键词走 FTS5、向量走近邻计算，再用 RRF 按 1/(排名+60) 对两路结果融合排序，把最相关的原文送进 AI 提示词。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <header class="header">
       <h1>一个文件的 AI 大脑</h1>
@@ -156,7 +163,10 @@
       原文与向量存于 SQLite，关键词走 FTS5，向量近邻在 Java 进程内计算。本页不调用大模型生成回答。
       想理解融合排序为什么这样设计，配套文章见页面右上角反链卡片。
     </footer>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script src="logic.js"></script>
   <script src="app.js"></script>

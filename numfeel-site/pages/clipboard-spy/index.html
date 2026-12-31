@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/clipboard-spy/#webapp","name":"剪贴板偷窥实验室","description":"你每次Ctrl+C，网页和App都能看到你复制了什么。三个实验亲手体验剪贴板监听、富文本追踪码、隐私画像拼凑。","url":"https://numfeel.996.ninja/pages/clipboard-spy/","image":"https://img.996.ninja/numfeel-covers/clipboard-spy.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/clipboard-spy/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"网页为什么不需要授权就能看到你复制的内容？","acceptedAnswer":{"@type":"Answer","text":"因为网页通过 document.addEventListener 监听 copy、cut、paste 事件，这三个事件不需要用户授权，页面加载后自动生效，复制的内容、时间戳和操作类型都能被 JavaScript 捕获；Clipboard API 读取需要授权，但事件监听不需要。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -338,6 +345,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

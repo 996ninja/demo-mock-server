@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/fast-inverse-sqrt/#webapp","name":"平方根倒数速算法","description":"Quake III 源码中的黑魔法：一行位运算把 1/√x 加速近 4 倍。拖动滑块实时看结果，逐比特分解每一步变换，探索魔法常数 0x5f3759df 的奥秘。","url":"https://numfeel.996.ninja/pages/fast-inverse-sqrt/","image":"https://img.996.ninja/numfeel-covers/fast-inverse-sqrt.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/fast-inverse-sqrt/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Quake III 的平方根倒数速算法为什么只靠位运算和一次牛顿迭代就够快？","acceptedAnswer":{"@type":"Answer","text":"IEEE 754 浮点数的位模式近似 log₂(x)，整数右移一位相当于指数除以 2，配合魔法常数 0x5f3759df 在对数域完成取反与缩放，得到 4% 以内的初值；牛顿法平方收敛，一次迭代误差降到 0.2% 以内，两次接近机器精度。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ── Hero ── -->
@@ -225,6 +232,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>

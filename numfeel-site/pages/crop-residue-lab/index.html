@@ -12,7 +12,14 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css">
 <script src="../../components/header.js" defer></script>
 <link rel="stylesheet" href="style.css?v=2">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/crop-residue-lab/#webapp","name":"裁剪残留实验室：你裁掉的东西还在文件里","description":"aCropalypse 裁剪残留漏洞交互演示：你裁掉的那半张截图，还在文件里。","url":"https://numfeel.996.ninja/pages/crop-residue-lab/","image":"https://img.996.ninja/numfeel-covers/crop-residue-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/crop-residue-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"手机截图裁剪后，为什么被裁掉的画面还藏在文件里？","acceptedAnswer":{"@type":"Answer","text":"因为 Pixel 的 Markup 写文件时调用了 parseMode(\"w\")，而 Android 10 起 \"w\" 不再隐含截断，少写一个 t 导致新数据覆盖旧文件却不清空尾部，被裁掉的画面以残留字节留在 IEND 之后，看图软件读到 IEND 就停，所以显示完全正常。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
 
@@ -350,6 +357,9 @@
   <a href="/">← 回到 numfeel</a>
 </footer>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- 第三方 CDN：GSAP / Chart.js（按需加载） -->

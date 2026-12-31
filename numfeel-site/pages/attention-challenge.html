@@ -186,7 +186,14 @@
       .game-hud .hud-value { font-size: 16px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -202,7 +209,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/attention-challenge#webapp","name":"注意力挑战 — 你的注意力比金鱼短吗","description":"人类注意力从12秒降到8.25秒，比金鱼还短。测测你的注意力衰减曲线，看看短视频对大脑做了什么。","url":"https://numfeel.996.ninja/pages/attention-challenge","image":"https://img.996.ninja/numfeel-covers/attention-challenge.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/attention-challenge#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"人类注意力真的比金鱼短吗？","acceptedAnswer":{"@type":"Answer","text":"数据显示：人类平均注意力从 12 秒降到 8.25 秒，金鱼约 9 秒；研究数据显示，刷 30 分钟短视频后反应时间平均增加 15-25%，注意力衰减速度加快 2 倍。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-brain"></i> 注意力挑战</h1>
@@ -343,7 +350,10 @@
         长期暴露后，前额叶皮层的持续注意力功能会显著下降。
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     // === 统计 API ===

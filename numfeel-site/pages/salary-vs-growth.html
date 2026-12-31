@@ -196,7 +196,14 @@
       .vs-value { font-size: 1.4rem; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -212,7 +219,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/salary-vs-growth#webapp","name":"工资 vs 成长机会 — 数学模型分析","description":"老板说别太看重工资？用数学模型算算，成长路线到底要多久才能追回损失的薪资。","url":"https://numfeel.996.ninja/pages/salary-vs-growth","image":"https://img.996.ninja/numfeel-covers/salary-vs-growth.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/salary-vs-growth#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"工资 vs 成长：老板的话是洗脑还是真理？","acceptedAnswer":{"@type":"Answer","text":"成长的价值 = 概率 × 涨幅 × 时间 − 当前损失 老板说的可能是真理，也可能是洗脑。区别在于： 真正的成长机会有具体的路径、可量化的目标、和可验证的前辈案例。 如果只是一句空话，那就是用\"未来\"偷走你的\"现在\"。 记住：工资是确定性收益，成长是概率性收益。 用确定性换概率性，你需要足够高的期望值来补偿风险。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1>💰 工资 vs 成长：老板的话是洗脑还是真理？</h1>
@@ -402,6 +409,9 @@
   <div class="copy-section">
     <button class="copy-btn" onclick="copyAnswer()">📋 复制知乎回答文案</button>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

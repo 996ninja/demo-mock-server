@@ -29,6 +29,8 @@ function assertEqual(actual, expected, msg) {
 assertEqual(logic.deriveSlug('/pages/wealth-button-paradox/'), 'wealth-button-paradox', '目录页推导 slug');
 assertEqual(logic.deriveSlug('/pages/dithering/index.html'), 'dithering', '目录 index.html 推导 slug');
 assertEqual(logic.deriveSlug('/pages/browser-fingerprint.html'), 'browser-fingerprint', '单文件页推导 slug');
+assertEqual(logic.deriveSlug('/pages/qr-file-transfer/sender'), 'qr-file-transfer/sender', '多级 clean URL 推导 slug');
+assertEqual(logic.deriveSlug('/pages/qr-file-transfer/sender.html'), 'qr-file-transfer/sender', '多级 .html 推导 slug');
 assertEqual(logic.deriveSlug('/'), null, '非 demo 页返回 null');
 assertEqual(logic.slugFromHref('pages/wealth-button-paradox/'), 'wealth-button-paradox', 'href 推导 slug');
 assertEqual(logic.slugFromHref('pages/dithering/'), 'dithering', 'href 目录推导 slug');
@@ -82,6 +84,11 @@ samplePicks.forEach(function(pick) {
     '推荐对象只包含展示字段（无 views/plays/人数）'
   );
 });
+
+// ── 多级 slug：推荐时不把自己推出来 ───────────────────────
+const multiPicks = logic.selectNextDemos({ slug: 'qr-file-transfer/sender', data: data, heat: heat, max: 3 });
+assertEqual(multiPicks.length, 3, '多级 slug 页面也能返回 3 个推荐');
+assert(multiPicks.every(function(p) { return p.slug !== 'qr-file-transfer/sender'; }), '多级 slug 页面不推荐自己');
 
 // ── 通用规则：未配置近邻的页面回落到同分类 + 热度 ──────────
 const generic = logic.selectNextDemos({ slug: 'simpsons-paradox', data: data, heat: heat, max: 3 });

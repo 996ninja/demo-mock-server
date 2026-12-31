@@ -145,7 +145,14 @@
       table td, table th { padding: 8px 6px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -161,7 +168,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/invisible-watermark#webapp","name":"隐形水印实验室","description":"APP截图真的藏着暗水印？亲手体验空间域和频域两种隐形水印技术，嵌入、提取、攻击测试，看看你的截图能不能出卖你。","url":"https://numfeel.996.ninja/pages/invisible-watermark","image":"https://img.996.ninja/numfeel-covers/invisible-watermark.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/invisible-watermark#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"什么是隐形水印？","acceptedAnswer":{"@type":"Answer","text":"隐形水印是一种把信息嵌入图像但人眼无法察觉的技术，企业用它在截图中嵌入用户 ID、时间戳以便泄露后追溯源头；常见两类是空间域水印（修改像素最低位）和频域水印（修改 DCT 中频系数，更能抗 JPEG 压缩和缩放）。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-eye-off"></i> 隐形水印实验室</h1>
@@ -360,7 +367,10 @@
         <strong>结论：不要以为截图加个滤镜就能去掉暗水印。</strong></p>
       </div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <button class="copy-btn" onclick="copyShareLink()" title="复制分享链接"><i class="ti ti-link"></i></button>
   <div class="toast" id="toast">链接已复制到剪贴板</div>

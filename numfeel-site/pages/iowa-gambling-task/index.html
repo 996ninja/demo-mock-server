@@ -17,7 +17,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="engine.js?v=2" defer></script>
   <script src="app.js?v=2" defer></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -33,7 +40,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/iowa-gambling-task/#webapp","name":"爱荷华赌博任务：你的直觉能识破坏牌堆吗","description":"爱荷华赌博任务交互演示：四副牌，有的让你越抽越亏。抽完 100 手，看看你的直觉能不能识破纸面高收益背后的陷阱。Bechara & Damasio 1994 经典认知实验在线体验。","url":"https://numfeel.996.ninja/pages/iowa-gambling-task/","image":"https://img.996.ninja/numfeel-covers/iowa-gambling-task.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/iowa-gambling-task/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"爱荷华赌博任务测试的是什么能力？","acceptedAnswer":{"@type":"Answer","text":"它测试人在不确定奖惩中凭体感或直觉学习并避开长期亏损选项的能力：四副牌每张先给 +100 或 +50 的收益，部分牌会额外扣钱，罚金位置每局随机、无法预判，越抽越亏的坏牌堆只能靠体感试出来，抽满 100 手看最终资金。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -207,6 +214,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- ── 排行榜提交弹窗 ── -->

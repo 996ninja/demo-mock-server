@@ -351,7 +351,14 @@
       body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -367,7 +374,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/monty-hall-simulator#webapp","name":"蒙提霍尔问题模拟器","description":"三门问题：换门中奖率真的是2/3吗？亲自玩一局，或让电脑跑1000次模拟验证。交互式理解蒙提霍尔悖论的概率真相。","url":"https://numfeel.996.ninja/pages/monty-hall-simulator","image":"https://img.996.ninja/numfeel-covers/monty-hall-simulator.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/monty-hall-simulator#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"这时只剩两扇门，你要换吗？","acceptedAnswer":{"@type":"Answer","text":"所以换门的胜率就是 2/3。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
   <div class="header">
@@ -519,6 +526,9 @@
       1990 年，这个问题在《Parade》杂志登出后收到上万封读者来信，其中不少来自博士和教授，很多人坚持答案是 1/2。数学不会因为投票改变——也可以点上面的按钮跑模拟验证。
     </p>
   </section>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

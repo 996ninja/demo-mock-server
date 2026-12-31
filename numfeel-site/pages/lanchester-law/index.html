@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/lanchester-law/#webapp","name":"少一个队友，为什么团战会输得这么惨？","description":"为什么团战少一个人就会被打到团灭，而对面只死两三个？兰彻斯特平方律告诉你：有集火时战力正比于人数的平方，5打4不是稍微吃亏，而是注定的屠杀。亲手把队友拖走，看着团灭发生。","url":"https://numfeel.996.ninja/pages/lanchester-law/","image":"https://img.996.ninja/numfeel-covers/lanchester-law.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/lanchester-law/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"有集火时，兰彻斯特平方律如何解释少一个队友就惨败？","acceptedAnswer":{"@type":"Answer","text":"有集火时，战力正比于人数的平方而非线性叠加，差距会被平方放大；因此 5 打 4 并非只少五分之一战力，少一个人的一方会迅速溃败，只有无法集火的一对一肉搏才近似线性。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -261,6 +268,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="lanchester.js"></script>

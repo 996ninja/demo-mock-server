@@ -16,7 +16,14 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/ConvexHull.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/ConvexGeometry.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -32,7 +39,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/tesseract/#webapp","name":"想象不出四维空间？把超立方体拆给你看","description":"想象不出四维空间？不需要想象。旋转、投影、切片三种玩法，亲手把一个四维超立方体拆开看：w 轴是什么、截面为什么会变形，以及 2D 生物看 3D 和我们看 4D 是同一件事。","url":"https://numfeel.996.ninja/pages/tesseract/","image":"https://img.996.ninja/numfeel-covers/tesseract.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/tesseract/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"四维空间里的超立方体为什么会在三维投影中里外翻转？","acceptedAnswer":{"@type":"Answer","text":"四维空间的基本旋转发生在两个坐标张成的平面上（如 XW、YW），没有固定转轴；所以旋转超立方体再投影到三维时，会出现三维物体不可能有的里外翻转，切片也会呈现会变形的截面。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-cube"></i> 四维空间解剖台</h1>
@@ -143,6 +150,9 @@
     <button id="copyShareBtn" class="btn-secondary"><i class="ti ti-copy"></i> 复制我的实验记录</button>
     <span class="dim" id="copyHint"></span>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

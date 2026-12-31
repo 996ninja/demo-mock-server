@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/random-number-illusion/#webapp","name":"为什么 11111 看起来不随机？","description":"随机生成5位数，11111和54176出现的概率完全一样。但你的大脑不信。亲自做10道判断题，然后让1000个随机数打你的脸。","url":"https://numfeel.996.ninja/pages/random-number-illusion/","image":"https://img.996.ninja/numfeel-covers/random-number-illusion.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/random-number-illusion/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么 11111 看起来不随机？","acceptedAnswer":{"@type":"Answer","text":"11111 和 54176 出现的概率完全一样，概率相等是数学事实；「看起来不随机」是认知幻觉——「看起来有规律」的数只占总数的极小比例，所以你遇到它们时觉得惊讶，惊讶的原因是它们稀少，不是概率不同。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1>为什么 11111 看起来不随机</h1>
@@ -183,7 +190,10 @@
       </div>
 
     </div><!-- /rni-wrap -->
-  </div><!-- /container -->
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div><!-- /container -->
 
   <script src="random-engine.js"></script>
   <script src="app.js"></script>

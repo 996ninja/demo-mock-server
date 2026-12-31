@@ -222,7 +222,14 @@
       body.numfeel-shell.detail-page .site-content .header p { font-size: 14px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -238,7 +245,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/counter-intuitive-probability-2#webapp","name":"反直觉概率论 II — 非传递骰子、睡美人等","description":"非传递骰子、男孩女孩悖论、假阳性悖论、集齐问题、睡美人问题。5个新的概率悖论，全部配有交互式模拟验证。","url":"https://numfeel.996.ninja/pages/counter-intuitive-probability-2","image":"https://img.996.ninja/numfeel-covers/counter-intuitive-probability-2.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/counter-intuitive-probability-2#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"非传递骰子中 A 赢 B、B 赢 C、C 赢 A 的概率各是多少？","acceptedAnswer":{"@type":"Answer","text":"三者胜率都是 5/9。A 赢 B、B 赢 C、C 赢 A 各为 20/36，因此无论先选哪颗骰子，对手都能从剩下两颗中选到克制你的一颗，先手反而吃亏。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-brain"></i> 反直觉概率论 II</h1>
@@ -641,7 +648,10 @@
         睡美人：连“概率该怎么定义”本身都能吵上百年
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     const Logic = window.CounterIntuitiveProbability2Logic;

@@ -16,7 +16,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <!-- GSAP：转场与微动效 -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -32,7 +39,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/yaml-minefield/#webapp","name":"YAML 地雷阵","description":"8 道 YAML 陷阱题，你能排掉几颗雷？再打开解析器对照台，让浏览器和服务器现场打架给你看。","url":"https://numfeel.996.ninja/pages/yaml-minefield/","image":"https://img.996.ninja/numfeel-covers/yaml-minefield.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/yaml-minefield/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"同一段YAML为什么在浏览器和服务器上会解析出不同结果？","acceptedAnswer":{"@type":"Answer","text":"因为两者遵循的版本不同：浏览器端js-yaml 4按YAML 1.2，服务器端SnakeYAML 2.x按YAML 1.1，这是YAML 1.1与1.2的“三十年代差”，例如country: no在1.1会被读成false，duration: 12:30会按六十进制读成750秒。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
 
     <!-- ═══ 开场 ═══ -->
@@ -181,7 +188,10 @@
       <p class="court-foot">两边都报错，或读出来的值不一样，就是「解析器打架」。这不算 bug，这是 YAML 1.1 与 1.2 的三十年代差，你只是替它背了锅。</p>
     </section>
 
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>

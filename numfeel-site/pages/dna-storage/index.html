@@ -14,7 +14,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/dna-storage/#webapp","name":"DNA 存储：把照片写成 ATCG","description":"一克 DNA 能存 215 PB 数据。把文字变成 ATCG 碱基序列，亲手走过喷泉码编码、生物学体检、信道丢包突变、剥离译码的完整流程，看冗余如何对抗丢失。基于 2017 年 Science 论文 DNA Fountain 的真实数据。","url":"https://numfeel.996.ninja/pages/dna-storage/","image":"https://img.996.ninja/numfeel-covers/dna-storage.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/dna-storage/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"一克DNA能存多少数据，DNA存储如何抵抗测序丢失和突变？","acceptedAnswer":{"@type":"Answer","text":"每克DNA可存215 PB，距理论上限仅差14%；编码采用LT喷泉码和Robust Soliton度分布生成液滴，再经GC含量与重复碱基等生物学筛选，并靠冗余液滴配合剥离译码，在部分oligo丢失或碱基突变时仍能恢复数据。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-dna-2"></i> DNA 存储：把照片写成 ATCG</h1>
@@ -344,6 +351,9 @@
   <div class="restart-bar">
     <button class="btn btn-secondary" id="topBtn"><i class="ti ti-arrow-up"></i> 回到顶部再玩</button>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <div class="toast" id="toast"></div>

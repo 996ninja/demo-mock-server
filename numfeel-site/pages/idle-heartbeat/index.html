@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/idle-heartbeat/#webapp","name":"WebSocket 空闲连接流量实测","description":"WebSocket 连着不发送数据，一天会耗多少流量？实测空闲长连接的心跳开销，实时展示 10 秒到 24 小时的累计流量。","url":"https://numfeel.996.ninja/pages/idle-heartbeat/","image":"https://img.996.ninja/numfeel-covers/idle-heartbeat.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/idle-heartbeat/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"WebSocket空闲连接只发心跳，流量开销主要花在哪里？","acceptedAnswer":{"@type":"Answer","text":"每条心跳线上实际约 88 字节：应用数据约 30 字节、WS 帧头约 4 字节、TCP 头 20 字节、IP 头 20 字节、以太网帧 14 字节；按 5 秒心跳间隔累计，可对比每次约 900 字节请求头的 HTTP 轮询保活。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <!-- ── Hero ── -->
@@ -127,6 +134,9 @@
     <p class="control-hint">调节后需点「重新连接」生效。间隔越短流量越大，但更接近真实场景（NAT 网关通常在 30-120s 清理空闲映射）。</p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="app.js"></script>

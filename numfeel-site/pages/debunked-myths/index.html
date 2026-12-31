@@ -13,7 +13,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/debunked-myths/#webapp","name":"被证伪的常识：随机≠均匀 & 复杂≠安全","description":"两个科学早已推翻、大众仍深信不疑的常识。5轮量子随机点图盲测，加上密码熵实时分析——看你的直觉会不会翻车。","url":"https://numfeel.996.ninja/pages/debunked-myths/","image":"https://img.996.ninja/numfeel-covers/debunked-myths.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/debunked-myths/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"「随机就是均匀散布」「密码越复杂越安全」这两个常识为什么是错的？","acceptedAnswer":{"@type":"Answer","text":"随机分布自然会出现团簇和空洞，人脑的聚类错觉会把它误判为不随机；密码安全性取决于有效熵，NIST SP 800-63B 明确反对强制混合字符类型，更长的随机词组比短的复杂密码更安全。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -285,6 +292,9 @@
     </p>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="wordlist.js"></script>

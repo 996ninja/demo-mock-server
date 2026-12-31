@@ -299,7 +299,14 @@
       .chart-wrap { height: 250px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -315,7 +322,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/predict-100ms#webapp","name":"预知0.1秒能改命吗？","description":"你能提前知道100ms后的事，但动作来不及。把预测窗口和反应速度放在同一把尺子里，体验预知的极限。","url":"https://numfeel.996.ninja/pages/predict-100ms","image":"https://img.996.ninja/numfeel-covers/predict-100ms.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/predict-100ms#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"拥有100毫秒预知能力为什么仍可能无法改写结果？","acceptedAnswer":{"@type":"Answer","text":"因为动作总延迟等于反应延迟加手指执行延迟再叠加波动，只要总延迟超过 100ms，本轮就无法改写结果；例如反应延迟 220ms、执行延迟 35ms 时，已经超过 100ms 的预测窗口。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <div class="header">
       <h1><i class="ti ti-bolt"></i> 预知 0.1 秒，能做什么？</h1>
@@ -411,7 +418,10 @@
       <div class="card-title"><i class="ti ti-list-details"></i> 结论要点</div>
       <div class="mini-list" id="bulletList"></div>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
   <script>
     // ── 行为埋点（通用埋点 SDK，见 components/track.js）──

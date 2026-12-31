@@ -12,7 +12,14 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -28,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/screenshot-guard/#webapp","name":"前端能防截图吗？8 种技术亲手测","description":"前端能防用户截图吗？8 种防截图技术亲手开关测试，攻防模拟看不同攻击方式的胜负，附 Netflix、支付宝等真实案例。结论：拦不住，只能溯源。","url":"https://numfeel.996.ninja/pages/screenshot-guard/","image":"https://img.996.ninja/numfeel-covers/screenshot-guard.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/screenshot-guard/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"前端能防截图吗？","acceptedAnswer":{"@type":"Answer","text":"不能真正防住。手机对屏拍照是所有前端防护的物理上限，纯前端技术只能做两件事：提高截图的技术门槛（拖慢自动化爬虫），以及让截图带上水印以便溯源；真正的策略是假设内容一定会被截图，把重点放在水印溯源和后端权限上。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -150,6 +157,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <div class="toast" id="toast"></div>

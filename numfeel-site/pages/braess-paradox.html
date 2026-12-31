@@ -151,7 +151,14 @@
       .chart-box { height: 280px; }
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -167,15 +174,13 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/braess-paradox#webapp","name":"布雷斯悖论：多修路反而更堵","description":"给交通网络多修一条路，所有人通勤时间反而变长。用纳什均衡模拟验证这个反直觉的博弈论悖论。","url":"https://numfeel.996.ninja/pages/braess-paradox","image":"https://img.996.ninja/numfeel-covers/braess-paradox.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/braess-paradox#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"给交通网络多修一条路，为什么所有人的通勤时间反而可能变长？","acceptedAnswer":{"@type":"Answer","text":"因为司机都自私地选择最快路径，新增捷径会吸引所有人涌上去，使拥堵路段车辆翻倍，在纳什均衡下反而比不加路更慢。布雷斯悖论说明个体理性选择叠加起来，可能让所有人的处境都变差。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-road"></i> 布雷斯悖论</h1>
     <p>1968年，德国数学家 Dietrich Braess 发现了一个不可思议的现象：<br>给交通网络多修一条路，所有人的通勤时间反而变长了。</p>
   </div>
-</div>
 
-  <!-- Card 1: 问题设定 -->
   <div class="card">
     <div class="card-title"><i class="ti ti-map-2"></i> 问题设定</div>
     <div class="card-desc">4000 辆车要从 S（起点）开到 E（终点）。有两条路可选，每个司机都自私地选最快的路。</div>
@@ -218,10 +223,7 @@
       <strong>直觉告诉你：</strong>多一条路 = 多一个选择 = 更快到达。<br>
       <strong>数学告诉你：</strong>多一条路 = 所有人涌向捷径 = 拥堵路段车辆翻倍 = 所有人更慢。
     </div>
-  </div>
-
-  <!-- Card 2: 一键对比 -->
-  <div class="card">
+  </div><div class="card">
     <div class="card-title"><i class="ti ti-arrows-diff"></i> 一键对比：加路前 vs 加路后</div>
     <div class="card-desc">点击按钮，计算纳什均衡（每个司机都选最优路径）下的通勤时间。</div>
 
@@ -260,10 +262,7 @@
 
       <div class="insight-box" id="cmp-insight"></div>
     </div>
-  </div>
-
-  <!-- Card 3: 车辆数 vs 悖论效应 -->
-  <div class="card">
+  </div><div class="card">
     <div class="card-title"><i class="ti ti-chart-line"></i> 车辆数 vs 悖论效应</div>
     <div class="card-desc">悖论不是永远存在的。车少时捷径确实有帮助，车多了才会反噬。拖动看临界点在哪。</div>
 
@@ -275,10 +274,7 @@
       <div class="chart-box"><canvas id="rangeChart"></canvas></div>
       <div class="insight-box" id="range-insight"></div>
     </div>
-  </div>
-
-  <!-- Card 4: 交互式网络编辑器 -->
-  <div class="card">
+  </div><div class="card">
     <div class="card-title"><i class="ti ti-adjustments"></i> 交互式实验室</div>
     <div class="card-desc">调整捷径的延迟时间，看看什么时候悖论消失。当捷径延迟足够高时，没人会走它，悖论就不存在了。</div>
 
@@ -318,10 +314,7 @@
         拖动滑块开始实验。
       </div>
     </div>
-  </div>
-
-  <!-- Card 5: 内卷模型 -->
-  <div class="card">
+  </div><div class="card">
     <div class="card-title"><i class="ti ti-flame"></i> 延伸：内卷的数学本质</div>
     <div class="card-desc">
       布雷斯悖论不只是交通问题。加班文化、军备竞赛、教育内卷，本质上都是同一个博弈结构：<br>
@@ -369,10 +362,7 @@
       <div class="chart-box"><canvas id="involutionChart"></canvas></div>
       <div class="insight-box" id="inv-insight"></div>
     </div>
-  </div>
-
-  <!-- Card 6: 现实案例 -->
-  <div class="card">
+  </div><div class="card">
     <div class="card-title"><i class="ti ti-world"></i> 现实中的布雷斯悖论</div>
     <div class="experiment-area">
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
@@ -399,7 +389,9 @@
     </div>
   </div>
 
-</div><!-- end container -->
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
 
 <script>
 // ── 行为埋点（通用埋点 SDK，见 components/track.js）──

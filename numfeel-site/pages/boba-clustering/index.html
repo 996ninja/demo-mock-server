@@ -14,7 +14,14 @@
   <link rel="stylesheet" href="style.css">
   <!-- GSAP 动画库 -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -30,7 +37,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/boba-clustering/#webapp","name":"为什么奶茶店都扎堆：霍特林模型","description":"为什么奶茶店、麦当劳、肯德基总爱扎堆开在一起？用 1929 年霍特林线性城市模型，拖动店铺看市场份额如何被贪心吃掉，一键演示纳什均衡如何把两家店都拽到街中央。","url":"https://numfeel.996.ninja/pages/boba-clustering/","image":"https://img.996.ninja/numfeel-covers/boba-clustering.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/boba-clustering/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么奶茶店都扎堆开在一起？","acceptedAnswer":{"@type":"Answer","text":"在霍特林线性城市模型里，对老板来说扎堆和分散两种摆法的市场份额一模一样（各 50%），所以没人有动力主动分散开；但对顾客来说，扎堆会让所有人平均多走一倍路——这是个体理性导致的纳什均衡，不是社会最优。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -221,6 +228,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

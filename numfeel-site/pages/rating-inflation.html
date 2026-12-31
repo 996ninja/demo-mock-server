@@ -125,7 +125,14 @@
     .formula-box .hl { color: #ffd700; font-weight: 700; }
     .formula-box .dim { color: #718096; }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -141,7 +148,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/rating-inflation#webapp","name":"为什么4.8分是新的及格线","description":"当所有人都给5星，评分系统就失效了。用信息熵量化评分通货膨胀，揭示为什么4.8分的店可能不如4.2分的店。","url":"https://numfeel.996.ninja/pages/rating-inflation","image":"https://img.996.ninja/numfeel-covers/rating-inflation.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/rating-inflation#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么4.8分的店可能反而不如4.2分的店？","acceptedAnswer":{"@type":"Answer","text":"沉默多数效应让满意顾客懒得评价、不满意顾客才动笔，系统扭曲评分并抬高平均分；当评分高度集中、信息熵下降时，分数能传递的区分信息也在减少。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-star"></i> 为什么4.8分是新的及格线</h1>
@@ -219,6 +226,9 @@
       <span class="dim">（满分 2.32 bits，越低说明评分越集中、越没有区分度）</span>
     </div>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script>

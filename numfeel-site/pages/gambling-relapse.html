@@ -319,7 +319,14 @@
       margin-bottom: 25px;
     }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -335,7 +342,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/gambling-relapse#webapp","name":"复赌概率模拟器 — 戒赌有多难","description":"92%的赌博成瘾者在一年内复赌。用蒙特卡洛模拟体验戒赌一年有多难，理解为什么意志力不够用。","url":"https://numfeel.996.ninja/pages/gambling-relapse","image":"https://img.996.ninja/numfeel-covers/gambling-relapse.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/gambling-relapse#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"戒赌一年，到底有多难？","acceptedAnswer":{"@type":"Answer","text":"结果令人震惊：12个月后，只有8%的人完全没有赌博。 换句话说： 如果100个人今天发誓戒赌，一年后大约只有8个人能真正做到。 剩下92个人，都会在这一年里的某个时刻复赌。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 
 <div class="container">
   <div class="header">
@@ -480,6 +487,9 @@
     <p style="margin-bottom: 8px;">2. American Psychiatric Association. (2013). <em>Diagnostic and Statistical Manual of Mental Disorders</em> (5th ed.). DSM-5.</p>
     <p>3. Clark, L., et al. (2019). Neuroimaging of reward mechanisms in Gambling disorder: an integrative review. <em>Molecular Psychiatry</em>, 24, 674-693.</p>
   </div>
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <!-- 结果弹窗 -->

@@ -579,7 +579,14 @@
     .toast.success { background: rgba(74,222,128,0.9); }
     .toast.error { background: rgba(255,107,107,0.9); }
   </style>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../components/demo-landing.css">
+  <link rel="stylesheet" href="../components/next-demo.css">
+  <script src="../components/next-demo-logic.js" defer></script>
+  <script src="../components/next-demo.js" defer></script>
+  <script src="../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -595,7 +602,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/tian-ji-horse-racing#webapp","name":"田忌赛马模拟器 — 博弈论分析","description":"这是破坏规则还是博弈智慧？穷举6种策略，用模拟揭示孙膑的博弈论思维和田忌赛马的策略本质。","url":"https://numfeel.996.ninja/pages/tian-ji-horse-racing","image":"https://img.996.ninja/numfeel-covers/tian-ji-horse-racing.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/tian-ji-horse-racing#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"这是破坏规则，还是博弈智慧？","acceptedAnswer":{"@type":"Answer","text":"这不是破坏规则，是博弈智慧：田忌赛马的精髓在于： 在规则允许的范围内，找到最优解。 齐王输在傲慢——他以为自己稳赢，所以没有思考对策。 田忌赢在智慧——他在劣势中找到了唯一的获胜路径。 这个故事教我们的不是「如何作弊」， 而是「如何在不利条件下，通过策略逆转局面」。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
   <div class="container">
     <a href="/" class="back-link">← 返回首页</a>
     <h1>🏇 田忌赛马模拟器</h1>
@@ -944,7 +951,10 @@
         而是「如何在不利条件下，通过策略逆转局面」。</span>
       </p>
     </div>
-  </div>
+  
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
+</div>
   
   <div class="toast" id="toast"></div>
 

@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/genetic-hello/#webapp","name":"遗传算法进化 Hello World","description":"用遗传算法从随机字符进化出 hello world。调参数、看种群、追踪适应度曲线，亲手操控一次自然选择。","url":"https://numfeel.996.ninja/pages/genetic-hello/","image":"https://img.996.ninja/numfeel-covers/genetic-hello.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/genetic-hello/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"遗传算法为什么能在几百代内从随机乱码进化出 hello world？","acceptedAnswer":{"@type":"Answer","text":"它不直接写答案，只给适应度函数衡量离目标多远，再靠选择、交叉和变异让群体定向进化。11 个字符每位 95 种可能，搜索空间约 5.7×10²¹ 种，穷举不现实，而遗传算法通常几百代就能收敛；适应度曲线呈现前快后慢的收益递减。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -205,6 +212,9 @@
     <div id="experimentResult" style="margin-top:12px;color:#888;font-size:0.85rem;"></div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="engine.js"></script>

@@ -13,7 +13,14 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- SEO_GEO_META_START -->
+  <!-- NF_LANDING_ASSETS_START -->
+  <link rel="stylesheet" href="../../components/demo-landing.css">
+  <link rel="stylesheet" href="../../components/next-demo.css">
+  <script src="../../components/next-demo-logic.js" defer></script>
+  <script src="../../components/next-demo.js" defer></script>
+  <script src="../../components/demo-landing.js" defer></script>
+  <!-- NF_LANDING_ASSETS_END -->
+<!-- SEO_GEO_META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="数字直觉">
   <meta property="og:locale" content="zh_CN">
@@ -29,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sample-inference/#webapp","name":"统计侦探：小样本推断大真相","description":"为什么有人看几眼就能判断准？用统计推断游戏训练你的直觉，从几个数据点推测总体分布，看你能打败贝叶斯估计吗。","url":"https://numfeel.996.ninja/pages/sample-inference/","image":"https://img.996.ninja/numfeel-covers/sample-inference.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sample-inference/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么有人看几眼就能判断准？","acceptedAnswer":{"@type":"Answer","text":"「判断准」不是天赋，而是：① 积累先验知识（见多识广）② 从少量信号提取信息（统计直觉）③ 知道何时果断、何时保守（元认知）。这三点恰好对应统计学三大支柱：先验分布、似然函数、后验更新。"}}]}]}</script>
   <!-- SEO_GEO_META_END -->
 </head>
-<body>
+<body class="nf-landing">
 <div class="container">
 
   <div class="header">
@@ -227,6 +234,9 @@
     </div>
   </div>
 
+
+  <!-- 结论区「下一步」推荐 -->
+  <div data-nf-next-demo></div>
 </div>
 
 <script src="scenarios.js"></script>
