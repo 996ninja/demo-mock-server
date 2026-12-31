@@ -35,7 +35,6 @@ EXPOSE 8080
 
 # 后端 API 服务（numfeel-api.996.ninja）。
 # - 数据库连接信息通过环境变量注入：MYSQL_HOST/PORT/DB/USER/PASSWORD
-# - 上游统计接口 token：NINJA_API_TOKEN
 # - 运行时数据目录（HuChenFeng 词云语料）自动下载到 ./data
 # - 静态前端（pages/components）单独部署在 numfeel.996.ninja，本服务默认不托管；
 # - -javaagent 挂载 trace-agent：业务代码零改动，采集方法调用事件流，

@@ -87,7 +87,7 @@
 | | `GET /quantum/available` | 上游量子随机数池可用量查询 |
 | 指纹 | `POST /fingerprint/collect` | 浏览器指纹采集 |
 | | `GET /fingerprint/stats` | 指纹统计 |
-| 统计代理 | `GET\|POST /stats` | 上游统计数据代理 |
+| 统计计数 | `GET\|POST /stats` | 服务内部计数器（MySQL `counters` 表，持久化，重启保留） |
 | 文档追踪 | `GET /doc-track/pixel` | 追踪像素 |
 | | `GET /doc-track/events` | 追踪事件 |
 | 游戏统计 | `POST /xxx/submit` `GET /xxx/stats` | 21 个游戏/实验的统计接口 |
@@ -142,10 +142,6 @@ kubectl create secret generic mysql-secret \
   --from-literal=db=<db> \
   --from-literal=user=<user> \
   --from-literal=password=<password>
-
-kubectl create secret generic ninja-api-secret \
-  --namespace runnable-run \
-  --from-literal=token=<api-token>
 
 kubectl create secret generic umami-secret \
   --namespace runnable-run \

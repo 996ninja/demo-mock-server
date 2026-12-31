@@ -15,21 +15,14 @@ import java.time.Duration;
  * 反应式 WebClient 配置。
  * <p>
  * 旧版 Vert.x 用 {@code setTrustAll(true)} 访问上游 API，这里保持等价行为。
- * 量子随机数与统计代理使用相互独立的 base-url：
- * <ul>
- *   <li>{@code quantumWebClient}：默认 {@code https://cfapi.996.ninja}，公开接口，无 token；</li>
- *   <li>{@code ninjaApiWebClient}：默认 {@code https://cfapi.996.ninja}，
- *       {@code /counter/*} 已迁移到 cfapi，统计代理仍携带 X-Api-Token。</li>
- * </ul>
+ * 统计计数已改为服务内部 MySQL 实现，不再需要访问上游 count API；
+ * 这里仅保留量子随机数、Umami 与 random.org 客户端。
  */
 @Configuration
 public class WebClientConfig {
 
     @Value("${quantum.base-url:https://cfapi.996.ninja}")
     private String quantumBaseUrl;
-
-    @Value("${ninja.api.base-url:https://cfapi.996.ninja}")
-    private String ninjaApiBaseUrl;
 
     @Value("${umami.base-url:https://umami.runnable.run}")
     private String umamiBaseUrl;
@@ -41,15 +34,6 @@ public class WebClientConfig {
     @Bean
     public WebClient quantumWebClient() {
         return buildTrustAllClient().baseUrl(quantumBaseUrl).build();
-    }
-
-    /**
-     * 访问统计 API（默认 cfapi.996.ninja）的客户端（信任全部证书，带超时）。
-     * counter 接口已迁移到 cfapi，统计代理继续携带 X-Api-Token 使用。
-     */
-    @Bean
-    public WebClient ninjaApiWebClient() {
-        return buildTrustAllClient().baseUrl(ninjaApiBaseUrl).build();
     }
 
     /** 访问 Umami 统计后台的客户端（信任全部证书，带超时）。 */

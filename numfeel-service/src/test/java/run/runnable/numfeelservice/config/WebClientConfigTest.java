@@ -8,12 +8,12 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 验证量子与统计 WebClient 使用独立的 base-url 默认值（均默认 cfapi）。
+ * 验证量子随机数 WebClient 默认 base-url；统计代理已改内部实现，不再注册上游统计客户端。
  */
 class WebClientConfigTest {
 
     @Test
-    void defaultBaseUrls_useCfapiForQuantumAndStats() {
+    void defaultBaseUrls_quantumUsesCfapi_andNinjaApiClientRemoved() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
             context.registerBean(PropertySourcesPlaceholderConfigurer.class);
             context.register(WebClientConfig.class);
@@ -22,10 +22,10 @@ class WebClientConfigTest {
             WebClientConfig config = context.getBean(WebClientConfig.class);
             assertThat(ReflectionTestUtils.getField(config, "quantumBaseUrl"))
                     .isEqualTo("https://cfapi.996.ninja");
-            assertThat(ReflectionTestUtils.getField(config, "ninjaApiBaseUrl"))
-                    .isEqualTo("https://cfapi.996.ninja");
             assertThat(context.containsBean("quantumWebClient")).isTrue();
-            assertThat(context.containsBean("ninjaApiWebClient")).isTrue();
+            assertThat(context.containsBean("ninjaApiWebClient")).isFalse();
+            assertThat(context.containsBean("umamiWebClient")).isTrue();
+            assertThat(context.containsBean("randomOrgWebClient")).isTrue();
         }
     }
 }

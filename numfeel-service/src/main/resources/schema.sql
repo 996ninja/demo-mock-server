@@ -367,6 +367,13 @@ CREATE TABLE IF NOT EXISTS qr_hijack_sessions (
     INDEX idx_hijacked (hijacked)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 通用计数器（/stats 统计接口内部实现，原上游 cfapi /counter 迁移回服务内）
+-- incr 使用 INSERT ... ON DUPLICATE KEY UPDATE 原子累加；持久化在 MySQL，服务重启后保留。
+CREATE TABLE IF NOT EXISTS counters (
+    counter_key VARCHAR(200) NOT NULL PRIMARY KEY COMMENT '计数器 key',
+    value       BIGINT       NOT NULL DEFAULT 0 COMMENT '当前累计值'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 50%财富按钮 — 聚合统计（替代外部 counter API）
 CREATE TABLE IF NOT EXISTS wealth_button_stats (
     id          INT PRIMARY KEY DEFAULT 1,

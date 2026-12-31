@@ -73,11 +73,6 @@ spec:
                 secretKeyRef:
                   name: grafana-observability-secret
                   key: otlp-authorization
-            - name: NINJA_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: ninja-api-secret
-                  key: token
             - name: UMAMI_USERNAME
               valueFrom:
                 secretKeyRef:

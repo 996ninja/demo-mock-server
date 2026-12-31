@@ -44,7 +44,6 @@ ENTRYPOINT 加 `-javaagent`）。拷 agent 必须在 `clean` 之后，否则会�
 | `MYSQL_USER`       | MySQL 用户名     | `root`         |
 | `MYSQL_PASSWORD`   | MySQL 密码       |（空）          |
 | `MYSQL_DB`         | 数据库名         | `demomockserver` |
-| `NINJA_API_TOKEN`  | 上游统计 API 令牌 |（空）          |
 | `NUMFEEL_ECHO_BASE_URL` | echo 微服务基址（rpc-chain 演示） | `http://localhost:8100` |
 
 ## Grafana 可观测性
@@ -95,6 +94,16 @@ src/main/java/run/runnable/numfeelservice/
 
 `GET /quantum/numbers` 与 `/random/**` 默认使用 LfD（OTH Regensburg 数字实验室）QRNG，经 `cfapi.996.ninja` 量子随机数池分发（公开接口，无需 token）。上游不可用时按 `quantum → atmospheric → secure` 链降级。量子池地址可通过 `quantum.base-url` 覆盖，默认 `https://cfapi.996.ninja`。
 
+## 统计计数（/stats）
+
+`GET|POST /stats?action=incr|get|getAll&key=...&n=...` 的计数已改为服务内部实现，不再调用 `cfapi.996.ninja/counter`，也不再需要 `NINJA_API_TOKEN`。
+
+- **存储**：复用服务现有 MySQL（R2DBC），数据落在 `counters` 表（`counter_key` 主键、`value` 累计值），由 `schema.sql` 在启动时 `CREATE TABLE IF NOT EXISTS` 初始化。
+- **原子累加**：`incr` 使用 `INSERT ... ON DUPLICATE KEY UPDATE value = value + ?`，并在同一事务内读取返回本次累加后的新值。
+- **读取**：`get` 查询不存在返回 0；`getAll` 聚合 `wealth-btn-players/bankrupt/billionaire`。
+- **校验**：key 仅允许既有业务 key（及 `quantum-lottery-today-` 前缀）且长度 ≤ 200；`n` 缺省为 1，必须是 1..10000 的整数，非法参数返回 400。
+- **持久化**：数据保存在 MySQL，服务重启或 Pod 重建后仍保留，不依赖进程内存或容器本地文件。
+
 ## 架构要点
 
 - **全链路反应式**：所有 I/O 非阻塞，基于 Reactor `Mono`/`Flux`。阻塞操作通过 `Schedulers.boundedElastic()` 脱离事件循环。
@@ -128,4 +137,4 @@ JAVA_TOOL_OPTIONS='--enable-native-access=ALL-UNNAMED' \
 部署前需准备：
 
 - GitHub Actions Secrets：`ALI_CONTAINER_USER`、`ALI_CONTAINER_PWD`、`KUBE_CONFIG`
-- K3s 命名空间 `runnable-run` 下的 Secrets：`mysql-secret`（`host`、`port`、`db`、`user`、`password`）、`ninja-api-secret`（`token`）、`umami-secret`（`username`、`password`）、`turnstile-secret`（`secret-key`）、`grafana-observability-secret`（`loki-user`、`loki-token`、`otlp-authorization`）
+- K3s 命名空间 `runnable-run` 下的 Secrets：`mysql-secret`（`host`、`port`、`db`、`user`、`password`）、`umami-secret`（`username`、`password`）、`turnstile-secret`（`secret-key`）、`grafana-observability-secret`（`loki-user`、`loki-token`、`otlp-authorization`）

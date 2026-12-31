@@ -1,89 +1,37 @@
 package run.runnable.numfeelservice.controller;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.reactive.server.WebTestClient;
-import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import run.runnable.numfeelservice.controller.dto.UtilityResponses.StatsProxyGetAllResponse;
+import run.runnable.numfeelservice.service.CounterService;
+import run.runnable.numfeelservice.web.ApiException;
 import run.runnable.numfeelservice.web.GlobalExceptionHandler;
 
-import java.util.function.Function;
-
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * StatsProxyController HTTP 层测试，mock WebClient。
+ * StatsProxyController HTTP 层测试，mock CounterService。
  */
 class StatsProxyControllerTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    private WebClient mockWebClient;
-    private WebClient.RequestBodyUriSpec mockPostUriSpec;
-    private WebClient.RequestHeadersSpec mockGetHeadersSpec;
-    private WebClient.RequestBodySpec mockPostBodySpec;
-    private WebClient.ResponseSpec mockResponseSpec;
+    private CounterService mockService;
     private WebTestClient client;
 
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
-        mockWebClient = mock(WebClient.class);
-        mockPostUriSpec = mock(WebClient.RequestBodyUriSpec.class);
-        mockResponseSpec = mock(WebClient.ResponseSpec.class);
-
-        WebClient.RequestHeadersUriSpec mockGetUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
-        mockGetHeadersSpec = mock(WebClient.RequestHeadersSpec.class);
-        mockPostBodySpec = mock(WebClient.RequestBodySpec.class);
-
-        when(mockWebClient.get()).thenReturn(mockGetUriSpec);
-        when(mockGetUriSpec.uri(any(Function.class))).thenReturn(mockGetHeadersSpec);
-        when(mockGetUriSpec.uri(anyString())).thenReturn(mockGetHeadersSpec);
-        when(mockGetHeadersSpec.header(anyString(), anyString())).thenReturn(mockGetHeadersSpec);
-        when(mockGetHeadersSpec.retrieve()).thenReturn(mockResponseSpec);
-
-        when(mockWebClient.post()).thenReturn(mockPostUriSpec);
-        when(mockPostUriSpec.uri(any(Function.class))).thenReturn(mockPostBodySpec);
-        when(mockPostBodySpec.header(anyString(), anyString())).thenReturn(mockPostBodySpec);
-        when(mockPostBodySpec.retrieve()).thenReturn(mockResponseSpec);
-
-        client = WebTestClient.bindToController(new StatsProxyController(mockWebClient, "fake-token"))
+        mockService = mock(CounterService.class);
+        client = WebTestClient.bindToController(new StatsProxyController(mockService))
                 .controllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
-    private ObjectNode counterNode() {
-        ObjectNode node = MAPPER.createObjectNode();
-        node.put("status", 200);
-        node.put("data", 42);
-        return node;
-    }
-
     @Test
     void handleGetAll_returns_aggregated_data() {
-        ObjectNode playerNode = MAPPER.createObjectNode();
-        playerNode.put("status", 200);
-        playerNode.put("data", 150);
-
-        ObjectNode bankruptNode = MAPPER.createObjectNode();
-        bankruptNode.put("status", 200);
-        bankruptNode.put("data", 30);
-
-        ObjectNode billionaireNode = MAPPER.createObjectNode();
-        billionaireNode.put("status", 200);
-        billionaireNode.put("data", 5);
-
-        when(mockResponseSpec.bodyToMono(JsonNode.class))
-                .thenReturn(Mono.just(playerNode))
-                .thenReturn(Mono.just(bankruptNode))
-                .thenReturn(Mono.just(billionaireNode));
+        when(mockService.getAll()).thenReturn(Mono.just(new StatsProxyGetAllResponse(150, 30, 5)));
 
         client.get().uri("/stats?action=getAll")
                 .exchange()
@@ -97,7 +45,7 @@ class StatsProxyControllerTest {
 
     @Test
     void handleGet_valid_key_returns_data() {
-        when(mockResponseSpec.bodyToMono(JsonNode.class)).thenReturn(Mono.just(counterNode()));
+        when(mockService.get("wealth-btn-players")).thenReturn(Mono.just(42L));
 
         client.get().uri("/stats?action=get&key=wealth-btn-players")
                 .exchange()
@@ -105,18 +53,24 @@ class StatsProxyControllerTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data").isEqualTo(42);
-        verify(mockGetHeadersSpec).header("X-Api-Token", "fake-token");
     }
 
     @Test
     void handleGet_invalid_key_returns_400() {
+        when(mockService.get("invalid-key")).thenReturn(Mono.error(ApiException.badRequest("Invalid key")));
+
         client.get().uri("/stats?action=get&key=invalid-key")
                 .exchange()
-                .expectStatus().isEqualTo(400);
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.message").isEqualTo("Invalid key");
     }
 
     @Test
     void handleGet_missing_key_returns_400() {
+        when(mockService.get(any())).thenReturn(Mono.error(ApiException.badRequest("Invalid key")));
+
         client.get().uri("/stats?action=get")
                 .exchange()
                 .expectStatus().isEqualTo(400);
@@ -124,10 +78,7 @@ class StatsProxyControllerTest {
 
     @Test
     void handleIncr_returns_ok() {
-        ObjectNode resultNode = MAPPER.createObjectNode();
-        resultNode.put("status", 200);
-        resultNode.put("data", 151);
-        when(mockResponseSpec.bodyToMono(JsonNode.class)).thenReturn(Mono.just(resultNode));
+        when(mockService.increment("wealth-btn-players", "1")).thenReturn(Mono.just(151L));
 
         client.post().uri("/stats?action=incr&key=wealth-btn-players&n=1")
                 .exchange()
@@ -135,12 +86,23 @@ class StatsProxyControllerTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data").isEqualTo(151);
-        verify(mockPostBodySpec).header("X-Api-Token", "fake-token");
     }
 
     @Test
     void handleIncr_invalid_key_returns_400() {
+        when(mockService.increment("bad-key", null)).thenReturn(Mono.error(ApiException.badRequest("Invalid key")));
+
         client.post().uri("/stats?action=incr&key=bad-key")
+                .exchange()
+                .expectStatus().isEqualTo(400);
+    }
+
+    @Test
+    void handleIncr_invalid_n_returns_400() {
+        when(mockService.increment("wealth-btn-players", "10001"))
+                .thenReturn(Mono.error(ApiException.badRequest("Invalid n")));
+
+        client.post().uri("/stats?action=incr&key=wealth-btn-players&n=10001")
                 .exchange()
                 .expectStatus().isEqualTo(400);
     }
@@ -160,12 +122,13 @@ class StatsProxyControllerTest {
     }
 
     @Test
-    void handleGetAll_upstream_error_returns_500() {
-        when(mockResponseSpec.bodyToMono(JsonNode.class))
-                .thenReturn(Mono.error(new RuntimeException("Upstream error")));
+    void handleGetAll_service_error_returns_500() {
+        when(mockService.getAll()).thenReturn(Mono.error(new RuntimeException("DB down")));
 
         client.get().uri("/stats?action=getAll")
                 .exchange()
-                .expectStatus().isEqualTo(500);
+                .expectStatus().isEqualTo(500)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(500);
     }
 }
