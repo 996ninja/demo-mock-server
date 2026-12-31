@@ -61,9 +61,9 @@ Cloudflare Pages 官方路由规则：`/foo.html` 会 308 重定向到 `/foo`，
 
 ## 3. 改动后结果
 
-- `data/demos.json`：88 个 `.html` href 去掉后缀；251 条 href 全部为规范形态、无重复；首页卡片数据同步更新，抽卡/精选逻辑未改。
+- `data/demos.json`：88 个 `.html` href 去掉后缀；清理前 251 条 href 全部为规范形态、无重复（2026-12-31 清理 6 条缺页条目后现存 245 条，见第 6 节）；首页卡片数据同步更新，抽卡/精选逻辑未改。
 - canonical：260 个 HTML 全部恰好 1 个 canonical（新增 258，保留 2）；245 个实际存在 demo 页 canonical 与 sitemap 一致。
-- `sitemap.xml`：**246** 条（首页 + 245 个实际存在的 demo 页），无重复、无 404、全部为规范 URL；缺失的 6 个 demo 页面明确跳过（待补页面后再收录）。
+- `sitemap.xml`：**246** 条（首页 + 245 个实际存在的 demo 页），无重复、无 404、全部为规范 URL；清理前缺失的 6 个 demo 条目已于 2026-12-31 删除（见第 6 节），当前 `demos.json` 245 条均有对应页面。
 - 静态内链：`404.html`、正文回首页链接、原型页断链等共 47 处批量规范；`components/header.js` 生成的内链改为 `/` 与 `/pages/...` 规范形态；`components/track.js` 支持 clean URL slug 推导。
 - 新增脚本：
   - `scripts/normalize_urls.py`：幂等批量规范化 `demos.json` href、所有 HTML canonical、静态站内链接。
@@ -80,9 +80,9 @@ python3 scripts/validate_urls.py
 
 预期输出：`✅ URL 校验通过：sitemap 246 条，无重复、无 404、canonical 全部一致。`
 
-同时已知告警（不是本次改动新增，来自仓库缺失的 6 个 demo 页面）：
+清理前已知告警（历史记录，已于 2026-12-31 清理后失效）：
 
-- `demos.json` 仍有 6 个条目缺实际页面，已从 sitemap 排除，首页仍展示这 6 张卡（改动前即如此，未删除数据以免影响首页卡片总数与既有测试；建议后续补页面或由主管决定清理）。
+- 清理前 `demos.json` 有 6 个条目缺实际页面，已从 sitemap 排除，首页仍展示这 6 张卡（改动前即如此，未删除数据以免影响首页卡片总数与既有测试）。该 6 条已于 2026-12-31 删除并同步首页卡片/内联数据与测试计数（见第 6 节）；当前 `demos.json` 共 245 条，全部有对应页面，首页不再展示缺失卡片，`validate_urls.py` / `validate_seo_geo.py` 均通过且无缺失告警。
 
 ## 5. review 修复轮补充记录（任务台 id35）
 
