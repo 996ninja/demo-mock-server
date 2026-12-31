@@ -27,6 +27,18 @@ function check(condition, msg) {
   }
 }
 
+// 固定随机种子（mulberry32），让解码噪音起点可复现，避免 PSNR 断言随机波动
+function createSeededRandom(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function ImageDataStub(data, width, height) {
   this.data = data || new Uint8ClampedArray(width * height * 4);
   this.width = width;
@@ -219,6 +231,10 @@ function createPage(opts) {
   var trackedEvents = [];
   var oncedEvents = {};
 
+  // 页面内解码从随机噪音起步，注入固定种子的 Math.random 让整条流程可复现
+  var seededMath = Object.create(Math);
+  seededMath.random = createSeededRandom(opts.seed || 1);
+
   var sandbox = {
     document: documentStub,
     Image: makeImageStub(),
@@ -227,7 +243,7 @@ function createPage(opts) {
     Float32Array: Float32Array,
     Uint8ClampedArray: Uint8ClampedArray,
     Uint8Array: Uint8Array,
-    Math: Math,
+    Math: seededMath,
     Date: Date,
     console: console,
     Promise: Promise,
@@ -397,7 +413,7 @@ async function main() {
   var realPSNR = parseFloat(el('statRealPSNR').textContent);
   check(isFinite(collagePSNR) && collagePSNR > 0, '拼贴 PSNR 是有效数值');
   check(isFinite(realPSNR) && realPSNR > 0, '解码 PSNR 是有效数值（不再是「待解码」）');
-  check(realPSNR > 0 && collagePSNR > 0, '解码 PSNR 与拼贴 PSNR 都是有效数值');
+  check(realPSNR !== collagePSNR, '解码 PSNR 与拼贴 PSNR 是两个不同的量');
   check(collagePSNR >= realPSNR - 0.05, '拼贴 PSNR 不低于解码 PSNR（符合拼贴定理方向）');
   check(realPSNR > 25, '真实解码质量达标（' + realPSNR.toFixed(1) + ' dB）');
 

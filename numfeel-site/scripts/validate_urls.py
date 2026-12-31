@@ -10,7 +10,7 @@ validate_urls.py — numfeel-site URL / canonical / sitemap 校验脚本（无�
   4. 全站 HTML 页面都有 canonical；除 404 与旧路径重定向页外，canonical 指向自身规范 URL。
   5. 静态 HTML 内没有指向 .html / index.html 的非规范站内链接。
 
-用法：python3 scripts/validate_urls.py
+用法：python3 scripts/validate_urls.py [--self-test]
 """
 
 import json
@@ -216,6 +216,38 @@ def validate_all_html_canonicals():
         canonical_owner[canonical] = rel
 
 
+def link_path_for_canonical_check(href):
+    """取链接的路径部分；外站/非 http(s) scheme 返回 None（跳过），同站绝对 URL 取 path。"""
+    value = href.strip()
+    if not value or value.startswith(('#', '//', 'mailto:', 'javascript:', 'data:')):
+        return None
+    if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', value):
+        parts = urlsplit(value)
+        if parts.scheme.lower() not in ('http', 'https'):
+            return None
+        if parts.netloc.lower() != BASE_HOST:
+            return None
+        return parts.path or '/'
+    return re.match(r'^([^?#]*)', value).group(1)
+
+
+def is_noncanonical_internal_href(href):
+    path = link_path_for_canonical_check(href)
+    if path is None:
+        return False
+    lowered = path.lower()
+    return '.html' in lowered or lowered.endswith('/index.html')
+
+
+def find_noncanonical_links(html):
+    bad = []
+    for m in A_HREF_RE.finditer(html):
+        href = m.group(1).strip()
+        if is_noncanonical_internal_href(href):
+            bad.append(href)
+    return bad
+
+
 def validate_static_links():
     bad = []
     for path in sorted(ROOT.rglob('*.html')):
@@ -223,16 +255,31 @@ def validate_static_links():
         if rel.startswith('.git/'):
             continue
         html = path.read_text(encoding='utf-8')
-        for m in A_HREF_RE.finditer(html):
-            href = m.group(1).strip()
-            if not href or href.startswith(('#', '//', 'mailto:', 'javascript:', 'data:')):
-                continue
-            if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', href):
-                continue
-            if '.html' in href or href.endswith('/index.html'):
-                bad.append((rel, href))
+        for href in find_noncanonical_links(html):
+            bad.append((rel, href))
     for rel, href in bad:
         fail(f'HTML 静态内链非规范（仍含 .html）：{rel} -> {href}')
+
+
+def run_self_test():
+    """反例自测：确保同站绝对 .html 链接会被检出，外站链接仍被跳过。"""
+    cases = [
+        ('<a href="https://numfeel.996.ninja/pages/pi-birthday.html">x</a>', True, '同站绝对 .html 链接'),
+        ('<a href="https://numfeel.996.ninja/pages/pi-birthday.html?x=1#y">x</a>', True, '同站绝对 .html 带 query/hash'),
+        ('<a href="https://numfeel.996.ninja/pages/reed-solomon/index.html">x</a>', True, '同站绝对 index.html 链接'),
+        ('<a href="https://numfeel.996.ninja/pages/pi-birthday">x</a>', False, '同站绝对规范链接'),
+        ('<a href="/pages/pi-birthday.html">x</a>', True, '站内相对 .html 链接'),
+        ('<a href="pages/pi-birthday.html">x</a>', True, '站内相对 .html 链接（无前导斜杠）'),
+        ('<a href="https://example.com/pages/foo.html">x</a>', False, '外站 .html 链接应跳过'),
+        ('<a href="https://another.ninja/pages/foo.html">x</a>', False, '其它域名 .html 链接应跳过'),
+        ('<a href="mailto:test@example.com">x</a>', False, 'mailto 链接应跳过'),
+    ]
+    problems = []
+    for html, should_find, label in cases:
+        found = bool(find_noncanonical_links(html))
+        if found != should_find:
+            problems.append(f'{label}：期望检出={should_find}，实际={found}')
+    return problems
 
 
 def validate_runtime_helpers():
@@ -245,6 +292,16 @@ def validate_runtime_helpers():
 
 
 def main():
+    self_test_problems = run_self_test()
+    if self_test_problems:
+        print('校验器自测失败：')
+        for msg in self_test_problems:
+            print('  ❌ ' + msg)
+        sys.exit(1)
+    if '--self-test' in sys.argv[1:]:
+        print('✅ validate_urls.py 自测通过：同站绝对 .html 链接可被检出，外站链接仍跳过。')
+        return
+
     locs, _ = validate_sitemap()
     validate_demos(locs)
     validate_all_html_canonicals()

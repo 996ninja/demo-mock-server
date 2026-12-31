@@ -25,9 +25,11 @@ import os
 import posixpath
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = 'https://numfeel.996.ninja'
+BASE_HOST = 'numfeel.996.ninja'
 DEMOS_JSON = ROOT / 'data' / 'demos.json'
 PAGES_DIR = ROOT / 'pages'
 
@@ -124,16 +126,37 @@ def inject_canonical(rel_posix, html):
     return html, 'skipped'
 
 
+def parse_same_site_absolute(value):
+    """同站 http(s) 绝对 URL -> (path, suffix)；外站或其它 scheme 返回 None。"""
+    if not re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', value):
+        return None
+    parts = urlsplit(value)
+    if parts.scheme.lower() not in ('http', 'https'):
+        return None
+    if parts.netloc.lower() != BASE_HOST:
+        return None
+    path_part = parts.path or '/'
+    suffix = ''
+    if parts.query:
+        suffix += '?' + parts.query
+    if parts.fragment:
+        suffix += '#' + parts.fragment
+    return path_part, suffix
+
+
 def resolve_internal_target(rel_posix, href):
     """把 HTML 里的站内链接解析到实际文件与规范路径；解析不了/不存在返回 None。"""
     value = href.strip()
     if not value or value.startswith(('#', '//', 'mailto:', 'javascript:', 'data:')):
         return None
     if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', value):
-        return None
-
-    m = re.match(r'^([^?#]*)(.*)$', value)
-    path_part, suffix = m.group(1), m.group(2)
+        same_site = parse_same_site_absolute(value)
+        if same_site is None:
+            return None
+        path_part, suffix = same_site
+    else:
+        m = re.match(r'^([^?#]*)(.*)$', value)
+        path_part, suffix = m.group(1), m.group(2)
     if not path_part:
         return None
     if path_part.startswith('/'):

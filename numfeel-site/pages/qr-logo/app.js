@@ -499,7 +499,7 @@
 
   var CONTENT = {
     short: 'https://numfeel.996.ninja',
-    long: 'https://numfeel.996.ninja/pages/reed-solomon/index.html?from=qr-logo',
+    long: 'https://numfeel.996.ninja/pages/reed-solomon/?from=qr-logo',
     egg: DEFAULT_TEXT
   };
 

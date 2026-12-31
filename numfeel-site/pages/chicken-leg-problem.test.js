@@ -19,8 +19,23 @@
 // 理论比例常数（通过数值方法计算得到的极限值）
 const THEORY_RATIO = 0.31784443;
 
+// 固定随机种子（mulberry32），让随机模拟测试可复现、不因偶发样本波动而 flaky
+function createSeededRandom(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // 模拟浏览器环境中的 ChickenLegSimulator
 const ChickenLegSimulator = {
+  // 测试统一使用固定种子，避免统计断言随机波动
+  random: createSeededRandom(20261231),
+
   // 理论值计算
   calculateTheory: function(n) {
     // 对于有限的 N，用期望值递推计算精确理论值
@@ -61,7 +76,7 @@ const ChickenLegSimulator = {
       const chickensWithLegs = healthy + oneLeg;
       if (chickensWithLegs === 0) break;
       
-      const rand = Math.random() * chickensWithLegs;
+      const rand = this.random() * chickensWithLegs;
       
       if (rand < healthy) {
         healthy--;
@@ -170,7 +185,7 @@ const stats = ChickenLegSimulator.calculateStats(results);
 const theoryN = ChickenLegSimulator.calculateTheory(N);
 
 // 允许 5% 的误差（因为是随机模拟）
-assertApprox(stats.mean, theoryN, 0.25, `${TIMES}次模拟的均值应接近理论值 ${theoryN.toFixed(2)}`);
+assertApprox(stats.mean, theoryN, 0.05, `${TIMES}次模拟的均值应接近理论值 ${theoryN.toFixed(2)}`);
 
 console.log('\n📈 测试4: 统计量计算');
 console.log('-'.repeat(40));

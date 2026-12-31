@@ -3,6 +3,19 @@
  * 运行: node pages/gambling-sim.test.js
  */
 
+// ========== 随机源（固定种子，保证统计测试可复现） ==========
+
+function createSeededRandom(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // ========== 核心逻辑 ==========
 
 /**
@@ -174,24 +187,26 @@ console.log('\n========== 大数定律验证 ==========\n');
 test('大量模拟后平均收益应该接近期望值', () => {
   const trials = 10000;
   let totalProfit = 0;
+  const rng = createSeededRandom(2026);
   
   for (let i = 0; i < trials; i++) {
-    const result = simulateMultipleRounds(10000, 100, 0.05, 1, () => Math.random() < 0.5);
+    const result = simulateMultipleRounds(10000, 100, 0.05, 1, () => rng() < 0.5);
     totalProfit += result.finalMoney - 10000;
   }
   
   const avgProfit = totalProfit / trials;
   const expectedEV = -2.5;
   
-  assertApprox(avgProfit, expectedEV, 5, `平均收益 ${avgProfit.toFixed(2)} 应该接近 ${expectedEV}`);
+  assertApprox(avgProfit, expectedEV, 1, `平均收益 ${avgProfit.toFixed(2)} 应该接近 ${expectedEV}`);
 });
 
 test('长期赌博破产率应该很高', () => {
   const trials = 1000;
   let bankruptCount = 0;
+  const rng = createSeededRandom(2027);
   
   for (let i = 0; i < trials; i++) {
-    const result = simulateMultipleRounds(1000, 100, 0.05, 1000);
+    const result = simulateMultipleRounds(1000, 100, 0.05, 1000, () => rng() < 0.5);
     if (result.finalMoney < 100) bankruptCount++;
   }
   

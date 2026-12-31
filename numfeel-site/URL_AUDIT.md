@@ -89,3 +89,47 @@ python3 scripts/validate_urls.py
 同时已知告警（不是本次改动新增，来自仓库缺失的 6 个 demo 页面）：
 
 - `demos.json` 仍有 6 个条目缺实际页面，已从 sitemap 排除，首页仍展示这 6 张卡（改动前即如此，未删除数据以免影响首页卡片总数与既有测试；建议后续补页面或由主管决定清理）。
+
+## 5. review 修复轮补充记录（任务台 id35）
+
+### 5.1 范围外削弱测试回退与确定性修复
+
+- `pages/chicken-leg-problem.test.js`：统计均值断言容差从 `0.25` 回退到 `0.05`；`ChickenLegSimulator` 改用固定种子 mulberry32（seed `20261231`），模拟结果可复现，不再依赖真实 `Math.random()`。
+- `pages/gambling-sim.test.js`：平均收益断言容差从 `5` 回退到 `1`；大数定律与破产率测试分别使用固定种子 `2026`、`2027`，不再使用 `Math.random()`。
+- `pages/fractal-compression/app.smoke.test.js`：恢复被删的 `realPSNR !== collagePSNR`（「解码 PSNR 与拼贴 PSNR 是两个不同的量」）断言；冒烟沙箱注入固定种子（seed `1`）的 `Math.random()` 作为解码噪音起点，整条编解码流程确定性复现。
+- 上述三条修复后重复运行均稳定通过，无剩余 flaky 项。
+
+### 5.2 保留的 demo / 测试代码改动说明
+
+- `pages/goose-vs-duck/app.js`：保留对 `window` / `document` 的 `typeof` 守卫，原因仅为让 Node 测试环境能够加载该 demo 脚本；浏览器环境下原有埋点、页面加载监听和交互行为不变。
+- `pages/ubisoft-decline/engine.test.js`：`calcCostMultiple(7.5, 4.0)` 的期望值 `1.875 → 1.9` 保留，原因是对齐页面展示的一位小数取整口径，避免测试期望与展示值不一致。
+
+### 5.3 同站绝对 URL 与内链遗漏修复
+
+- `pages/pi-birthday.html`：两处分享文案/链接中的 `https://numfeel.996.ninja/pages/pi-birthday.html` 已改为规范形式：`<a href>` 规范化为站内路径 `/pages/pi-birthday`，可见文本为规范绝对 URL `https://numfeel.996.ninja/pages/pi-birthday`。
+- `scripts/normalize_urls.py` / `scripts/validate_urls.py`：不再无条件跳过所有带 scheme 的 URL。对 `http(s)://numfeel.996.ninja/...` 同站绝对 URL 按同一套规范 URL 规则解析、规范化/校验（去掉 `.html`、`index.html` 等非规范形态）；外站链接继续跳过。`normalize_urls.py` 同时将 `pages/qr-hijack/confirm.html` 中两条同站绝对返回链接规范化为 `/pages/qr-hijack/`。
+- `scripts/validate_urls.py` 新增 `--self-test`（且正常校验前也会自动运行反例自测）：覆盖同站绝对 `.html`、`index.html`、带 query/hash、相对 `.html` 等反例必须检出，外站 `.html`、其它域名、`mailto:` 必须跳过。
+
+### 5.4 分享/复制链接逐条核对
+
+已核对目标页存在并改为规范 URL：
+
+- `pages/qr-logo/app.js`：`https://numfeel.996.ninja/pages/reed-solomon/index.html?from=qr-logo` → `https://numfeel.996.ninja/pages/reed-solomon/?from=qr-logo`（目标为目录页，保留尾斜杠与 query）。
+- `pages/image-retro-lab.html`：`.../pages/image-retro-lab.html` → `.../pages/image-retro-lab`。
+- `pages/luck-existence.html`：`.../pages/luck-existence.html` → `.../pages/luck-existence`。
+- `pages/true-self-test.html`：`.../pages/true-self-test.html` → `.../pages/true-self-test`。
+- `pages/base-rate-neglect.html`：`.../pages/base-rate-neglect.html` → `.../pages/base-rate-neglect`。
+- `pages/phishing-domain.html`：`.../pages/phishing-domain.html` → `.../pages/phishing-domain`。
+- `pages/salary-vs-growth.html`：原旧的 `https://mock.runnable.run/pages/salary-vs-growth.html` → 生产规范 URL `https://numfeel.996.ninja/pages/salary-vs-growth`。
+- `pages/survivor-bias.html`：原 `window.location.href.replace('survivor-bias.html', 'pages/survivor-bias.html')` 依赖旧 `.html` 路径且会产生错误替换，改为固定规范分享 URL `https://numfeel.996.ninja/pages/survivor-bias`。
+- `pages/pi-birthday.html`：两处分享链接见 5.3。
+
+核对目标页存在但按指令保留不改为 clean URL 的真实子文件链接：
+
+- `pages/qr-hijack/app.js`：`https://numfeel.996.ninja/pages/qr-hijack/confirm.html?token=...`。目标 `pages/qr-hijack/confirm.html` 存在，但它是带 token 参数的非 demo 辅助子页面，clean URL `/pages/qr-hijack/confirm` 形式是否与后端/部署路由完全兼容不确定，故保留原 `.html` 链接形式。
+- `pages/qr-file-transfer/sender.html`（展示/复制文本）及 `pages/qr-file-transfer/sender.js`（生成接收端二维码 URL）：`https://numfeel.996.ninja/pages/qr-file-transfer/receiver.html`。目标 `pages/qr-file-transfer/receiver.html` 存在，但属于非 demo 辅助接收页，clean URL 形式不确定能通，故保留原 `.html` 链接形式。
+
+### 5.5 仍按原口径记录、不在本轮范围的事项
+
+- 6 个缺页面 demo 条目（`game-size-analysis`、`gomoku-fog`、`html-in-canvas`、`jbig2-swap-lab`、`k8s-controllers`、`offline-storage-lab`）继续保留不删，仍从 sitemap 排除并在校验中告警。
+- 首页死链问题、`components/header.js` 根绝对路径一事本轮未改，维持原审计口径。

@@ -56,7 +56,7 @@
     <button class="btn btn-cancel" onclick="cancelLogin()">取消</button>
     <div class="result" id="result"></div>
     <div class="warn">
-      这是 <a href="https://numfeel.996.ninja/pages/qr-hijack/">二维码劫持实验室</a> 的演示页面。<br>
+      这是 <a href="/pages/qr-hijack/">二维码劫持实验室</a> 的演示页面。<br>
       不会采集任何个人信息，仅用于安全教育。
     </div>
   </div>
@@ -88,7 +88,7 @@
               '<strong>⚠️ 你刚刚「授权」了一次登录</strong><br><br>' +
               '在真实攻击中，攻击者此刻已经获得了你的账号访问权。<br>' +
               '整个过程你没输密码，也没收到验证码——因为是你自己主动「确认」的。<br><br>' +
-              '<a href="https://numfeel.996.ninja/pages/qr-hijack/" style="color:#ffd700;">← 返回实验室查看完整分析</a>'
+              '<a href="/pages/qr-hijack/" style="color:#ffd700;">← 返回实验室查看完整分析</a>'
             );
           } else {
             showResult('error', res.data ? res.data.message : '操作失败');
