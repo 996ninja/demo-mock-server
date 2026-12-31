@@ -34,8 +34,8 @@ assertEqual(logic.slugFromHref('/pages/Foo.html?x=1#y'), 'foo', '去掉前导斜
 assertEqual(logic.slugFromHref(''), '', '空 href 返回空串');
 
 // ── 数据与稀有度 ─────────────────────────────────────────
-assertEqual(demos.length, 251, 'demos.json 扁平化后共 251 张卡');
-assertEqual(new Set(demos.map(function(d) { return d.slug; })).size, 251, '251 张卡 slug 均唯一');
+assertEqual(demos.length, 245, 'demos.json 扁平化后共 245 张卡');
+assertEqual(new Set(demos.map(function(d) { return d.slug; })).size, 245, '245 张卡 slug 均唯一');
 assertEqual(categories.length, 8, '共 8 个分类');
 assertEqual(logic.SSR_SLUGS.length, 9, 'SSR 名单 9 个');
 var slugSet = new Set(demos.map(function(d) { return d.slug; }));
@@ -55,11 +55,11 @@ var ssrCount = demos.filter(function(d) { return d.rarity === 'SSR'; }).length;
 var srCount = demos.filter(function(d) { return d.rarity === 'SR'; }).length;
 var rCount = demos.filter(function(d) { return d.rarity === 'R'; }).length;
 assertEqual(ssrCount, 9, '数据中 SSR 数量为 9');
-assertEqual(ssrCount + srCount + rCount, 251, 'SSR + SR + R 覆盖全部 251 张卡');
+assertEqual(ssrCount + srCount + rCount, 245, 'SSR + SR + R 覆盖全部 245 张卡');
 assert(srCount >= 8, '每个分类至少有一张 SR 代表作');
 
 var stats = logic.countStats(demos, categories);
-assertEqual(stats.total, 251, '统计总数 251');
+assertEqual(stats.total, 245, '统计总数 245');
 assertEqual(stats.categoryCount, 8, '统计主题数 8');
 
 // ── 首页精选五张与专属封面 ──────────────────────────────
@@ -305,7 +305,7 @@ assertEqual(logic.clampDragOffset(0, true, true, 300), 0, '零位移返回 0');
 assertEqual(logic.clampDragOffset(NaN, true, true, 300), 0, '非法位移容错返回 0');
 
 // ── 搜索 / 分类 / 分组 ────────────────────────────────────
-assertEqual(logic.filterDemos(demos, { categoryId: 'all', query: '' }).length, 251, '空查询返回全部 251 张');
+assertEqual(logic.filterDemos(demos, { categoryId: 'all', query: '' }).length, 245, '空查询返回全部 245 张');
 var monty = logic.filterDemos(demos, { categoryId: 'all', query: '蒙提霍尔' });
 assert(monty.length >= 1 && monty.every(function(d) {
   return d.searchText.indexOf('蒙提霍尔') !== -1;

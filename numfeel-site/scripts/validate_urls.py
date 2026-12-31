@@ -6,7 +6,8 @@ validate_urls.py — numfeel-site URL / canonical / sitemap 校验脚本（无�
   1. sitemap 每条 URL 都是 Cloudflare Pages 规范形态（无 .html / index.html、无 query/hash），
      能映射到实际存在的 HTML 文件，且没有重复 URL。
   2. sitemap 中每个页面恰好有一个 canonical，且 canonical 与该条 sitemap URL 完全一致。
-  3. data/demos.json 的 href 均为规范形态且不重复；所有实际存在的 demo 页都在 sitemap 中。
+  3. data/demos.json 的 href 均为规范形态、不重复且都能映射到实际页面文件；
+     所有实际存在的 demo 页都在 sitemap 中。
   4. 全站 HTML 页面都有 canonical；除 404 与旧路径重定向页外，canonical 指向自身规范 URL。
   5. 静态 HTML 内没有指向 .html / index.html 的非规范站内链接。
 
@@ -177,7 +178,7 @@ def validate_demos(sitemap_locs):
             fail(f'demo 页 canonical 错误：{file_rel} -> {canonicals}')
 
     if missing:
-        warn(f'demos.json 有 {len(missing)} 个条目缺实际页面（已从 sitemap 排除）：' + ', '.join(sorted(missing)))
+        fail(f'demos.json 有 {len(missing)} 个条目缺实际页面：' + ', '.join(sorted(missing)))
 
     expected = existing_urls | {f'{BASE_URL}/'}
     extra = sitemap_set - expected

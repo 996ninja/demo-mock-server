@@ -68,7 +68,7 @@
   ]);
 
   /**
-   * 全量专属封面（251 个 demo 全部有封面，存 R2 img.996.ninja，不进仓库）。
+   * 全量专属封面（245 个 demo 全部有封面，存 R2 img.996.ninja，不进仓库）。
    * COVER_SLUGS 为有封面的 slug 清单；src 由 COVER_BASE + slug（/ 换 -）拼出。
    * cardPosition 用于 4:5 卡面上部主视觉裁切，catalogPosition 用于目录 16:10 横图裁切，
    * 个别封面在 COVER_POSITIONS 里单独调过，其余用默认值。
@@ -94,7 +94,7 @@
     'stock-trading-difficulty', 'financial-risk-simulator', 'financial-freedom-calculator', 'save-million-calculator',
     'salary-vs-growth', 'winners-curse', 'subscription-audit', 'full-reduction',
     'retirement-gap', 'mortgage-30-years', 'primitive-accumulation', 'frequent-trading-death',
-    'ubisoft-decline', 'gomoku-fog', 'game-currencies', 'prisoners-dilemma',
+    'ubisoft-decline', 'game-currencies', 'prisoners-dilemma',
     'tian-ji-horse-racing', 'game-theory-life', 'braess-paradox', 'boba-clustering',
     'nim-game', 'black-white-stones', 'newcomb-paradox', 'cosmic-reaper',
     'winning-strategy', 'lanchester-law', 'tesseract', 'euler-formula',
@@ -113,8 +113,8 @@
     'brutalism-lab', 'zhihu-marry-choice', 'eim1-daughter', 'shence-96mb',
     'qr-logo', 'borderline-traffic-lab', 'uuid-collision-lab', 'jni-boundary-lab',
     'amdahls-law', 'notification-lab', 'ocr-evasion-lab', 'rpc-chain',
-    'java-agent-lab', 'crud-race', 'k8s-controllers', 'compression-limit',
-    'zhihu-analyzer', 'html-in-canvas', 'game-size-lab', 'opus5-prompt-leak',
+    'java-agent-lab', 'crud-race', 'compression-limit',
+    'zhihu-analyzer', 'game-size-lab', 'opus5-prompt-leak',
     'fast-inverse-sqrt', 'dsstore-lab', 'miller-rabin', 'ecb-penguin',
     'visual-cryptography', 'quantum-random', 'pi-as-random-source', 'brain-compute',
     'password-pwned-check', 'mock-data', 'sync-async-demo', 'chinese-names',
@@ -130,10 +130,10 @@
     'millionaire-problem', 'sri-checker', 'filter-bubble', 'genetic-hello',
     'markdown-selfcontained', 'pseudo-element-magic', 'websocket-transport', 'idle-heartbeat',
     'pwa-capability-lab', 'http-binary-vs-text', 'rest-vs-graphql', 'multipart-form-data',
-    'cors-lab', 'offline-storage-lab', 'sqlite-lab', 'sqlite-vs-grep',
+    'cors-lab', 'sqlite-lab', 'sqlite-vs-grep',
     'filesystem-is-database', 'reed-solomon', 'gps-time', 'dns-resolve',
-    'canvas-vs-html', 'color-standard-17', 'bug-dependency', 'game-size-analysis',
-    'dna-storage', 'crop-residue-lab', 'jbig2-swap-lab', 'seam-carving',
+    'canvas-vs-html', 'color-standard-17', 'bug-dependency',
+    'dna-storage', 'crop-residue-lab', 'seam-carving',
     'fractal-compression', 'jpeg2000', 'luhn-lab', 'arnold-cat',
     'cipher-ambiguity', 'diffie-hellman', 'keystroke-fingerprint', 'java-memory',
     'yaml-minefield', 'sql-turing-lab', 'sqlite-rag-lab', 'zhihu-dynamic-avatar',

@@ -20,7 +20,7 @@ validate_seo_geo.py — 校验 demo 页 SEO/GEO 注入覆盖率、唯一性与�
      - 非功能问句不得答成「这个演示/计算器/模拟器……」功能介绍；
      - 问原因须有因果/机制结论，问计算须给公式，问时长/差距须给数值结论，
        问区别须有对比性结论。
-  7. 6 个预存缺失页面走显式白名单；其余缺失页面必须报错退出非 0。
+  7. demos.json 每条记录都必须有实际页面文件，任何缺失都报错退出非 0。
 
 用法：python3 scripts/validate_seo_geo.py
 """
@@ -41,16 +41,6 @@ META_START = 'SEO_GEO_META_START'
 META_END = 'SEO_GEO_META_END'
 SUMMARY_START = 'SEO_GEO_SUMMARY_START'
 SUMMARY_END = 'SEO_GEO_SUMMARY_END'
-
-# demos.json 中原本就不存在页面的 6 条记录（显式白名单，不纳入覆盖）
-MISSING_WHITELIST = {
-    'pages/gomoku-fog/',
-    'pages/k8s-controllers/',
-    'pages/html-in-canvas/',
-    'pages/offline-storage-lab/',
-    'pages/game-size-analysis/',
-    'pages/jbig2-swap-lab/',
-}
 
 REQUIRED_OG = [
     'og:title',
@@ -266,15 +256,11 @@ def main():
     site_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     records, missing = load_records(site_root)
 
-    whitelisted_missing = sorted(h for h in missing if h in MISSING_WHITELIST)
-    unexpected_missing = sorted(h for h in missing if h not in MISSING_WHITELIST)
-
     errors = []
-    if unexpected_missing:
-        print('❌ 以下 demos.json 条目的页面不存在，且不在缺失白名单中：')
-        for href in unexpected_missing:
+    if missing:
+        print('❌ 以下 demos.json 条目的页面不存在：')
+        for href in sorted(missing):
             print(f'  - {href}')
-        print(f'白名单缺失条目：{", ".join(whitelisted_missing) if whitelisted_missing else "无"}')
         return 1
 
     passed_pages = 0
@@ -507,9 +493,6 @@ def main():
     total = len(records)
     total_entries = total + len(missing)
     print(f'demo 页（存在）：{total}；demos.json 总条目：{total_entries}')
-    print(f'ℹ 缺失页面白名单 {len(whitelisted_missing)} 个（demos.json 有记录但文件不存在，未纳入覆盖）：{", ".join(whitelisted_missing) if whitelisted_missing else "无"}')
-    if missing and len(whitelisted_missing) < len(missing):
-        print(f'ℹ 其他缺失：{", ".join(sorted(set(missing) - set(whitelisted_missing)))}')
     pct_present = (passed_pages / total * 100) if total else 0
     pct_all = (passed_pages / total_entries * 100) if total_entries else 0
     print(f'覆盖率（存在页）：{passed_pages}/{total} ({pct_present:.1f}%)；覆盖率（全部条目）：{passed_pages}/{total_entries} ({pct_all:.1f}%)')

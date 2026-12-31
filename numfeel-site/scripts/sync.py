@@ -222,6 +222,7 @@ def sync_index_html():
     )
     html = re.sub(r'(data-demo-total>)\d+(<)', rf'\g<1>{index_total}\g<2>', html)
     html = re.sub(r'(data-category-total>)\d+(<)', rf'\g<1>{index_cat_count}\g<2>', html)
+    html = re.sub(r'(全部 )\d+( 张)', rf'\g<1>{index_total}\g<2>', html)
 
     if html != original:
         with open(INDEX, 'w', encoding='utf-8') as f:

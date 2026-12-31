@@ -8,13 +8,7 @@
   - **88** 个单文件页：`pages/<slug>.html`
   - **163** 个目录页：`pages/<slug>/`（实际文件 `pages/<slug>/index.html`）
 - 实际 `pages/` 下 HTML 文件 **258** 个，加上根目录 `index.html`、`404.html`，全站共 **260** 个 HTML。
-- **6 个目录型 demo 在仓库中没有对应页面文件（sitemap 会 404）**：
-  - `pages/game-size-analysis/`
-  - `pages/gomoku-fog/`
-  - `pages/html-in-canvas/`
-  - `pages/jbig2-swap-lab/`
-  - `pages/k8s-controllers/`
-  - `pages/offline-storage-lab/`
+- **6 个目录型 demo 在仓库中没有对应页面文件（sitemap 会 404）**（该 6 条已于 2026-12-31 清理，见第 6 节）。
 - 其余 12 个未列入 `demos.json` 的 HTML 为独立/辅助页面（`bayes-update`、`brain-randomness`、`self-funded-work`、`leaderboard`、`qr-file-transfer/sender|receiver`、`qr-hijack/confirm`、`cipher-ambiguity/prototypes/v1-v4`、`iq-matrix-test.html` 旧路径跳转页）以及 2 个 `.test.html` 测试页。
 
 ### 1.2 URL 形态（改动前）
@@ -29,7 +23,7 @@ Cloudflare Pages 官方路由规则：`/foo.html` 会 308 重定向到 `/foo`，
 - 13 个页面正文中硬编码 `../index.html`，13 个目录页硬编码 `../../index.html`
 - `404.html` 的 5 个推荐链接使用 `/pages/*.html`
 - 4 个 cipher-ambiguity 原型页有 `href="index.html"` 断链（指向不存在的 `prototypes/index.html`）
-- `pages/ecb-penguin/index.html` 有 1 条指向缺失页面 `../jbig2-swap-lab/` 的推荐链接（原有断链，未改业务内容）
+- `pages/ecb-penguin/index.html` 原有 1 条指向缺失 demo 页面的推荐链接（未改业务内容；该缺失条目与链接已于 2026-12-31 清理）
 
 ### 1.3 sitemap 现状（改动前）
 
@@ -131,5 +125,12 @@ python3 scripts/validate_urls.py
 
 ### 5.5 仍按原口径记录、不在本轮范围的事项
 
-- 6 个缺页面 demo 条目（`game-size-analysis`、`gomoku-fog`、`html-in-canvas`、`jbig2-swap-lab`、`k8s-controllers`、`offline-storage-lab`）继续保留不删，仍从 sitemap 排除并在校验中告警。
+- 6 个缺页面 demo 条目在 id35 轮次保留不删，仍从 sitemap 排除并在校验中告警；后续清理工单已将这 6 条删除，见第 6 节。
 - 首页死链问题、`components/header.js` 根绝对路径一事本轮未改，维持原审计口径。
+
+## 6. 清理 6 个无页面 demo 条目（2026-12-31）
+
+- `data/demos.json` 删除 6 条缺页条目，demo 总数 251 → 245；剩余 245 条均有对应页面文件。
+- 首页卡片/搜索内联数据（`index.html`）、`README.md` 演示列表、相关推荐、`data/zhihu-links.json` 失效配置、`sitemap.xml` 已同步清理；`pages/ecb-penguin/index.html` 指向缺失页面的硬编码推荐链接已移除；封面图文件未动。
+- `sitemap.xml` 共 246 条（首页 + 245 个 demo 页），无重复、无 404；`validate_urls.py` / `validate_seo_geo.py` 通过；全量 219 个 `*.test.js` 通过。
+- 同步更新 `components/home-logic.js` 封面清单与首页测试计数；校验脚本移除缺失白名单，缺页条目直接校验失败。

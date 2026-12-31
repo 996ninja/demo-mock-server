@@ -489,12 +489,6 @@
       "icon": "ti-chess",
       "demos": [
         {
-          "href": "pages/gomoku-fog/",
-          "icon": "ti-eye-off",
-          "title": "战争迷雾五子棋：你只看得见 3×3",
-          "desc": "开局全图迷雾，落子点亮 3×3 痕迹。对手知道你在哪片雾里，却不知道你在哪一格。撞上暗子，侦察也要花一整手。"
-        },
-        {
           "href": "pages/game-currencies/",
           "icon": "ti-coins",
           "title": "为什么游戏要设多种货币",
@@ -979,12 +973,6 @@
           "desc": "「数据库不就是增删改查吗？」一个 data.txt 就能全做到——亲手玩一次它的增删改查，再把同一份数据扔给 MySQL、Caffeine、IndexedDB 跑真实基准：100 条时文本文件还挺快，10 万条时查询要扫全表、更新要重写整个文件。看曲线变陡的那一刻，你就懂了数据库在替你扛什么。"
         },
         {
-          "href": "pages/k8s-controllers/",
-          "icon": "ti-topology-star",
-          "title": "谁在替你重启 Pod：K8s 控制器编排可视化",
-          "desc": "Kubernetes 里没有一个组件知道全局：HPA 只看负载改「期望副本数」，ReplicaSet 控制器只管让实际数向期望数收敛。亲手杀 Pod 看自愈，注入流量洪峰看自动扩缩容——两个互不相识的控制器，靠一份共享的期望状态完成协作，这正是 Unix 管道思想在基础设施里的变体。"
-        },
-        {
           "href": "pages/compression-limit/",
           "icon": "ti-file-zip",
           "title": "压缩的极限：万能压缩器骗局",
@@ -995,12 +983,6 @@
           "icon": "ti-chart-bar",
           "title": "知乎创作分析报告",
           "desc": "连接知乎开放平台，一键生成你的创作多维度分析报告：时间轴、词云、互动趋势、内容分布。数据仅透传不落库，开源可审计。"
-        },
-        {
-          "href": "pages/html-in-canvas/",
-          "icon": "ti-brush",
-          "title": "HTML-in-Canvas：当 Canvas 学会画 DOM",
-          "desc": "Canvas 憋了 20 年终于能渲染真正的 HTML——文字可选、按钮可点、表单可填。检测你浏览器的 7 项 API 支持度，拖滑块看性能交叉点在第 67 个元素，对比代码量从 280 行降到 12 行，按场景选 Canvas UI 的 33 个 WebGL 效果组件。"
         },
         {
           "href": "pages/game-size-lab/",
@@ -1381,12 +1363,6 @@
           "desc": "亲手发一个被 CORS 拦下的请求，去 Network 看请求其实是 200、响应体就在那，JS 却读不到。切换服务器 CORS 策略看放行如何发生，再用一次「读不到响应却扣了款」的转账，证明 CORS 拦的是读、拦不住发。"
         },
         {
-          "href": "pages/offline-storage-lab/",
-          "icon": "ti-wifi-off",
-          "title": "离线生存实验室",
-          "desc": "打开飞行模式刷新这个页面——还活着。真断网加载资源、写笔记、刷新数据还在，亲手验证 Service Worker + IndexedDB 的离线能力。"
-        },
-        {
           "href": "pages/sqlite-lab/",
           "icon": "ti-database",
           "title": "SQLite 并发压力实验室",
@@ -1441,12 +1417,6 @@
           "desc": "修一个底层 bug，整栋楼塌了。选一个真实软件栈场景，亲手点「修复」看积木塔连锁崩塌，拖时间轴体验 Hyrum's Law：用得够久，bug 就是 feature。"
         },
         {
-          "href": "pages/game-size-analysis/",
-          "icon": "ti-database",
-          "title": "游戏为什么越来越大：拆解 29GB 的 TF2",
-          "desc": "克隆 Valve 公开的 TF2 源码逐行分析：19MB 代码 vs 29GB 安装包，代码仅占 0.066%。从贴图膨胀到废案冗余，5 个因素揭示现代游戏体积失控的真相。"
-        },
-        {
           "href": "pages/dna-storage/",
           "icon": "ti-dna-2",
           "title": "DNA 存储：把照片写成 ATCG",
@@ -1457,12 +1427,6 @@
           "icon": "ti-crop",
           "title": "裁剪残留实验室：你裁掉的那半张截图还在文件里",
           "desc": "Pixel 自带截图工具少打了一个字母 t，把新数据以「写模式」写回原文件而不截断，新的 PNG 盖住开头，原文件的尾巴原样留在磁盘上。所有看图软件读到 IEND 就停，残留自然看不见。造一张会漏的截图，分步解析 PNG chunk，五步把残留拼回图像，再扔自己的图进去看浏览器能不能骗过它。"
-        },
-        {
-          "href": "pages/jbig2-swap-lab/",
-          "icon": "ti-printer",
-          "title": "复印机把数字改了：JBIG2 模板匹配事故",
-          "desc": "2013 年德国研究者发现 Xerox 复印机把扫描图纸上的 14.13 静默换成 21.11，字迹却依然锐利。拖动「模板合并激进度」看体积一路降、画面一路干净、语义错误一路涨，亲手把 6 和 8 合并成同一个模板；再打开 SPM 修正开关看错误归零。基于真实 JBIG2 引擎的纯前端实现，全部计算在你浏览器里完成。"
         },
         {
           "href": "pages/seam-carving/",

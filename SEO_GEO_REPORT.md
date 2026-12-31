@@ -131,7 +131,7 @@
 
 ```
 demo 页（存在）：245；demos.json 总条目：251
-缺失页面白名单 6 个（demos.json 外链条目但文件不存在，未纳入覆盖）：pages/game-size-analysis/, pages/gomoku-fog/, pages/html-in-canvas/, pages/jbig2-swap-lab/, pages/k8s-controllers/, pages/offline-storage-lab/
+缺失页面白名单 6 个（demos.json 外链条目但文件不存在，未纳入覆盖；该 6 条已于 2026-12-31 清理，见第 8 节）
 覆盖率（存在页）：245/245 (100.0%)；覆盖率（全部条目）：245/251 (97.6%)
   唯一 title: 245/245 (100.0%)
   唯一 description: 245/245 (100.0%)
@@ -159,3 +159,9 @@ python3 scripts/inject_seo_geo.py --check   # 0 变化表示幂等
 python3 scripts/inject_seo_geo.py           # 需要重注入时执行
 python3 scripts/validate_seo_geo.py         # 覆盖率/唯一性/全部 mainEntity/问答质量断言
 ```
+
+## 8. 清理 6 个无页面条目后复验（2026-12-31）
+
+- `data/demos.json` 删除 6 条缺页记录后共 245 条，全部对应实际页面；`validate_seo_geo.py` 移除缺失白名单并在缺页时直接失败。
+- 复验结果：`demo 页（存在）：245；demos.json 总条目：245`，全部条目覆盖率 245/245（100.0%）。
+- `validate_urls.py` 通过：sitemap 246 条，无重复、无 404、canonical 全部一致；全量 219 个 `*.test.js` 通过。
