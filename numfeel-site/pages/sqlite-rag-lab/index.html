@@ -13,6 +13,21 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="一个文件的 AI 大脑 · SQLite RAG 实验室">
+  <meta property="og:description" content="一个 SQLite 文件装下整个 AI 知识库：提问看它毫秒级检索，盲测对战关键词与向量的混合检索，投喂一段文字立即变成它的记忆。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/sqlite-rag-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/sqlite-rag-lab.webp">
+  <meta property="og:image:alt" content="一个文件的 AI 大脑 · SQLite RAG 实验室 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="一个文件的 AI 大脑 · SQLite RAG 实验室">
+  <meta name="twitter:description" content="一个 SQLite 文件装下整个 AI 知识库：提问看它毫秒级检索，盲测对战关键词与向量的混合检索，投喂一段文字立即变成它的记忆。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/sqlite-rag-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sqlite-rag-lab/#webapp","name":"一个文件的 AI 大脑 · SQLite RAG 实验室","description":"一个 SQLite 文件装下整个 AI 知识库：提问看它毫秒级检索，盲测对战关键词与向量的混合检索，投喂一段文字立即变成它的记忆。","url":"https://numfeel.996.ninja/pages/sqlite-rag-lab/","image":"https://img.996.ninja/numfeel-covers/sqlite-rag-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sqlite-rag-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"SQLite 如何用一个文件实现 RAG 知识库的检索？","acceptedAnswer":{"@type":"Answer","text":"它把原文、向量和全文索引存在同一个 .db 文件里，无需单独部署数据库服务；检索时关键词走 FTS5、向量走近邻计算，再用 RRF 按 1/(排名+60) 对两路结果融合排序，把最相关的原文送进 AI 提示词。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
   <div class="container">
@@ -145,5 +160,12 @@
 
   <script src="logic.js"></script>
   <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">SQLite 如何用一个文件实现 RAG 知识库的检索？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">它把原文、向量和全文索引存在同一个 .db 文件里，无需单独部署数据库服务；检索时关键词走 FTS5、向量走近邻计算，再用 RRF 按 1/(排名+60) 对两路结果融合排序，把最相关的原文送进 AI 提示词。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

@@ -14,6 +14,21 @@
   <link rel="stylesheet" href="common.css">
   <link rel="stylesheet" href="sender.css">
   <script src="qrcode.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="二维码传文件 - 发送端">
+  <meta property="og:description" content="通过二维码序列传输文件，无需网络，电脑生成二维码，手机扫描接收。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/qr-file-transfer/sender">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/qr-file-transfer-sender.webp">
+  <meta property="og:image:alt" content="二维码传文件 - 发送端 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="二维码传文件 - 发送端">
+  <meta name="twitter:description" content="通过二维码序列传输文件，无需网络，电脑生成二维码，手机扫描接收。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/qr-file-transfer-sender.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/qr-file-transfer/sender#webapp","name":"二维码传文件 - 发送端","description":"通过二维码序列传输文件，无需网络，电脑生成二维码，手机扫描接收。","url":"https://numfeel.996.ninja/pages/qr-file-transfer/sender","image":"https://img.996.ninja/numfeel-covers/qr-file-transfer-sender.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/qr-file-transfer/sender#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"没有网络时怎么通过二维码把文件传到手机？","acceptedAnswer":{"@type":"Answer","text":"发送端把文件切成小块（每块约 1KB）并转为 Base64，每个分片生成一个包含序号、总数、校验码和数据的二维码，二维码序列循环播放；手机接收端持续扫描并自动去重收集，整个过程纯前端实现、无需服务器，建议传输 100KB 以内的小文件。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -169,5 +184,12 @@
 
 <script src="protocol.js"></script>
 <script src="sender.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">没有网络时怎么通过二维码把文件传到手机？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">发送端把文件切成小块（每块约 1KB）并转为 Base64，每个分片生成一个包含序号、总数、校验码和数据的二维码，二维码序列循环播放；手机接收端持续扫描并自动去重收集，整个过程纯前端实现、无需服务器，建议传输 100KB 以内的小文件。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

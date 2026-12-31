@@ -13,6 +13,21 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="布隆过滤器：用 1% 的内存做 99% 的事">
+  <meta property="og:description" content="用 171MB 内存装下 1 亿个元素的判定能力，查询只要几次数组访问。亲手操作布隆过滤器，感受概率数据结构的 trade-off。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/bloom-filter/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/bloom-filter.webp">
+  <meta property="og:image:alt" content="布隆过滤器：用 1% 的内存做 99% 的事 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="布隆过滤器：用 1% 的内存做 99% 的事">
+  <meta name="twitter:description" content="用 171MB 内存装下 1 亿个元素的判定能力，查询只要几次数组访问。亲手操作布隆过滤器，感受概率数据结构的 trade-off。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/bloom-filter.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/bloom-filter/#webapp","name":"布隆过滤器：用 1% 的内存做 99% 的事","description":"用 171MB 内存装下 1 亿个元素的判定能力，查询只要几次数组访问。亲手操作布隆过滤器，感受概率数据结构的 trade-off。","url":"https://numfeel.996.ninja/pages/bloom-filter/","image":"https://img.996.ninja/numfeel-covers/bloom-filter.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/bloom-filter/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"布隆过滤器为什么能用很少内存判断元素是否存在？","acceptedAnswer":{"@type":"Answer","text":"它不保存原始元素，只在位数组上翻几个bit，每个元素约14 bits，而HashSet每个元素约40 bytes；代价是0.1%误判率，但说不在就一定不在。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -233,5 +248,12 @@
 
 <script src="bloom.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">布隆过滤器为什么能用很少内存判断元素是否存在？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">它不保存原始元素，只在位数组上翻几个bit，每个元素约14 bits，而HashSet每个元素约40 bytes；代价是0.1%误判率，但说不在就一定不在。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

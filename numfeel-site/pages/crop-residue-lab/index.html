@@ -12,6 +12,21 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css">
 <script src="../../components/header.js" defer></script>
 <link rel="stylesheet" href="style.css?v=2">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="裁剪残留实验室：你裁掉的东西还在文件里">
+  <meta property="og:description" content="aCropalypse 裁剪残留漏洞交互演示：你裁掉的那半张截图，还在文件里。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/crop-residue-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/crop-residue-lab.webp">
+  <meta property="og:image:alt" content="裁剪残留实验室：你裁掉的东西还在文件里 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="裁剪残留实验室：你裁掉的东西还在文件里">
+  <meta name="twitter:description" content="aCropalypse 裁剪残留漏洞交互演示：你裁掉的那半张截图，还在文件里。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/crop-residue-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/crop-residue-lab/#webapp","name":"裁剪残留实验室：你裁掉的东西还在文件里","description":"aCropalypse 裁剪残留漏洞交互演示：你裁掉的那半张截图，还在文件里。","url":"https://numfeel.996.ninja/pages/crop-residue-lab/","image":"https://img.996.ninja/numfeel-covers/crop-residue-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/crop-residue-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"手机截图裁剪后，为什么被裁掉的画面还藏在文件里？","acceptedAnswer":{"@type":"Answer","text":"因为 Pixel 的 Markup 写文件时调用了 parseMode(\"w\")，而 Android 10 起 \"w\" 不再隐含截断，少写一个 t 导致新数据覆盖旧文件却不清空尾部，被裁掉的画面以残留字节留在 IEND 之后，看图软件读到 IEND 就停，所以显示完全正常。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 
@@ -344,5 +359,12 @@
 <script src="pngkit.js"></script>
 <script src="app.js"></script>
 
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">手机截图裁剪后，为什么被裁掉的画面还藏在文件里？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">因为 Pixel 的 Markup 写文件时调用了 parseMode("w")，而 Android 10 起 "w" 不再隐含截断，少写一个 t 导致新数据覆盖旧文件却不清空尾部，被裁掉的画面以残留字节留在 IEND 之后，看图软件读到 IEND 就停，所以显示完全正常。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

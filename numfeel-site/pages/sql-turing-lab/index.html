@@ -13,6 +13,21 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="SQL 图灵完备实验室：用 SQL 画分形、跑游戏">
+  <meta property="og:description" content="SQL 不只是 SELECT * FROM xxx。用递归 CTE 在你浏览器里现场画曼德博集合、跑康威生命游戏——所有计算都由 DuckDB 里的真 SQL 完成。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/sql-turing-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/sql-turing-lab.webp">
+  <meta property="og:image:alt" content="SQL 图灵完备实验室：用 SQL 画分形、跑游戏 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SQL 图灵完备实验室：用 SQL 画分形、跑游戏">
+  <meta name="twitter:description" content="SQL 不只是 SELECT * FROM xxx。用递归 CTE 在你浏览器里现场画曼德博集合、跑康威生命游戏——所有计算都由 DuckDB 里的真 SQL 完成。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/sql-turing-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sql-turing-lab/#webapp","name":"SQL 图灵完备实验室：用 SQL 画分形、跑游戏","description":"SQL 不只是 SELECT * FROM xxx。用递归 CTE 在你浏览器里现场画曼德博集合、跑康威生命游戏——所有计算都由 DuckDB 里的真 SQL 完成。","url":"https://numfeel.996.ninja/pages/sql-turing-lab/","image":"https://img.996.ninja/numfeel-covers/sql-turing-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sql-turing-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"SQL 为什么能画曼德博集合、跑康威生命游戏？","acceptedAnswer":{"@type":"Answer","text":"因为 1999 年引入的递归 CTE（WITH RECURSIVE）让 SQL 能像程序一样反复执行自己，具备图灵完备性；具体实现是用浏览器内的 DuckDB-WASM 执行真 SQL，递归 CTE 完成迭代循环，从而画出分形并驱动生命游戏。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -139,5 +154,12 @@ SELECT a AS fibonacci FROM fib;</textarea>
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">SQL 为什么能画曼德博集合、跑康威生命游戏？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">因为 1999 年引入的递归 CTE（WITH RECURSIVE）让 SQL 能像程序一样反复执行自己，具备图灵完备性；具体实现是用浏览器内的 DuckDB-WASM 执行真 SQL，递归 CTE 完成迭代循环，从而画出分形并驱动生命游戏。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

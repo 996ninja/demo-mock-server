@@ -14,6 +14,21 @@
   <script src="https://cdn.jsdelivr.net/npm/@msgpack/msgpack@2.8.0/dist.es5+umd/msgpack.min.js"></script>
   <!-- pako — gzip 压缩（用于真实体积对比） -->
   <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="HTTP 文本 vs 二进制传输对比实验">
+  <meta property="og:description" content="同一个社交动态流数据，分别用JSON文本和MessagePack二进制传输——看看体积、速度、可读性到底差多少。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/http-binary-vs-text/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/http-binary-vs-text.webp">
+  <meta property="og:image:alt" content="HTTP 文本 vs 二进制传输对比实验 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HTTP 文本 vs 二进制传输对比实验">
+  <meta name="twitter:description" content="同一个社交动态流数据，分别用JSON文本和MessagePack二进制传输——看看体积、速度、可读性到底差多少。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/http-binary-vs-text.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/http-binary-vs-text/#webapp","name":"HTTP 文本 vs 二进制传输对比实验","description":"同一个社交动态流数据，分别用JSON文本和MessagePack二进制传输——看看体积、速度、可读性到底差多少。","url":"https://numfeel.996.ninja/pages/http-binary-vs-text/","image":"https://img.996.ninja/numfeel-covers/http-binary-vs-text.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/http-binary-vs-text/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"JSON 文本和 MessagePack 二进制传输有什么区别？","acceptedAnswer":{"@type":"Answer","text":"JSON 是可读文本，MessagePack 是二进制编码，必须有对应解码器才能还原，两端协议不匹配数据就是废字节；同一份社交动态流数据下，原始 MessagePack 通常比 JSON 体积小，但 gzip 压缩后体积差距会缩小，关键区别在可读性、可调试性和跨平台通用性，而不是只看体积。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
   <div class="container">
@@ -196,5 +211,12 @@
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">JSON 文本和 MessagePack 二进制传输有什么区别？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">JSON 是可读文本，MessagePack 是二进制编码，必须有对应解码器才能还原，两端协议不匹配数据就是废字节；同一份社交动态流数据下，原始 MessagePack 通常比 JSON 体积小，但 gzip 压缩后体积差距会缩小，关键区别在可读性、可调试性和跨平台通用性，而不是只看体积。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

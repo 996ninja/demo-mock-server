@@ -12,6 +12,21 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="WebSocket 空闲连接流量实测">
+  <meta property="og:description" content="WebSocket 连着不发送数据，一天会耗多少流量？实测空闲长连接的心跳开销，实时展示 10 秒到 24 小时的累计流量。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/idle-heartbeat/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/idle-heartbeat.webp">
+  <meta property="og:image:alt" content="WebSocket 空闲连接流量实测 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WebSocket 空闲连接流量实测">
+  <meta name="twitter:description" content="WebSocket 连着不发送数据，一天会耗多少流量？实测空闲长连接的心跳开销，实时展示 10 秒到 24 小时的累计流量。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/idle-heartbeat.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/idle-heartbeat/#webapp","name":"WebSocket 空闲连接流量实测","description":"WebSocket 连着不发送数据，一天会耗多少流量？实测空闲长连接的心跳开销，实时展示 10 秒到 24 小时的累计流量。","url":"https://numfeel.996.ninja/pages/idle-heartbeat/","image":"https://img.996.ninja/numfeel-covers/idle-heartbeat.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/idle-heartbeat/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"WebSocket空闲连接只发心跳，流量开销主要花在哪里？","acceptedAnswer":{"@type":"Answer","text":"每条心跳线上实际约 88 字节：应用数据约 30 字节、WS 帧头约 4 字节、TCP 头 20 字节、IP 头 20 字节、以太网帧 14 字节；按 5 秒心跳间隔累计，可对比每次约 900 字节请求头的 HTTP 轮询保活。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -115,5 +130,12 @@
 </div>
 
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">WebSocket空闲连接只发心跳，流量开销主要花在哪里？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">每条心跳线上实际约 88 字节：应用数据约 30 字节、WS 帧头约 4 字节、TCP 头 20 字节、IP 头 20 字节、以太网帧 14 字节；按 5 秒心跳间隔累计，可对比每次约 900 字节请求头的 HTTP 轮询保活。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

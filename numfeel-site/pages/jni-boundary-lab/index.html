@@ -13,6 +13,21 @@
   <script src="../../components/header.js" defer></script>
   <script src="jni-boundary-logic.js"></script>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="跨界收费站：C++ 真的比 Java 快吗？后端实测">
+  <meta property="og:description" content="把 Java 循环换成 C++ 会快还是慢？后端真的挂着一段 C++ 共享库：Java JIT、单次过境、攒批过境三条车道在你访问的服务器上跑真基准，数字当场测出来。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/jni-boundary-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/jni-boundary-lab.webp">
+  <meta property="og:image:alt" content="跨界收费站：C++ 真的比 Java 快吗？后端实测 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="跨界收费站：C++ 真的比 Java 快吗？后端实测">
+  <meta name="twitter:description" content="把 Java 循环换成 C++ 会快还是慢？后端真的挂着一段 C++ 共享库：Java JIT、单次过境、攒批过境三条车道在你访问的服务器上跑真基准，数字当场测出来。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/jni-boundary-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/jni-boundary-lab/#webapp","name":"跨界收费站：C++ 真的比 Java 快吗？后端实测","description":"把 Java 循环换成 C++ 会快还是慢？后端真的挂着一段 C++ 共享库：Java JIT、单次过境、攒批过境三条车道在你访问的服务器上跑真基准，数字当场测出来。","url":"https://numfeel.996.ninja/pages/jni-boundary-lab/","image":"https://img.996.ninja/numfeel-covers/jni-boundary-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/jni-boundary-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么把 Java 循环换成 C++ 反而可能更慢？","acceptedAnswer":{"@type":"Answer","text":"数组读取这类纳秒级操作，JIT编译后的Java每次耗时不到1ns，而跨一次语言边界要几十ns，单次过境慢几十倍；只有把多次操作攒成一批摊薄过路费后，C++的计算优势才释放出来。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
   <div class="container">
@@ -155,5 +170,12 @@ void nb_noop() {                    // 纯过路费：什么都不干，专量�
   </div>
 
   <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">为什么把 Java 循环换成 C++ 反而可能更慢？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">数组读取这类纳秒级操作，JIT编译后的Java每次耗时不到1ns，而跨一次语言边界要几十ns，单次过境慢几十倍；只有把多次操作攒成一批摊薄过路费后，C++的计算优势才释放出来。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

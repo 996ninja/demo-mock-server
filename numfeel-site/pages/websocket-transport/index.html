@@ -13,6 +13,21 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="传输协议实验：WebSocket 还是 HTTP？">
+  <meta property="og:description" content="选一个场景，分别用 HTTP 和 WebSocket 加载数据。亲身体验两者的差异——不是看数字，是感受。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/websocket-transport/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/websocket-transport.webp">
+  <meta property="og:image:alt" content="传输协议实验：WebSocket 还是 HTTP？ 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="传输协议实验：WebSocket 还是 HTTP？">
+  <meta name="twitter:description" content="选一个场景，分别用 HTTP 和 WebSocket 加载数据。亲身体验两者的差异——不是看数字，是感受。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/websocket-transport.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/websocket-transport/#webapp","name":"传输协议实验：WebSocket 还是 HTTP？","description":"选一个场景，分别用 HTTP 和 WebSocket 加载数据。亲身体验两者的差异——不是看数字，是感受。","url":"https://numfeel.996.ninja/pages/websocket-transport/","image":"https://img.996.ninja/numfeel-covers/websocket-transport.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/websocket-transport/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"HTTP 和 WebSocket 传输同一个场景的数据时有什么区别？","acceptedAnswer":{"@type":"Answer","text":"HTTP 每次请求带约 900 B 头部，适合低频静态数据；WebSocket 握手约 1100 B，之后帧头仅约 8 B，靠长连接持续推送，但每条连接约占 48 KB 内核缓冲区（HTTP 短连接约 4 KB）。高频实时用 WebSocket，低频静态用 HTTP 一次拉取更高效，SSE 只支持服务端推客户端。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -124,5 +139,12 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">HTTP 和 WebSocket 传输同一个场景的数据时有什么区别？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">HTTP 每次请求带约 900 B 头部，适合低频静态数据；WebSocket 握手约 1100 B，之后帧头仅约 8 B，靠长连接持续推送，但每条连接约占 48 KB 内核缓冲区（HTTP 短连接约 4 KB）。高频实时用 WebSocket，低频静态用 HTTP 一次拉取更高效，SSE 只支持服务端推客户端。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

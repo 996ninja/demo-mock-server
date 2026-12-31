@@ -257,6 +257,21 @@
       .questions-grid { grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); }
     }
   </style>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="选择题破解器 — 最少提交找所有答案">
+  <meta property="og:description" content="100道4选1单选题，一题不会，只能看总分。如何用最少的提交次数找出所有正确答案？交互式优化策略演示。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/multiple-choice-cracker">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/multiple-choice-cracker.webp">
+  <meta property="og:image:alt" content="选择题破解器 — 最少提交找所有答案 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="选择题破解器 — 最少提交找所有答案">
+  <meta name="twitter:description" content="100道4选1单选题，一题不会，只能看总分。如何用最少的提交次数找出所有正确答案？交互式优化策略演示。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/multiple-choice-cracker.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/multiple-choice-cracker#webapp","name":"选择题破解器 — 最少提交找所有答案","description":"100道4选1单选题，一题不会，只能看总分。如何用最少的提交次数找出所有正确答案？交互式优化策略演示。","url":"https://numfeel.996.ninja/pages/multiple-choice-cracker","image":"https://img.996.ninja/numfeel-covers/multiple-choice-cracker.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/multiple-choice-cracker#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"如何用最少的提交次数找出所有正确答案？","acceptedAnswer":{"@type":"Answer","text":"把题目分成若干组，同时改变一组题的答案，根据总分变化推断这组题里有多少题被改对或改错；理论最优是 O(n × log₂(k)) 次提交。最朴素的做法是逐题把选项改成 B、C、D，看分数变化 Δ：Δ=-1 说明 A 正确，Δ=0 说明 A、B 都不对，再测 C，每题最多 3 次。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 
@@ -727,5 +742,12 @@ registerTrackLeaveHandler();
 initGrid();
 </script>
 
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">如何用最少的提交次数找出所有正确答案？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">把题目分成若干组，同时改变一组题的答案，根据总分变化推断这组题里有多少题被改对或改错；理论最优是 O(n × log₂(k)) 次提交。最朴素的做法是逐题把选项改成 B、C、D，看分数变化 Δ：Δ=-1 说明 A 正确，Δ=0 说明 A、B 都不对，再测 C，每题最多 3 次。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

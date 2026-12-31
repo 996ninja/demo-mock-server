@@ -12,6 +12,21 @@
   <script src="../../components/header.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="文件 vs SQLite：IM 存储对决">
+  <meta property="og:description" content="文件+Grep vs SQLite：IM消息存储方案对决。10万条真实消息，搜索、写入、复杂查询、删除四大场景实测，用数据回答云风之问。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/sqlite-vs-grep/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/sqlite-vs-grep.webp">
+  <meta property="og:image:alt" content="文件 vs SQLite：IM 存储对决 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="文件 vs SQLite：IM 存储对决">
+  <meta name="twitter:description" content="文件+Grep vs SQLite：IM消息存储方案对决。10万条真实消息，搜索、写入、复杂查询、删除四大场景实测，用数据回答云风之问。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/sqlite-vs-grep.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sqlite-vs-grep/#webapp","name":"文件 vs SQLite：IM 存储对决","description":"文件+Grep vs SQLite：IM消息存储方案对决。10万条真实消息，搜索、写入、复杂查询、删除四大场景实测，用数据回答云风之问。","url":"https://numfeel.996.ninja/pages/sqlite-vs-grep/","image":"https://img.996.ninja/numfeel-covers/sqlite-vs-grep.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sqlite-vs-grep/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"IM 消息存储用文件加 grep 还是 SQLite 更好？","acceptedAnswer":{"@type":"Answer","text":"要看场景：文件 append 在纯追加日志和单次写入上更简单，30MB 单文件 grep 在简单搜索场景也够用；但搜索、复杂查询、删除和多设备同步方面 SQLite 更优，有索引和事务保证，因此功能齐全的 IM 客户端选择 SQLite 是合理的。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -330,5 +345,12 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">IM 消息存储用文件加 grep 还是 SQLite 更好？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">要看场景：文件 append 在纯追加日志和单次写入上更简单，30MB 单文件 grep 在简单搜索场景也够用；但搜索、复杂查询、删除和多设备同步方面 SQLite 更优，有索引和事务保证，因此功能齐全的 IM 客户端选择 SQLite 是合理的。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

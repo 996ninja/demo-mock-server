@@ -11,6 +11,21 @@
   <title>UUID 冲突实验室：MySQL 里真实塞下 1 亿个随机 ID | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css?v=20261004-lookup-2">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="UUID 冲突实验室：MySQL 里真实塞下 1 亿个随机 ID">
+  <meta property="og:description" content="在 MySQL 里真实生成 1 亿条 UUIDv4 并用主键精确查重：现场追加 1000、10000 或 100000 条，看真实行数、耗时和重复数。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/uuid-collision-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/uuid-collision-lab.webp">
+  <meta property="og:image:alt" content="UUID 冲突实验室：MySQL 里真实塞下 1 亿个随机 ID 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UUID 冲突实验室：MySQL 里真实塞下 1 亿个随机 ID">
+  <meta name="twitter:description" content="在 MySQL 里真实生成 1 亿条 UUIDv4 并用主键精确查重：现场追加 1000、10000 或 100000 条，看真实行数、耗时和重复数。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/uuid-collision-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/uuid-collision-lab/#webapp","name":"UUID 冲突实验室：MySQL 里真实塞下 1 亿个随机 ID","description":"在 MySQL 里真实生成 1 亿条 UUIDv4 并用主键精确查重：现场追加 1000、10000 或 100000 条，看真实行数、耗时和重复数。","url":"https://numfeel.996.ninja/pages/uuid-collision-lab/","image":"https://img.996.ninja/numfeel-covers/uuid-collision-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/uuid-collision-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"MySQL 中存储1亿个UUIDv4为什么仍看不到冲突？","acceptedAnswer":{"@type":"Answer","text":"UUIDv4 拥有 122 位随机位，按生日问题公式推算 1 亿条数据的冲突概率很低，所以实验中看不到冲突；但 0 冲突是实验观察，不是数学证明，实现错误或熵源有问题的 UUID 仍然可能撞。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <main class="container">
@@ -136,5 +151,12 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">MySQL 中存储1亿个UUIDv4为什么仍看不到冲突？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">UUIDv4 拥有 122 位随机位，按生日问题公式推算 1 亿条数据的冲突概率很低，所以实验中看不到冲突；但 0 冲突是实验观察，不是数学证明，实现错误或熵源有问题的 UUID 仍然可能撞。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

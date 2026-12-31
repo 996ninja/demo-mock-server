@@ -13,6 +13,21 @@
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="黑客自述：为什么&quot;匿名统计&quot;根本不匿名 | 差分隐私实验室">
+  <meta property="og:description" content="黑客自述：为什么『匿名统计』根本不匿名？三层真实攻击手法拆给你看——公开的平均数、脱敏的病历、匿名的评分数据，是怎么把一个具体的人揪出来的。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/differential-privacy-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/differential-privacy-lab.webp">
+  <meta property="og:image:alt" content="黑客自述：为什么&quot;匿名统计&quot;根本不匿名 | 差分隐私实验室 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="黑客自述：为什么&quot;匿名统计&quot;根本不匿名 | 差分隐私实验室">
+  <meta name="twitter:description" content="黑客自述：为什么『匿名统计』根本不匿名？三层真实攻击手法拆给你看——公开的平均数、脱敏的病历、匿名的评分数据，是怎么把一个具体的人揪出来的。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/differential-privacy-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/differential-privacy-lab/#webapp","name":"黑客自述：为什么\"匿名统计\"根本不匿名 | 差分隐私实验室","description":"黑客自述：为什么『匿名统计』根本不匿名？三层真实攻击手法拆给你看——公开的平均数、脱敏的病历、匿名的评分数据，是怎么把一个具体的人揪出来的。","url":"https://numfeel.996.ninja/pages/differential-privacy-lab/","image":"https://img.996.ninja/numfeel-covers/differential-privacy-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/differential-privacy-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"只公布平均值、人均这类匿名统计，真的安全吗？","acceptedAnswer":{"@type":"Answer","text":"不安全。攻击者不需要原始数据，只要比较「包含张三」和「不包含张三」的统计结果，极端个体就可能暴露；差分隐私通过按敏感度/ε 加噪，并限制总隐私预算来防止反复查询平均掉噪声。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -206,5 +221,12 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">只公布平均值、人均这类匿名统计，真的安全吗？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">不安全。攻击者不需要原始数据，只要比较「包含张三」和「不包含张三」的统计结果，极端个体就可能暴露；差分隐私通过按敏感度/ε 加噪，并限制总隐私预算来防止反复查询平均掉噪声。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

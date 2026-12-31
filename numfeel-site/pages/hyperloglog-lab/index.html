@@ -14,6 +14,21 @@
   <script src="hyperloglog-logic.js"></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="12KB 记住一亿人：HyperLogLog 实验室">
+  <meta property="og:description" content="一亿访客挤进 12KB 内存，误差不到 1%。亲手灌数据看 HashSet 内存爆掉，再看 HyperLogLog 怎么翻盘。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/hyperloglog-lab/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/hyperloglog-lab.webp">
+  <meta property="og:image:alt" content="12KB 记住一亿人：HyperLogLog 实验室 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="12KB 记住一亿人：HyperLogLog 实验室">
+  <meta name="twitter:description" content="一亿访客挤进 12KB 内存，误差不到 1%。亲手灌数据看 HashSet 内存爆掉，再看 HyperLogLog 怎么翻盘。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/hyperloglog-lab.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/hyperloglog-lab/#webapp","name":"12KB 记住一亿人：HyperLogLog 实验室","description":"一亿访客挤进 12KB 内存，误差不到 1%。亲手灌数据看 HashSet 内存爆掉，再看 HyperLogLog 怎么翻盘。","url":"https://numfeel.996.ninja/pages/hyperloglog-lab/","image":"https://img.996.ninja/numfeel-covers/hyperloglog-lab.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/hyperloglog-lab/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"统计1亿独立访客时，HyperLogLog为什么能用12KB内存做到误差不到1%？","acceptedAnswer":{"@type":"Answer","text":"HyperLogLog用16384个桶、每桶6 bit共12KB，每桶只记录哈希值见过的最长前导零连击；看到连续20个正面意味着大概率已抛上百万次，据此可反推基数，理论标准差0.81%，而HashSet存1亿访客要7.2GB。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -155,5 +170,12 @@
 
 </div>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">统计1亿独立访客时，HyperLogLog为什么能用12KB内存做到误差不到1%？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">HyperLogLog用16384个桶、每桶6 bit共12KB，每桶只记录哈希值见过的最长前导零连击；看到连续20个正面意味着大概率已抛上百万次，据此可反推基数，理论标准差0.81%，而HashSet存1亿访客要7.2GB。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

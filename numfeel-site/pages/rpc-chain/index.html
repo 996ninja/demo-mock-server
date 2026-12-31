@@ -11,6 +11,21 @@
   <title>RPC 链路计时器：分布式了，单体性能就不重要了吗 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="RPC 链路计时器：分布式了，单体性能就不重要了吗">
+  <meta property="og:description" content="「有分布式了，单体性能就不重要了」是真的吗？这个页面跑一条真实的跨进程链路：一个 Spring Boot 服务经 HTTP 串行调用一个 Python 服务，逐跳计时，再和同一个 JVM 里一次普通方法调用比。六个数级差距，自己跑一遍看。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/rpc-chain/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/rpc-chain.webp">
+  <meta property="og:image:alt" content="RPC 链路计时器：分布式了，单体性能就不重要了吗 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RPC 链路计时器：分布式了，单体性能就不重要了吗">
+  <meta name="twitter:description" content="「有分布式了，单体性能就不重要了」是真的吗？这个页面跑一条真实的跨进程链路：一个 Spring Boot 服务经 HTTP 串行调用一个 Python 服务，逐跳计时，再和同一个 JVM 里一次普通方法调用比。六个数级差距，自己跑一遍看。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/rpc-chain.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/rpc-chain/#webapp","name":"RPC 链路计时器：分布式了，单体性能就不重要了吗","description":"「有分布式了，单体性能就不重要了」是真的吗？这个页面跑一条真实的跨进程链路：一个 Spring Boot 服务经 HTTP 串行调用一个 Python 服务，逐跳计时，再和同一个 JVM 里一次普通方法调用比。六个数级差距，自己跑一遍看。","url":"https://numfeel.996.ninja/pages/rpc-chain/","image":"https://img.996.ninja/numfeel-covers/rpc-chain.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/rpc-chain/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"分布式了，单体性能就不重要了吗？","acceptedAnswer":{"@type":"Answer","text":"反过来看做得最好的那批系统：Kafka、Redis、ClickHouse、Netty，全是先有单机性能怪物，才谈得上分布式。 共识、选主、副本同步这些协调动作的成本是固定的，节点越慢，协调开销占总时间的比重越高，横向扩展的收益递减得越快。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -152,5 +167,12 @@
 
 <script src="./engine.js"></script>
 <script src="./app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">分布式了，单体性能就不重要了吗？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">反过来看做得最好的那批系统：Kafka、Redis、ClickHouse、Netty，全是先有单机性能怪物，才谈得上分布式。 共识、选主、副本同步这些协调动作的成本是固定的，节点越慢，协调开销占总时间的比重越高，横向扩展的收益递减得越快。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

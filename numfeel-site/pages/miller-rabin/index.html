@@ -14,6 +14,21 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用抛硬币的方式判断质数：米勒-拉宾素性测试">
+  <meta property="og:description" content="RSA 加密要用几百位的大质数，可计算机根本没法逐一验证。米勒-拉宾素性测试用随机证人投票的方式判断质数：一票能定罪、放行只是大概率。亲手召唤证人给数字定罪，看错误概率怎样一路跌到比中彩票还小。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/miller-rabin/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/miller-rabin.webp">
+  <meta property="og:image:alt" content="用抛硬币的方式判断质数：米勒-拉宾素性测试 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="用抛硬币的方式判断质数：米勒-拉宾素性测试">
+  <meta name="twitter:description" content="RSA 加密要用几百位的大质数，可计算机根本没法逐一验证。米勒-拉宾素性测试用随机证人投票的方式判断质数：一票能定罪、放行只是大概率。亲手召唤证人给数字定罪，看错误概率怎样一路跌到比中彩票还小。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/miller-rabin.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/miller-rabin/#webapp","name":"用抛硬币的方式判断质数：米勒-拉宾素性测试","description":"RSA 加密要用几百位的大质数，可计算机根本没法逐一验证。米勒-拉宾素性测试用随机证人投票的方式判断质数：一票能定罪、放行只是大概率。亲手召唤证人给数字定罪，看错误概率怎样一路跌到比中彩票还小。","url":"https://numfeel.996.ninja/pages/miller-rabin/","image":"https://img.996.ninja/numfeel-covers/miller-rabin.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/miller-rabin/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"RSA 需要两个几百位的大质数，可你连怎么验证它是质数都做不到？","acceptedAnswer":{"@type":"Answer","text":"分解一个 600 位的数，用尽全世界的算力也要跑到宇宙热寂。但你的手机造一对这样的质数只要几十毫秒。秘密在于：它根本不去证明，而是找一群随机「证人」投票。一票有罪就当场定罪，全票通过也只说「大概率是质数」。 先从抓一个「伪装成质数的合数」开始。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -255,5 +270,12 @@
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">RSA 需要两个几百位的大质数，可你连怎么验证它是质数都做不到？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">分解一个 600 位的数，用尽全世界的算力也要跑到宇宙热寂。但你的手机造一对这样的质数只要几十毫秒。秘密在于：它根本不去证明，而是找一群随机「证人」投票。一票有罪就当场定罪，全票通过也只说「大概率是质数」。 先从抓一个「伪装成质数的合数」开始。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

@@ -12,6 +12,21 @@
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="SRI 安全实验室：亲眼见证一次供应链攻击">
+  <meta property="og:description" content="两个页面引用同一个CDN脚本，一个加了SRI保护一个没加。点击模拟CDN被篡改，亲眼看到没有SRI的页面被攻击者接管。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/sri-checker/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/sri-checker.webp">
+  <meta property="og:image:alt" content="SRI 安全实验室：亲眼见证一次供应链攻击 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SRI 安全实验室：亲眼见证一次供应链攻击">
+  <meta name="twitter:description" content="两个页面引用同一个CDN脚本，一个加了SRI保护一个没加。点击模拟CDN被篡改，亲眼看到没有SRI的页面被攻击者接管。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/sri-checker.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/sri-checker/#webapp","name":"SRI 安全实验室：亲眼见证一次供应链攻击","description":"两个页面引用同一个CDN脚本，一个加了SRI保护一个没加。点击模拟CDN被篡改，亲眼看到没有SRI的页面被攻击者接管。","url":"https://numfeel.996.ninja/pages/sri-checker/","image":"https://img.996.ninja/numfeel-covers/sri-checker.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/sri-checker/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"网页引用第三方 CDN 脚本时，加一行 integrity 属性有什么用？","acceptedAnswer":{"@type":"Answer","text":"浏览器下载脚本后会计算实际哈希并与 integrity 中的 SHA-384 值比对，若 CDN 文件被篡改导致不匹配就拒绝执行，从而阻止恶意代码运行；未加该属性时恶意脚本会被直接执行并接管页面。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -167,5 +182,12 @@
 </div>
 
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">网页引用第三方 CDN 脚本时，加一行 integrity 属性有什么用？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">浏览器下载脚本后会计算实际哈希并与 integrity 中的 SHA-384 值比对，若 CDN 文件被篡改导致不匹配就拒绝执行，从而阻止恶意代码运行；未加该属性时恶意脚本会被直接执行并接管页面。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

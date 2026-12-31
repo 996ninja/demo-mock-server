@@ -11,6 +11,21 @@
   <link rel="canonical" href="https://numfeel.996.ninja/pages/multipart-form-data/">
   <title>为什么传文件要用 multipart/form-data | 数字直觉</title>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="为什么传文件要用 multipart/form-data">
+  <meta property="og:description" content="直接把文件塞进 body 不行吗？现场把裸 body 和 multipart 都编出来：boundary 切开、每个 part 各自带文件名和 Content-Type，再真上传看后端怎么解；用真 Spring Boot 解析验证一次往返不...">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/multipart-form-data/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/multipart-form-data.webp">
+  <meta property="og:image:alt" content="为什么传文件要用 multipart/form-data 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="为什么传文件要用 multipart/form-data">
+  <meta name="twitter:description" content="直接把文件塞进 body 不行吗？现场把裸 body 和 multipart 都编出来：boundary 切开、每个 part 各自带文件名和 Content-Type，再真上传看后端怎么解；用真 Spring Boot 解析验证一次往返不...">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/multipart-form-data.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/multipart-form-data/#webapp","name":"为什么传文件要用 multipart/form-data","description":"直接把文件塞进 body 不行吗？现场把裸 body 和 multipart 都编出来：boundary 切开、每个 part 各自带文件名和 Content-Type，再真上传看后端怎么解；用真 Spring Boot 解析验证一次往返不...","url":"https://numfeel.996.ninja/pages/multipart-form-data/","image":"https://img.996.ninja/numfeel-covers/multipart-form-data.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/multipart-form-data/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"传文件为什么不能直接把文件塞进body，而要用multipart/form-data？","acceptedAnswer":{"@type":"Answer","text":"裸body（application/octet-stream）没有结构；multipart/form-data用boundary把body切成带边界的多个part，每个part可自带字段名、文件名和Content-Type，供服务器按boundary解包。关键是给body装上结构边界，而不是省带宽。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
   <div class="container">
@@ -89,5 +104,12 @@
   <script src="../../components/header.js" defer></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">传文件为什么不能直接把文件塞进body，而要用multipart/form-data？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">裸body（application/octet-stream）没有结构；multipart/form-data用boundary把body切成带边界的多个part，每个part可自带字段名、文件名和Content-Type，供服务器按boundary解包。关键是给body装上结构边界，而不是省带宽。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

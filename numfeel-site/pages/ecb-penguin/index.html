@@ -11,6 +11,21 @@
   <title>ECB 企鹅图 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="ECB 企鹅图">
+  <meta property="og:description" content="ECB 企鹅图：用真实 AES 加密亲手复现密码学经典视觉梗。ECB 模式加密后企鹅轮廓依然可见，CBC 模式则变成纯噪声。交互式对比，块重复可视化。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/ecb-penguin/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/ecb-penguin.webp">
+  <meta property="og:image:alt" content="ECB 企鹅图 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ECB 企鹅图">
+  <meta name="twitter:description" content="ECB 企鹅图：用真实 AES 加密亲手复现密码学经典视觉梗。ECB 模式加密后企鹅轮廓依然可见，CBC 模式则变成纯噪声。交互式对比，块重复可视化。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/ecb-penguin.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/ecb-penguin/#webapp","name":"ECB 企鹅图","description":"ECB 企鹅图：用真实 AES 加密亲手复现密码学经典视觉梗。ECB 模式加密后企鹅轮廓依然可见，CBC 模式则变成纯噪声。交互式对比，块重复可视化。","url":"https://numfeel.996.ninja/pages/ecb-penguin/","image":"https://img.996.ninja/numfeel-covers/ecb-penguin.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/ecb-penguin/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"为什么 AES 的 ECB 模式加密图片会泄露企鹅轮廓，而 CBC 不会？","acceptedAnswer":{"@type":"Answer","text":"ECB对每块独立加密，相同16字节明文总得到相同密文，大片同色区域因此重复泄露轮廓；CBC每块先与前一块密文做XOR再加密，相同明文会因前块不同而产生不同密文，输出变成无法辨认的噪声。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -262,5 +277,12 @@
 <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">为什么 AES 的 ECB 模式加密图片会泄露企鹅轮廓，而 CBC 不会？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">ECB对每块独立加密，相同16字节明文总得到相同密文，大片同色区域因此重复泄露轮廓；CBC每块先与前一块密文做XOR再加密，相同明文会因前块不同而产生不同密文，输出变成无法辨认的噪声。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

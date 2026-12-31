@@ -9,13 +9,26 @@
   <meta name="description" content="把你正在访问的这个 Spring Boot 服务的内存现场拆给你看：堆、Metaspace、Code Cache、线程栈各占多少，以及它跟裸 JDK 的差距到底有多大。">
   <link rel="canonical" href="https://numfeel.996.ninja/pages/java-memory/">
   <title>JVM 内存解剖：你的服务内存去哪了 | 数字直觉</title>
-  <meta property="og:title" content="JVM 内存解剖：你的服务内存去哪了">
-  <meta property="og:description" content="实时读取本服务自身的内存分布，看「环境税」到底有多少。">
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
   <link rel="stylesheet" href="style.css">
   <!-- Chart.js 环形图（CDN 引入，不依赖构建工具） -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="JVM 内存解剖：你的服务内存去哪了">
+  <meta property="og:description" content="把你正在访问的这个 Spring Boot 服务的内存现场拆给你看：堆、Metaspace、Code Cache、线程栈各占多少，以及它跟裸 JDK 的差距到底有多大。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/java-memory/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/java-memory.webp">
+  <meta property="og:image:alt" content="JVM 内存解剖：你的服务内存去哪了 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JVM 内存解剖：你的服务内存去哪了">
+  <meta name="twitter:description" content="把你正在访问的这个 Spring Boot 服务的内存现场拆给你看：堆、Metaspace、Code Cache、线程栈各占多少，以及它跟裸 JDK 的差距到底有多大。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/java-memory.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/java-memory/#webapp","name":"JVM 内存解剖：你的服务内存去哪了","description":"把你正在访问的这个 Spring Boot 服务的内存现场拆给你看：堆、Metaspace、Code Cache、线程栈各占多少，以及它跟裸 JDK 的差距到底有多大。","url":"https://numfeel.996.ninja/pages/java-memory/","image":"https://img.996.ninja/numfeel-covers/java-memory.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/java-memory/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Java 服务内存占用高，真的是因为业务代码太吃内存吗？","acceptedAnswer":{"@type":"Answer","text":"现象是真的，但锅要甩对地方：一个对象约 16 字节，每条线程默认约 1MB 栈，Spring Boot 还要为大量类加载元数据形成 Metaspace；裸 JDK 单文件服务启动后约 40-50MB，而本服务还带有会话、监控、鉴权、连接池等环境成本。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -132,5 +145,12 @@
 
 <script src="logic.js"></script>
 <script src="app.js"></script>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">Java 服务内存占用高，真的是因为业务代码太吃内存吗？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">现象是真的，但锅要甩对地方：一个对象约 16 字节，每条线程默认约 1MB 栈，Spring Boot 还要为大量类加载元数据形成 Metaspace；裸 JDK 单文件服务启动后约 40-50MB，而本服务还带有会话、监控、鉴权、连接池等环境成本。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>

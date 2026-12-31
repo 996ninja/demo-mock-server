@@ -16,6 +16,21 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="engine.js" defer></script>
   <script src="app.js" defer></script>
+  <!-- SEO_GEO_META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="数字直觉">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="当着所有人的面，把秘密告诉 TA">
+  <meta property="og:description" content="Diffie-Hellman 密钥交换交互演示：Alice 和 Bob 当着所有人的面商量出一个只有他们知道的共享密钥。从颜色混合到模幂运算，三步看懂 HTTPS 的第一步。">
+  <meta property="og:url" content="https://numfeel.996.ninja/pages/diffie-hellman/">
+  <meta property="og:image" content="https://img.996.ninja/numfeel-covers/diffie-hellman.webp">
+  <meta property="og:image:alt" content="当着所有人的面，把秘密告诉 TA 封面图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="当着所有人的面，把秘密告诉 TA">
+  <meta name="twitter:description" content="Diffie-Hellman 密钥交换交互演示：Alice 和 Bob 当着所有人的面商量出一个只有他们知道的共享密钥。从颜色混合到模幂运算，三步看懂 HTTPS 的第一步。">
+  <meta name="twitter:image" content="https://img.996.ninja/numfeel-covers/diffie-hellman.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://numfeel.996.ninja/pages/diffie-hellman/#webapp","name":"当着所有人的面，把秘密告诉 TA","description":"Diffie-Hellman 密钥交换交互演示：Alice 和 Bob 当着所有人的面商量出一个只有他们知道的共享密钥。从颜色混合到模幂运算，三步看懂 HTTPS 的第一步。","url":"https://numfeel.996.ninja/pages/diffie-hellman/","image":"https://img.996.ninja/numfeel-covers/diffie-hellman.webp","inLanguage":"zh-CN","applicationCategory":"EducationalApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"数字直觉","url":"https://numfeel.996.ninja/"}},{"@type":"FAQPage","@id":"https://numfeel.996.ninja/pages/diffie-hellman/#faq","inLanguage":"zh-CN","mainEntity":[{"@type":"Question","name":"Diffie-Hellman 如何让双方在公开信道上生成只有彼此知道的共享密钥？","acceptedAnswer":{"@type":"Answer","text":"双方先公开约定素数 p 和底数 g，各自保密一个秘密数并计算 g 的幂次模 p 后公开交换；由于模幂运算难以逆向，旁听者只看到 p、g、A、B 却算不出秘密数，而双方可用各自秘密数算出相同的共享密钥。"}}]}]}</script>
+  <!-- SEO_GEO_META_END -->
 </head>
 <body>
 <div class="container">
@@ -194,5 +209,12 @@
   </div>
 
 </div>
+  <!-- SEO_GEO_SUMMARY_START -->
+  <section class="geo-qa" aria-label="问答摘要" style="max-width:960px;margin:24px auto 40px;padding:20px 24px;border-radius:16px;background:#16213e;border:1px solid rgba(255,255,255,0.12);color:#e4e4e4;font-family:inherit;line-height:1.8;box-sizing:border-box;text-align:left;position:relative;z-index:1">
+    <h2 style="margin:0 0 12px;padding:0;border:0;background:none;font-size:18px;font-weight:700;color:#fbbf24;line-height:1.5">问答摘要</h2>
+    <p style="margin:0 0 8px;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">问：</strong><span class="geo-qa-q">Diffie-Hellman 如何让双方在公开信道上生成只有彼此知道的共享密钥？</span></p>
+    <p style="margin:0;font-size:15px;color:rgba(255,255,255,0.85)"><strong style="color:#90caf9">答：</strong><span class="geo-qa-a">双方先公开约定素数 p 和底数 g，各自保密一个秘密数并计算 g 的幂次模 p 后公开交换；由于模幂运算难以逆向，旁听者只看到 p、g、A、B 却算不出秘密数，而双方可用各自秘密数算出相同的共享密钥。</span></p>
+  </section>
+  <!-- SEO_GEO_SUMMARY_END -->
 </body>
 </html>
