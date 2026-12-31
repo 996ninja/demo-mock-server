@@ -83,8 +83,8 @@
 | 数据生成 | `GET /mock?n=` | 假数据生成（200-1,000,000 条） |
 | | `GET /chinese-names?n=` | 中文名生成（1-100,000 个） |
 | 词云 | `GET /word-cloud[?search=]` | 词云数据 / 单词搜索 |
-| 量子随机数 | `GET /quantum/numbers` | ANU 量子随机数（失败降级伪随机） |
-| | `GET /quantum/available` | 上游量子 API 可用量查询 |
+| 量子随机数 | `GET /quantum/numbers` | LfD（OTH Regensburg 数字实验室）QRNG，经 `cfapi.996.ninja` 量子随机数池分发（失败降级伪随机） |
+| | `GET /quantum/available` | 上游量子随机数池可用量查询 |
 | 指纹 | `POST /fingerprint/collect` | 浏览器指纹采集 |
 | | `GET /fingerprint/stats` | 指纹统计 |
 | 统计代理 | `GET\|POST /stats` | 上游统计数据代理 |

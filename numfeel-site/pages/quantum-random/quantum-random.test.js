@@ -236,4 +236,39 @@ describe('辅助函数', function () {
   });
 });
 
+// ── 量子来源标注 ──
+describe('量子随机数来源文案', function () {
+  test('熵源标签与数据来源标注为 LfD QRNG', function () {
+    assert.ok(QR.SOURCE_LABELS.quantum.includes('LfD'), '量子标签应包含 LfD');
+    assert.ok(QR.SOURCE_NOTES.quantum.includes('LfD'), '量子说明应包含 LfD');
+    assert.ok(QR.DATA_SOURCES.lfd.includes('LfD'), '数据来源应包含 LfD');
+    assert.ok(QR.DATA_SOURCES.lfd.includes('OTH Regensburg'), '数据来源应包含 OTH Regensburg');
+    assert.ok(QR.DATA_SOURCES.lfd.includes('cfapi.996.ninja'), '数据来源应包含 cfapi.996.ninja');
+    assert.equal(QR.DATA_SOURCES.anu, undefined, '旧 ANU 数据来源应移除');
+    const copy = JSON.stringify([QR.SOURCE_LABELS, QR.SOURCE_NOTES, QR.DATA_SOURCES]);
+    assert.ok(!/\bANU\b|澳大利亚国立|真空涨落|qrng\.anu|quantumnumbers/.test(copy), '不应残留 ANU/真空涨落文案');
+  });
+
+  test('量子相关页面统一使用 LfD + cfapi.996.ninja 标注', function () {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const files = [
+      'index.html',
+      'logic.js',
+      '../quantum-random-visualizer.html',
+      '../quantum-lottery.html',
+      '../debunked-myths/app.js',
+      '../pi-as-random-source/index.html',
+      '../wealth-button-paradox/index.html',
+    ];
+    const oldCopy = /\bANU\b|澳大利亚国立|量子真空涨落|真空涨落|qrng\.anu|quantumnumbers\.anu|激光零差/;
+    for (const file of files) {
+      const src = fs.readFileSync(path.join(__dirname, file), 'utf8');
+      assert.ok(src.includes('LfD'), file + ' 应标注 LfD 来源');
+      assert.ok(src.includes('cfapi.996.ninja'), file + ' 应标注 cfapi.996.ninja 分发');
+      assert.ok(!oldCopy.test(src), file + ' 仍含旧来源文案');
+    }
+  });
+});
+
 console.log('所有测试通过 ✓');

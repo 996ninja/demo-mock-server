@@ -94,7 +94,7 @@ public final class UtilityRequests {
      * 真随机字节接口查询参数。
      *
      * @param count 需要的随机字节个数（1–8192）
-     * @param source 熵源：quantum（量子真空涨落，默认）、atmospheric（大气噪声）、secure（本地 SecureRandom）
+     * @param source 熵源：quantum（LfD QRNG，默认）、atmospheric（大气噪声）、secure（本地 SecureRandom）
      */
     public record RandomBytesQuery(
             String count,

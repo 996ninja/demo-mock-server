@@ -14,20 +14,20 @@
 // ────────────────────────────────────────────────────────────
 
 /** 熵源标识。 */
-const SOURCE_QUANTUM = 'quantum';           // ANU QRNG 真空量子涨落
+const SOURCE_QUANTUM = 'quantum';           // LfD QRNG（经 cfapi.996.ninja 量子随机数池分发）
 const SOURCE_ATMOSPHERIC = 'atmospheric';   // random.org 大气噪声
 const SOURCE_SECURE = 'secure';             // 本地 SecureRandom / crypto.getRandomValues（CSPRNG，非真随机）
 
 /** 熵源展示名。 */
 const SOURCE_LABELS = {
-  quantum: '量子真空涨落 (ANU)',
+  quantum: '量子随机数 (LfD QRNG)',
   atmospheric: '大气噪声 (random.org)',
   secure: '密码学安全 (本地兜底)',
 };
 
 /** 熵源额外说明（教学用，标注"严格讲 τoυ 不算真随机"等）。 */
 const SOURCE_NOTES = {
-  quantum: '测量真空量子涨落，原理上不可预测。',
+  quantum: '来自 LfD（OTH Regensburg 数字实验室）QRNG，经 cfapi.996.ninja 量子随机数池分发，随机性源于量子物理过程。',
   atmospheric: '大气噪声是确定性混沌，实践中不可预测但原理上可推。',
   secure: 'CSPRNG：密码学安全，但仍属伪随机，给定内部状态理论可复现。',
 };
@@ -444,7 +444,7 @@ function fetchBytes(count, requestedSource) {
 
 // 数据来源（供文章与页面标注）
 var DATA_SOURCES = {
-  anu: '澳大利亚国立大学 ANU QRNG：用激光零差探测测量真空量子涨落产生真随机（quantumnumbers.anu.edu.au / qrng.anu.edu.au）',
+  lfd: 'LfD（OTH Regensburg 数字实验室）QRNG：量子随机数发生器，经 cfapi.996.ninja 量子随机数池分发',
   randomOrg: 'random.org：用大气噪声作为熵源（random.org）',
   cloudflare: 'Cloudflare LavaRand：熔岩灯阵列作为熵源（blog.cloudflare.com）',
   moduloBias: '取模偏差（modulo bias）：直接 byte % range 会让部分号码概率偏高，须用拒绝采样修正',

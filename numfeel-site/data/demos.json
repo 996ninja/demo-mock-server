@@ -75,7 +75,7 @@
           "href": "pages/quantum-random-visualizer.html",
           "icon": "ti-atom",
           "title": "量子随机数可视化",
-          "desc": "真随机 vs 伪随机，用眼睛看见随机性的本质。数据来自 ANU 量子真空涨落测量。"
+          "desc": "真随机 vs 伪随机，用眼睛看见随机性的本质。数据来自 LfD（OTH Regensburg 数字实验室）QRNG，经 cfapi.996.ninja 池分发。"
         },
         {
           "href": "pages/quantum-lottery.html",
@@ -1047,8 +1047,8 @@
         {
           "href": "pages/quantum-random/",
           "icon": "ti-atom-2",
-          "title": "怎样做到绝对随机：量子真空涨落摇一注",
-          "desc": "Math.random 给定种子输出完全可复现，那只是「伪随机」。这里用真空量子涨落真随机字节摇一注双色球/大乐透，拒绝采样无偏映射，并排展示真随机 vs 伪随机直方图，熵源徽章诚实标注降级。"
+          "title": "怎样做到绝对随机：量子随机数摇一注",
+          "desc": "Math.random 给定种子输出完全可复现，那只是「伪随机」。这里用量子随机数（LfD QRNG，经 cfapi.996.ninja 池分发）真随机字节摇一注双色球/大乐透，拒绝采样无偏映射，并排展示真随机 vs 伪随机直方图，熵源徽章诚实标注降级。"
         },
         {
           "href": "pages/pi-as-random-source/",

@@ -6,7 +6,7 @@
   <link rel="icon" href="../../favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
-  <meta name="description" content="怎样做到绝对随机？用真空量子涨落摇一注双色球/大乐透，切换量子/大气/密码学三种熵源，亲眼看真随机和伪随机到底差在哪。">
+  <meta name="description" content="怎样做到绝对随机？用量子随机数摇一注双色球/大乐透，切换量子/大气/密码学三种熵源，亲眼看真随机和伪随机到底差在哪。">
   <title>怎样做到绝对随机 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
@@ -17,18 +17,18 @@
 <div class="container">
   <div class="header">
     <h1><i class="ti ti-atom"></i> 怎样做到绝对随机</h1>
-    <p>都说随机，可 <code>Math.random()</code> 给定种子输出完全可复现——那只是「伪随机」。要拿真随机，必须向物理世界取熵。下面用真空量子涨落给你摇一注，再让你亲手对比真随机和伪随机到底差在哪。</p>
+    <p>都说随机，可 <code>Math.random()</code> 给定种子输出完全可复现——那只是「伪随机」。要拿真随机，必须向物理世界取熵。下面用量子随机数给你摇一注，再让你亲手对比真随机和伪随机到底差在哪。</p>
   </div>
 
   <!-- ── Hero ── -->
   <section class="hero">
     <div class="hero-art" id="heroArt">
-      <img src="../../images/quantum-random/hero.jpg" alt="量子真空涨落摇出一注号码的插画" loading="eager">
+      <img src="../../images/quantum-random/hero.jpg" alt="量子随机数摇出一注号码的插画" loading="eager">
     </div>
     <div class="hero-copy">
-      <p class="hero-lead">先说结论：纯软件算法再精妙，给定了种子结果就完全确定，那只是「伪随机」。只有向<strong>量子真空涨落</strong>这样的物理熵源取数，才称得上「原理上不可预测」——它不是「我们算不出」，是「宇宙自己也没算好」。</p>
+      <p class="hero-lead">先说结论：纯软件算法再精妙，给定了种子结果就完全确定，那只是「伪随机」。只有向<strong>量子随机数发生器（QRNG）</strong>这样的物理熵源取数，才称得上「原理上不可预测」——它不是「我们算不出」，是「宇宙自己也没算好」。</p>
       <p class="hero-hint">下面三种玩法点了就出，先选熵源再摇号，每颗球逐个揭晓。</p>
-      <button class="btn btn-primary btn-lg" id="heroBtn"><i class="ti ti-bolt"></i> 用真空量子涨落摇一注</button>
+      <button class="btn btn-primary btn-lg" id="heroBtn"><i class="ti ti-bolt"></i> 用量子随机数摇一注</button>
     </div>
   </section>
 
@@ -59,9 +59,9 @@
     <!-- 熵源选择器 -->
     <div class="module">
       <h3><i class="ti ti-source-code"></i> 选熵源</h3>
-      <p class="module-hint">默认量子真空涨落。量子源失败会自动降级，徽章会诚实标注，绝不会谎称量子。</p>
+      <p class="module-hint">默认量子随机数（LfD QRNG）。量子源失败会自动降级，徽章会诚实标注，绝不会谎称量子。</p>
       <div class="source-pick" id="sourcePick">
-        <span class="source-chip active" data-source="quantum"><i class="ti ti-atom"></i> 量子真空涨落 (ANU)</span>
+        <span class="source-chip active" data-source="quantum"><i class="ti ti-atom"></i> 量子随机数 (LfD QRNG)</span>
         <span class="source-chip" data-source="atmospheric"><i class="ti ti-wind"></i> 大气噪声 (random.org)</span>
         <span class="source-chip" data-source="secure"><i class="ti ti-lock"></i> 密码学安全 (本地兜底)</span>
       </div>
@@ -126,7 +126,7 @@
         <div class="chart-meta" id="prngMeta"><span>样本：0 字节</span><span>χ² = <span class="hl">—</span></span></div>
       </div>
       <div class="chart-wrap">
-        <div class="chart-title"><span class="tag-tr">真随机</span> <span id="trSourceLabel">量子真空涨落</span>字节分布</div>
+        <div class="chart-title"><span class="tag-tr">真随机</span> <span id="trSourceLabel">量子随机数</span>字节分布</div>
         <canvas id="trChart" height="200"></canvas>
         <div class="chart-meta" id="trMeta"><span>样本：0 字节</span><span>χ² = <span class="hl">—</span></span></div>
       </div>
@@ -137,7 +137,7 @@
     </div>
     <div class="action-bar">
       <button class="btn btn-primary" id="resampleBtn"><i class="ti ti-refresh"></i> 再采 4096 字节</button>
-      <span class="source-badge badge-quantum" id="healthBadge"><i class="ti ti-atom"></i> 量子真空涨落</span>
+      <span class="source-badge badge-quantum" id="healthBadge"><i class="ti ti-atom"></i> 量子随机数</span>
     </div>
   </section>
 
@@ -149,9 +149,9 @@
     </div>
     <p class="section-desc">绝对随机这件事，严格讲只有量子随机配得上——它不是「我们算不出」，是「宇宙自己也没算好」。</p>
     <div class="module">
-      <h3><i class="ti ti-atom"></i> 量子真空涨落（ANU QRNG）</h3>
-      <p class="source-explain">澳大利亚国立大学用激光做零差探测，测量<b>真空的量子涨落</b>来产生随机数。按量子力学，单次测量结果在原理上不可预测——即便拥有全部信息也无法预知。<b>这是目前最接近「绝对随机」的来源。</b></p>
-      <p class="source-prov">来源：quantumnumbers.anu.edu.au / qrng.anu.edu.au</p>
+      <h3><i class="ti ti-atom"></i> 量子随机数（LfD QRNG）</h3>
+      <p class="source-explain">本页面的量子随机数来自 <b>LfD（OTH Regensburg 数字实验室）的量子随机数发生器（QRNG）</b>，经 <code>cfapi.996.ninja</code> 的量子随机数池分发。QRNG 的随机性来自量子物理过程，而不是确定性算法；按量子力学，单次测量结果在原理上不可预测。</p>
+      <p class="source-prov">来源：LfD（OTH Regensburg 数字实验室）QRNG · 分发：cfapi.996.ninja 量子随机数池</p>
     </div>
     <div class="module">
       <h3><i class="ti ti-wind"></i> 大气噪声（random.org）</h3>

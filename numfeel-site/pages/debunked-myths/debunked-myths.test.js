@@ -327,4 +327,15 @@ describe('effectiveEntropy', function () {
   });
 });
 
+describe('量子来源文案', function () {
+  test('app.js 使用 LfD QRNG 与 cfapi.996.ninja 标注', function () {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+    assert.ok(src.includes('LfD'), '应标注 LfD 来源');
+    assert.ok(src.includes('cfapi.996.ninja'), '应标注 cfapi.996.ninja 分发');
+    assert.ok(!/\bANU\b|澳大利亚国立|真空涨落/.test(src), '不应残留 ANU/真空涨落文案');
+  });
+});
+
 console.log('所有测试通过 ✓');

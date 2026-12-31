@@ -183,6 +183,16 @@ assert(shouldResetRoundState(1) === false, 'pressCount>0（切后台回来继续
 assert(shouldResetRoundState(50) === false, '按了 50 次后切回来不应重置峰值/里程碑');
 assert(shouldResetRoundState(-1) === false, '负数也不应触发重置');
 
+console.log('\n=== 量子来源文案 ===');
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const htmlSrc = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert(htmlSrc.includes('LfD'), '页面标注 LfD 来源');
+  assert(htmlSrc.includes('cfapi.996.ninja'), '页面标注 cfapi.996.ninja 分发');
+  assert(!/\bANU\b|澳大利亚国立|真空涨落/.test(htmlSrc), '页面不再含 ANU/真空涨落旧文案');
+}
+
 // ===== 结果汇总 =====
 console.log(`\n========================================`);
 console.log(`总计: ${passed + failed} 个测试, ${passed} 通过, ${failed} 失败`);

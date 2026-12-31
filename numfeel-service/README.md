@@ -91,6 +91,10 @@ src/main/java/run/runnable/numfeelservice/
 
 测试类遵循 `*Test.java` 命名规范，位于 `src/test/java/`。
 
+## 量子随机数
+
+`GET /quantum/numbers` 与 `/random/**` 默认使用 LfD（OTH Regensburg 数字实验室）QRNG，经 `cfapi.996.ninja` 量子随机数池分发（公开接口，无需 token）。上游不可用时按 `quantum → atmospheric → secure` 链降级。量子池地址可通过 `quantum.base-url` 覆盖，默认 `https://cfapi.996.ninja`。
+
 ## 架构要点
 
 - **全链路反应式**：所有 I/O 非阻塞，基于 Reactor `Mono`/`Flux`。阻塞操作通过 `Schedulers.boundedElastic()` 脱离事件循环。

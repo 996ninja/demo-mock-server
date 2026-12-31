@@ -6,7 +6,7 @@
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <meta name="description" content="真随机 vs 伪随机，用眼睛看见随机性的本质。数据来自澳大利亚国立大学量子真空涨落测量。">
+  <meta name="description" content="真随机 vs 伪随机，用眼睛看见随机性的本质。数据来自 LfD（OTH Regensburg 数字实验室）QRNG，经 cfapi.996.ninja 池分发。">
   <title>量子随机数可视化 | 数字直觉</title>
   <script src="../components/header.js" defer></script>
   <style>
@@ -341,12 +341,12 @@
       <div class="explanation">
         <h3>🔬 数据来源说明</h3>
         <p>
-          本页面的量子随机数来自澳大利亚国立大学（ANU）的 <a href="https://qrng.anu.edu.au/" target="_blank">量子随机数生成器</a>。
-          这些随机数是通过测量真空的量子涨落实时生成的。
+          本页面的量子随机数来自 LfD（OTH Regensburg 数字实验室）的量子随机数发生器（QRNG），
+          由 <code>cfapi.996.ninja</code> 的量子随机数池分发。
         </p>
         <p style="margin-top: 10px;">
-          在量子物理学中，即使是完全的真空也存在零点能量，电磁场在所有频率上都表现出相位和振幅的随机波动。
-          通过精确测量这些波动，可以生成真正不可预测的随机数。
+          量子随机数发生器（QRNG）利用量子物理过程产生随机数，其随机性来自量子过程本身，而不是确定性算法。
+          按量子力学，单次测量结果在原理上不可预测。
         </p>
         <p style="margin-top: 10px;">
           而 <code>Math.random()</code> 使用的是伪随机数生成器（PRNG），基于确定性算法，给定相同的种子会产生相同的序列。
