@@ -1,0 +1,547 @@
+/**
+ * demo-landing.css — 详情页「首屏可玩」样板层（当前只被 3 个高流量样板页引入）。
+ *
+ * 目标：
+ * 1. 把标题 / 一句话说明压到一行两行，不再用大 hero + 侧边故事卡挤占首屏；
+ * 2. 与首页抽卡版（home.css）统一：深墨紫黑底、金箔描边、衬线标题、卡片圆角；
+ * 3. 只做壳层与间距调整，demo 自己的交互 DOM / 逻辑不改（页面特定排序在各页 HTML 里）。
+ *
+ * 选择器统一带 body.numfeel-shell.detail-page.nf-landing，确保压过
+ * header.css（运行时动态注入）与各页面自带样式，且不影响未加 nf-landing 的 242 页。
+ */
+
+html:root {
+  background: #07060c;
+}
+
+body.numfeel-shell.detail-page.nf-landing {
+  padding: 14px 18px 40px;
+  color: var(--nf-paper, #f2eadb);
+  font-family: var(--nf-sans, "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif);
+  background:
+    radial-gradient(ellipse 72% 44% at 50% -12%, rgba(74, 42, 112, 0.34), transparent 64%),
+    radial-gradient(ellipse 42% 34% at 88% 16%, rgba(116, 80, 42, 0.11), transparent 72%),
+    radial-gradient(ellipse 50% 42% at 6% 58%, rgba(39, 25, 68, 0.24), transparent 72%),
+    linear-gradient(180deg, #08060e 0%, #0a0712 46%, #07060c 100%);
+}
+
+body.numfeel-shell.detail-page.nf-landing .site-header {
+  margin: 0 0 12px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .site-header-inner {
+  padding: 8px 14px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .site-content > .container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* ── 知乎反链：保留入口，但压成一行，不占首屏 ── */
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-card {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  gap: 9px;
+  border-radius: 12px;
+  border-color: rgba(228, 193, 124, 0.14);
+  background: linear-gradient(150deg, rgba(20, 15, 32, 0.78), rgba(10, 8, 17, 0.72));
+  box-shadow: none;
+}
+
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-icon iconify-icon {
+  font-size: 15px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+body.numfeel-shell.detail-page.nf-landing .zhihu-link-title {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 标题 + 一句话说明：不再用巨型标题和 story 侧卡 ── */
+body.numfeel-shell.detail-page.nf-landing .header {
+  display: block;
+  margin: 2px 0 12px;
+  padding: 0;
+  text-align: left;
+}
+
+body.numfeel-shell.detail-page.nf-landing .header h1 {
+  margin: 0;
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  background-clip: border-box;
+  animation: none;
+  text-shadow: 0 2px 22px rgba(228, 193, 124, 0.14);
+}
+
+body.numfeel-shell.detail-page.nf-landing .header h1 i {
+  margin-right: 0.1em;
+  color: var(--nf-gold, #e4c17c);
+}
+
+body.numfeel-shell.detail-page.nf-landing .header p {
+  margin: 6px 0 0;
+  max-width: 48rem;
+  color: rgba(242, 234, 219, 0.68);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+body.numfeel-shell.detail-page.nf-landing .header-sidekick {
+  display: none !important;
+}
+
+/* ── 与首页抽卡版统一的卡片 / 面板语言 ── */
+body.numfeel-shell.detail-page.nf-landing .panel,
+body.numfeel-shell.detail-page.nf-landing .section,
+body.numfeel-shell.detail-page.nf-landing .card {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(228, 193, 124, 0.16);
+  background:
+    radial-gradient(circle at 92% 0%, rgba(228, 193, 124, 0.06), transparent 38%),
+    linear-gradient(160deg, rgba(22, 16, 34, 0.88), rgba(10, 8, 17, 0.84));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 240, 200, 0.04);
+  color: var(--nf-paper, #f2eadb);
+  backdrop-filter: blur(10px);
+}
+
+body.numfeel-shell.detail-page.nf-landing .panel-title,
+body.numfeel-shell.detail-page.nf-landing .section h2 {
+  margin-bottom: 10px;
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-weight: 600;
+}
+
+body.numfeel-shell.detail-page.nf-landing .panel-title {
+  font-size: 1rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .panel-title i,
+body.numfeel-shell.detail-page.nf-landing .section h2 i {
+  color: var(--nf-gold, #e4c17c);
+}
+
+body.numfeel-shell.detail-page.nf-landing .section h2 {
+  font-size: 1.14rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .card-title {
+  color: rgba(242, 234, 219, 0.68);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+body.numfeel-shell.detail-page.nf-landing .card-title i {
+  color: var(--nf-gold, #e4c17c);
+}
+
+body.numfeel-shell.detail-page.nf-landing .btn-primary {
+  border: 0;
+  color: #1a1220;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f8e4b0, #e4c17c 58%, #b4884c);
+  box-shadow: 0 10px 24px rgba(228, 193, 124, 0.18);
+}
+
+/* ── 样板 1：wealth-button-paradox ── */
+body.numfeel-shell.detail-page.nf-landing .hero {
+  margin: 0 0 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(228, 193, 124, 0.24);
+  background: linear-gradient(150deg, #1a1128, #0b0813);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+body.numfeel-shell.detail-page.nf-landing .hero-img {
+  height: 112px;
+  filter: brightness(0.52) contrast(1.08) saturate(0.9);
+}
+
+body.numfeel-shell.detail-page.nf-landing .hero-overlay {
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(7, 6, 12, 0.08) 0%, rgba(7, 6, 12, 0.88) 100%);
+}
+
+body.numfeel-shell.detail-page.nf-landing .hero-title {
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-size: clamp(1.4rem, 2.6vw, 1.8rem);
+  text-shadow: 0 2px 24px rgba(228, 193, 124, 0.24);
+}
+
+body.numfeel-shell.detail-page.nf-landing .hero-desc {
+  margin-top: 4px;
+  color: rgba(242, 234, 219, 0.72);
+  font-size: 13px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .game-area {
+  align-items: stretch;
+  padding: 0;
+}
+
+body.numfeel-shell.detail-page.nf-landing .hud {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .hud-cell {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border-color: rgba(228, 193, 124, 0.08);
+  background: rgba(7, 6, 12, 0.46);
+}
+
+body.numfeel-shell.detail-page.nf-landing .hud-label {
+  margin-bottom: 3px;
+  font-size: 0.65rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .hud-value {
+  font-size: 1.12rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .controls-bar {
+  justify-content: flex-start;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .controls-bar select {
+  padding: 5px 8px;
+  border-color: rgba(228, 193, 124, 0.18);
+  background: rgba(7, 6, 12, 0.6);
+  color: #f2eadb;
+  font-size: 0.8rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .sim-btn.sm {
+  padding: 5px 10px;
+  border-color: rgba(228, 193, 124, 0.18);
+  background: rgba(228, 193, 124, 0.05);
+  font-size: 0.75rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .btn-container {
+  align-self: center;
+  margin: 4px 0 12px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .press-btn {
+  width: 144px;
+  height: 144px;
+  font-size: 1.02rem;
+  box-shadow:
+    0 0 40px rgba(228, 193, 124, 0.28),
+    0 8px 26px rgba(0, 0, 0, 0.55),
+    inset 0 -6px 20px rgba(0, 0, 0, 0.3),
+    inset 0 6px 15px rgba(255, 220, 190, 0.16);
+}
+
+body.numfeel-shell.detail-page.nf-landing .press-btn:hover {
+  box-shadow:
+    0 0 58px rgba(228, 193, 124, 0.4),
+    0 12px 34px rgba(0, 0, 0, 0.5),
+    inset 0 -6px 20px rgba(0, 0, 0, 0.3),
+    inset 0 6px 15px rgba(255, 220, 190, 0.2);
+}
+
+body.numfeel-shell.detail-page.nf-landing .btn-ring {
+  inset: -10px;
+  border-color: rgba(228, 193, 124, 0.34);
+}
+
+body.numfeel-shell.detail-page.nf-landing .btn-ring:nth-child(2) {
+  inset: -18px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .game-area .rng-switch-bar {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .skin-picker {
+  margin: 0 0 2px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .skin-picker-label {
+  margin-bottom: 8px;
+}
+
+/* ── 样板 2：dithering ── */
+body.numfeel-shell.detail-page.nf-landing .controls {
+  margin-top: 0;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .control-group {
+  padding: 10px 12px;
+  border: 1px solid rgba(228, 193, 124, 0.1);
+  border-radius: 12px;
+  background: rgba(7, 6, 12, 0.38);
+}
+
+body.numfeel-shell.detail-page.nf-landing .control-group h3 {
+  margin-bottom: 8px;
+  color: var(--nf-gold, #e4c17c);
+  font-size: 0.78rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .algo-btn {
+  padding: 5px 9px;
+  border-color: rgba(228, 193, 124, 0.16);
+  border-radius: 999px;
+  background: rgba(228, 193, 124, 0.04);
+  color: rgba(242, 234, 219, 0.82);
+  font-size: 0.76rem;
+}
+
+body.numfeel-shell.detail-page.nf-landing .algo-btn:hover {
+  border-color: rgba(228, 193, 124, 0.4);
+  background: rgba(228, 193, 124, 0.1);
+  color: var(--nf-gold-bright, #f8e4b0);
+}
+
+body.numfeel-shell.detail-page.nf-landing .algo-btn.active {
+  border-color: rgba(228, 193, 124, 0.55);
+  background: rgba(228, 193, 124, 0.16);
+  color: var(--nf-gold-bright, #f8e4b0);
+}
+
+body.numfeel-shell.detail-page.nf-landing .upload-area {
+  padding: 22px 14px;
+  border-color: rgba(228, 193, 124, 0.22);
+  border-radius: 14px;
+  background: rgba(228, 193, 124, 0.025);
+}
+
+body.numfeel-shell.detail-page.nf-landing .upload-area:hover {
+  border-color: rgba(228, 193, 124, 0.5);
+  background: rgba(228, 193, 124, 0.06);
+}
+
+body.numfeel-shell.detail-page.nf-landing .canvas-pair {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .canvas-box {
+  border-color: rgba(228, 193, 124, 0.14);
+  background: #0b0813;
+  border-radius: 12px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .stats-row {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-color: rgba(228, 193, 124, 0.08);
+  background: rgba(7, 6, 12, 0.38);
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-takeaway p {
+  margin: 0;
+  color: rgba(242, 234, 219, 0.78);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ── 样板 3：browser-fingerprint ── */
+body.numfeel-shell.detail-page.nf-landing .nf-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(228, 193, 124, 0.1), transparent 40%),
+    linear-gradient(160deg, rgba(22, 16, 34, 0.92), rgba(10, 8, 17, 0.88));
+}
+
+/* 未授权前不把「继续探索」和页底广告顶到首屏 */
+body.numfeel-shell.detail-page.nf-landing.nf-consent-pending .related-footer,
+body.numfeel-shell.detail-page.nf-landing.nf-consent-pending .nf-promo-inline {
+  display: none !important;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent .card-title {
+  margin-bottom: 0;
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent p {
+  margin: 0;
+  color: rgba(242, 234, 219, 0.72);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent-details {
+  color: rgba(242, 234, 219, 0.58);
+  font-size: 12.5px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent-details summary {
+  cursor: pointer;
+  color: var(--nf-gold, #e4c17c);
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent-details ul {
+  margin: 8px 0 0 1.1rem;
+  line-height: 1.8;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent .btn-primary {
+  padding: 10px 20px;
+  border-radius: 999px;
+}
+
+body.numfeel-shell.detail-page.nf-landing .nf-consent .btn-danger {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 234, 219, 0.18);
+  background: transparent;
+  color: rgba(242, 234, 219, 0.62);
+}
+
+/* ── 移动端：390px 宽度下优先保住可玩区 ── */
+@media (max-width: 840px) {
+  body.numfeel-shell.detail-page.nf-landing .site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo external"
+      "nav nav";
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .site-header-inner > .logo {
+    grid-area: logo;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .site-header nav {
+    grid-area: nav;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .site-header .external-links {
+    grid-area: external;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 720px) {
+  body.numfeel-shell.detail-page.nf-landing {
+    padding: 10px 12px 32px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .site-header {
+    margin-bottom: 10px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .header h1 {
+    font-size: 1.42rem;
+    line-height: 1.28;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .header p {
+    font-size: 12.8px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .panel,
+  body.numfeel-shell.detail-page.nf-landing .section,
+  body.numfeel-shell.detail-page.nf-landing .card {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 18px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .hero-img {
+    height: 92px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .hero-overlay {
+    padding: 12px 14px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .hero-title {
+    font-size: 1.34rem;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .hud-cell {
+    padding: 6px 8px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .hud-value {
+    font-size: 1rem;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .press-btn {
+    width: 124px;
+    height: 124px;
+    font-size: 0.96rem;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .btn-container {
+    margin: 4px 0 10px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .controls {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .control-group {
+    padding: 8px 10px;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .algo-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
+  body.numfeel-shell.detail-page.nf-landing .nf-consent {
+    padding: 14px;
+  }
+}

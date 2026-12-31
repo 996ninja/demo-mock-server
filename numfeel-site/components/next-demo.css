@@ -1,0 +1,206 @@
+/**
+ * next-demo.css — 详情页结论区「下一步玩什么」推荐位。
+ * 视觉与首页抽卡版（home.css）同源：深墨紫黑底、金箔描边、衬线标题、封面卡。
+ * 仅在引入本文件的样板页生效（样式选择器也带 body.numfeel-shell.nf-landing 作用域）。
+ */
+
+body.numfeel-shell.nf-landing .nf-next-demo {
+  position: relative;
+  z-index: 1;
+  margin: 26px 0 10px;
+  padding: 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(228, 193, 124, 0.22);
+  background:
+    radial-gradient(circle at 88% 6%, rgba(228, 193, 124, 0.12), transparent 38%),
+    radial-gradient(circle at 6% 92%, rgba(74, 42, 112, 0.28), transparent 42%),
+    linear-gradient(165deg, rgba(20, 14, 32, 0.94), rgba(9, 7, 15, 0.94));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 240, 200, 0.05);
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(228, 193, 124, 0.72);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo-kicker .ti {
+  font-size: 15px;
+  color: var(--nf-gold-bright, #f8e4b0);
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo h2 {
+  margin: 0;
+  color: #f4ead7;
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo-sub {
+  margin: 0;
+  color: rgba(242, 234, 219, 0.55);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+body.numfeel-shell.nf-landing .nf-next-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(228, 193, 124, 0.18);
+  background:
+    radial-gradient(circle at 92% 0%, rgba(228, 193, 124, 0.08), transparent 42%),
+    linear-gradient(165deg, rgba(24, 18, 38, 0.96), rgba(10, 8, 17, 0.96));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 240, 200, 0.04);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s, box-shadow 0.28s;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card:hover {
+  transform: translate3d(0, -4px, 0);
+  border-color: rgba(228, 193, 124, 0.5);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(228, 193, 124, 0.14);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(228, 193, 124, 0.16), transparent 52%),
+    linear-gradient(150deg, #171125, #0b0813);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card:hover .nf-next-card-media img {
+  transform: scale(1.04);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-fallback-icon {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  color: rgba(228, 193, 124, 0.65);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-media.is-fallback img {
+  display: none;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-media.is-fallback .nf-next-card-fallback-icon {
+  display: block;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 193, 124, 0.24);
+  background: rgba(7, 6, 12, 0.78);
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 7px;
+  padding: 13px 15px 15px;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-title {
+  color: #f4ead7;
+  font-family: var(--nf-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-hook {
+  flex: 1;
+  color: rgba(242, 234, 219, 0.68);
+  font-size: 12.8px;
+  line-height: 1.65;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--nf-gold-bright, #f8e4b0);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body.numfeel-shell.nf-landing .nf-next-card-cta .ti {
+  font-size: 14px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card:hover .nf-next-card-cta .ti {
+  transform: translateX(3px);
+}
+
+body.numfeel-shell.nf-landing .nf-next-card:focus-visible {
+  outline: 2px solid var(--nf-gold-bright, #f8e4b0);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  body.numfeel-shell.nf-landing .nf-next-demo {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  body.numfeel-shell.nf-landing .nf-next-demo-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  body.numfeel-shell.nf-landing .nf-next-card-media {
+    aspect-ratio: 16 / 8;
+  }
+}
