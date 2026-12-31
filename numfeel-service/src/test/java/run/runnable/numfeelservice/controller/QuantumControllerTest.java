@@ -61,7 +61,7 @@ class QuantumControllerTest {
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data.length()").isEqualTo(10)
                 .jsonPath("$.source").isEqualTo("quantum")
-                .jsonPath("$.provider").isEqualTo("ANU QRNG");
+                .jsonPath("$.provider").isEqualTo("LfD QRNG (cfapi.996.ninja)");
     }
 
     @Test

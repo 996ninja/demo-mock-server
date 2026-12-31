@@ -26,7 +26,7 @@ import java.util.Set;
 
 /**
  * 量子随机数代理。
- * GET /quantum/numbers   — 调用上游量子随机数接口（失败降级为伪随机）
+ * GET /quantum/numbers   — 调用 cfapi.996.ninja 的 LfD 量子随机数接口（失败降级为伪随机）
  * GET /quantum/available — 查询上游可用量
  */
 @RestController
@@ -37,7 +37,7 @@ public class QuantumController {
 
     private final WebClient webClient;
 
-    public QuantumController(@Qualifier("ninjaApiWebClient") WebClient webClient) {
+    public QuantumController(@Qualifier("quantumWebClient") WebClient webClient) {
         this.webClient = webClient;
     }
 
@@ -85,7 +85,7 @@ public class QuantumController {
                             result.add(numbers.get(i).asInt());
                         }
                     }
-                    return success(result, "quantum", "ANU QRNG");
+                    return success(result, "quantum", "LfD QRNG (cfapi.996.ninja)");
                 })
                 .onErrorResume(err -> {
                     log.error("Quantum API error: {}", err.getMessage());

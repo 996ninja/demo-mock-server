@@ -14,13 +14,21 @@ import java.time.Duration;
 /**
  * 反应式 WebClient 配置。
  * <p>
- * 旧版 Vert.x 用 {@code setTrustAll(true)} 访问 {@code api.996.ninja}，这里保持等价行为
- * （用于上游 API 的代理调用）。
+ * 旧版 Vert.x 用 {@code setTrustAll(true)} 访问上游 API，这里保持等价行为。
+ * 量子随机数与统计代理使用相互独立的 base-url：
+ * <ul>
+ *   <li>{@code quantumWebClient}：默认 {@code https://cfapi.996.ninja}，公开接口，无 token；</li>
+ *   <li>{@code ninjaApiWebClient}：默认旧统计域名 {@code https://api.996.ninja}，
+ *       旧域名当前不可用，{@code /counter/*} 接口尚未迁移，保留独立配置与 token。</li>
+ * </ul>
  */
 @Configuration
 public class WebClientConfig {
 
-    @Value("${ninja.api.base-url:https://cfapi.996.ninja}")
+    @Value("${quantum.base-url:https://cfapi.996.ninja}")
+    private String quantumBaseUrl;
+
+    @Value("${ninja.api.base-url:https://api.996.ninja}")
     private String ninjaApiBaseUrl;
 
     @Value("${umami.base-url:https://umami.runnable.run}")
@@ -29,7 +37,16 @@ public class WebClientConfig {
     @Value("${randomorg.base-url:https://www.random.org}")
     private String randomOrgBaseUrl;
 
-    /** 访问 cfapi.996.ninja 的客户端（信任全部证书，带超时）。 */
+    /** 访问 cfapi.996.ninja 的量子随机数客户端（公开无 token；信任全部证书，带超时）。 */
+    @Bean
+    public WebClient quantumWebClient() {
+        return buildTrustAllClient().baseUrl(quantumBaseUrl).build();
+    }
+
+    /**
+     * 访问旧统计 API api.996.ninja 的客户端（信任全部证书，带超时）。
+     * 旧域名当前不可用，counter 接口待迁移，仅保留给统计代理继续携带 X-Api-Token 使用。
+     */
     @Bean
     public WebClient ninjaApiWebClient() {
         return buildTrustAllClient().baseUrl(ninjaApiBaseUrl).build();

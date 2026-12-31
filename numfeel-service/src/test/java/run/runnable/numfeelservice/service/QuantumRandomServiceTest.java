@@ -56,14 +56,21 @@ class QuantumRandomServiceTest {
         return node;
     }
 
+    private ArrayNode sequentialArray(int size) {
+        ArrayNode node = MAPPER.createArrayNode();
+        for (int i = 0; i < size; i++) node.add(i % 256);
+        return node;
+    }
+
     @Test
     void bytes_quantum_returns_bytes_and_source() {
-        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(arrayNode(10, 20, 30)));
+        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(sequentialArray(1024)));
         StepVerifier.create(service.bytes(3, "quantum"))
                 .assertNext(e -> {
                     assertEquals("quantum", e.source());
                     assertFalse(e.degraded());
                     assertEquals(3, e.bytes().size());
+                    assertEquals("LfD QRNG (cfapi.996.ninja)", e.provider());
                 })
                 .verifyComplete();
     }
@@ -204,15 +211,64 @@ class QuantumRandomServiceTest {
 
     @Test
     void fetchQuantum_does_not_require_token_and_sends_no_auth_header() {
-        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(arrayNode(1, 2, 3, 4)));
+        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(sequentialArray(1024)));
         StepVerifier.create(service.bytes(4, "quantum"))
                 .assertNext(e -> {
                     assertEquals("quantum", e.source());
                     assertFalse(e.degraded());
                     assertEquals(4, e.bytes().size());
+                    assertEquals("LfD QRNG (cfapi.996.ninja)", e.provider());
                 })
                 .verifyComplete();
         verify(headersSpec, never()).header(anyString(), anyString());
+    }
+
+    @Test
+    void bytes_over_2000_fetches_quantum_in_batches() {
+        when(responseSpec.bodyToMono(ArrayNode.class))
+                .thenReturn(Mono.just(sequentialArray(2000)))
+                .thenReturn(Mono.just(sequentialArray(1000)));
+
+        StepVerifier.create(service.bytes(3000, "quantum"))
+                .assertNext(e -> {
+                    assertEquals("quantum", e.source());
+                    assertFalse(e.degraded(), "分批补齐后不应标记降级");
+                    assertEquals(3000, e.bytes().size());
+                    assertEquals("LfD QRNG (cfapi.996.ninja)", e.provider());
+                })
+                .verifyComplete();
+        verify(uriSpec, times(2)).uri(any(java.util.function.Function.class));
+    }
+
+    @Test
+    void bytes_over_2000_batch_failure_degrades_through_chain() {
+        when(responseSpec.bodyToMono(ArrayNode.class))
+                .thenReturn(Mono.just(sequentialArray(2000)))
+                .thenReturn(Mono.error(new RuntimeException("second batch down")));
+        when(responseSpec.bodyToMono(String.class))
+                .thenReturn(Mono.error(new RuntimeException("random.org down")));
+
+        StepVerifier.create(service.bytes(3000, "quantum"))
+                .assertNext(e -> {
+                    assertEquals("secure", e.source());
+                    assertTrue(e.degraded());
+                    assertEquals(3000, e.bytes().size());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void bytes_quantum_short_response_triggers_fallback_instead_of_silent_shortfall() {
+        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(sequentialArray(10)));
+        when(responseSpec.bodyToMono(String.class)).thenReturn(Mono.error(new RuntimeException("random.org down")));
+
+        StepVerifier.create(service.bytes(100, "quantum"))
+                .assertNext(e -> {
+                    assertEquals("secure", e.source());
+                    assertTrue(e.degraded());
+                    assertEquals(100, e.bytes().size());
+                })
+                .verifyComplete();
     }
 
     @Test

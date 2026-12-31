@@ -38,7 +38,7 @@ class RandomControllerTest {
     void bytes_valid_returns_200_with_source() {
         when(service.bytes(anyInt(), nullable(String.class)))
                 .thenReturn(Mono.just(new Entropy(List.of(1, 2, 3), "quantum",
-                        "ANU QRNG", false, "quantum")));
+                        "LfD QRNG (cfapi.996.ninja)", false, "quantum")));
 
         client.get().uri("/random/bytes?count=3&source=quantum")
                 .exchange()
@@ -47,7 +47,7 @@ class RandomControllerTest {
                 .jsonPath("$.status").isEqualTo(200)
                 .jsonPath("$.data.bytes.length()").isEqualTo(3)
                 .jsonPath("$.data.source").isEqualTo("quantum")
-                .jsonPath("$.data.provider").isEqualTo("ANU QRNG")
+                .jsonPath("$.data.provider").isEqualTo("LfD QRNG (cfapi.996.ninja)")
                 .jsonPath("$.data.degraded").isEqualTo(false)
                 .jsonPath("$.data.requestedSource").isEqualTo("quantum");
     }
@@ -77,7 +77,7 @@ class RandomControllerTest {
     @Test
     void lottery_ssq_returns_200_with_red_blue() {
         when(service.drawLottery(anyString(), nullable(String.class))).thenReturn(Mono.just(
-                new LotteryDraw("ssq", List.of(1, 7, 13, 20, 25, 33), 9, null, null, "quantum", "ANU QRNG", false)));
+                new LotteryDraw("ssq", List.of(1, 7, 13, 20, 25, 33), 9, null, null, "quantum", "LfD QRNG (cfapi.996.ninja)", false)));
 
         client.get().uri("/random/lottery?type=ssq")
                 .exchange()
@@ -117,7 +117,7 @@ class RandomControllerTest {
     @Test
     void digits_fixed_length_returns_value() {
         when(service.drawDigits(anyInt(), anyInt(), anyInt(), anyInt(), nullable(String.class)))
-                .thenReturn(Mono.just(new DigitsDraw(null, "547281", "quantum", "ANU QRNG", false)));
+                .thenReturn(Mono.just(new DigitsDraw(null, "547281", "quantum", "LfD QRNG (cfapi.996.ninja)", false)));
 
         client.get().uri("/random/digits?length=6")
                 .exchange()

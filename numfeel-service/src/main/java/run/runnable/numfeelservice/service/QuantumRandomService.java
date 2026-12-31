@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.node.ArrayNode;
 
@@ -23,7 +24,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 真随机熵源服务：熵源链 + 字节池缓存 + 无偏抽取。
  * <p>
  * 熵源链（按可预测性递增）：
- * 1. {@code quantum}——量子随机数 API（{@link #ninjaApiWebClient}）。
+ * 1. {@code quantum}——LfD 量子随机数池 API（cfapi.996.ninja，{@link #quantumWebClient}，公开无 token）。
  * 2. {@code atmospheric}——大气噪声，random.org 公开整数接口（{@link #randomOrgWebClient}）。
  * 3. {@code secure}——本地 {@link SecureRandom}（CSPRNG，诚实标注非真随机）。
  * <p>
@@ -41,8 +42,9 @@ public class QuantumRandomService {
     private static final int MIN_BATCH = 1024;
     private static final int MAX_BYTES = 8192;
     private static final int POOL_CAP = 8192;
+    private static final int QUANTUM_BATCH_LIMIT = 2000;
 
-    private final WebClient ninjaApiWebClient;
+    private final WebClient quantumWebClient;
     private final WebClient randomOrgWebClient;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -61,12 +63,12 @@ public class QuantumRandomService {
     /**
      * 构造服务。
      *
-     * @param ninjaApiWebClient 访问 cfapi.996.ninja 的 WebClient（量子源）
+     * @param quantumWebClient 访问 cfapi.996.ninja 的 WebClient（量子源，公开无 token）
      * @param randomOrgWebClient random.org 的 WebClient（大气噪声源）
      */
-    public QuantumRandomService(@Qualifier("ninjaApiWebClient") WebClient ninjaApiWebClient,
+    public QuantumRandomService(@Qualifier("quantumWebClient") WebClient quantumWebClient,
                                 @Qualifier("randomOrgWebClient") WebClient randomOrgWebClient) {
-        this.ninjaApiWebClient = ninjaApiWebClient;
+        this.quantumWebClient = quantumWebClient;
         this.randomOrgWebClient = randomOrgWebClient;
     }
 
@@ -182,11 +184,37 @@ public class QuantumRandomService {
                 });
     }
 
+    /**
+     * 分批向量子随机数接口取数，补足所需数量（上游单次 count 上限 2000）。
+     * 任一批失败会向上抛出，由既有降级链接管；返回数量不足视为失败，避免静默少给还标未降级。
+     */
     private Mono<List<Integer>> fetchQuantum(int count) {
-        int safe = Math.max(1, Math.min(count, 2000));
-        return ninjaApiWebClient.get()
+        int total = Math.max(1, Math.min(count, MAX_BYTES));
+        int batchCount = (total + QUANTUM_BATCH_LIMIT - 1) / QUANTUM_BATCH_LIMIT;
+        return Flux.range(0, batchCount)
+                .concatMap(i -> {
+                    int remaining = total - i * QUANTUM_BATCH_LIMIT;
+                    int batchSize = Math.min(QUANTUM_BATCH_LIMIT, remaining);
+                    return fetchQuantumBatch(batchSize);
+                })
+                .collectList()
+                .flatMap(batches -> {
+                    List<Integer> all = new ArrayList<>(total);
+                    for (List<Integer> batch : batches) {
+                        all.addAll(batch);
+                    }
+                    if (all.size() < total) {
+                        return Mono.error(new IllegalStateException(
+                                "量子源返回数量不足：期望 " + total + "，实际 " + all.size()));
+                    }
+                    return Mono.just(all);
+                });
+    }
+
+    private Mono<List<Integer>> fetchQuantumBatch(int count) {
+        return quantumWebClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/random/numbers")
-                        .queryParam("count", safe)
+                        .queryParam("count", count)
                         .queryParam("min", 0)
                         .queryParam("max", 255)
                         .build())
@@ -253,7 +281,7 @@ public class QuantumRandomService {
 
     private String providerOf(String source) {
         return switch (source) {
-            case SOURCE_QUANTUM -> "ANU QRNG（测量真空量子涨落）";
+            case SOURCE_QUANTUM -> "LfD QRNG (cfapi.996.ninja)";
             case SOURCE_ATMOSPHERIC -> "random.org（大气噪声）";
             case SOURCE_SECURE -> "本地 SecureRandom（CSPRNG，非真随机）";
             default -> "";
