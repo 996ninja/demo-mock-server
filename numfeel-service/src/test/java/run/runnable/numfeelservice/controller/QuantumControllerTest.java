@@ -39,10 +39,9 @@ class QuantumControllerTest {
         when(mockWebClient.get()).thenReturn(mockUriSpec);
         when(mockUriSpec.uri(anyString())).thenReturn(mockHeadersSpec);
         when(mockUriSpec.uri(any(java.util.function.Function.class))).thenReturn(mockHeadersSpec);
-        when(mockHeadersSpec.header(anyString(), anyString())).thenReturn(mockHeadersSpec);
         when(mockHeadersSpec.retrieve()).thenReturn(mockResponseSpec);
 
-        client = WebTestClient.bindToController(new QuantumController(mockWebClient, "fake-token"))
+        client = WebTestClient.bindToController(new QuantumController(mockWebClient))
                 .controllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -124,7 +123,6 @@ class QuantumControllerTest {
 
         when(mockWebClient.get()).thenReturn(mockAvailUriSpec);
         when(mockAvailUriSpec.uri("/random/available")).thenReturn(mockAvailHeadersSpec);
-        when(mockAvailHeadersSpec.header(anyString(), anyString())).thenReturn(mockAvailHeadersSpec);
 
         var mockAvailResp = mock(org.springframework.web.reactive.function.client.ClientResponse.class);
         when(mockAvailResp.bodyToMono(tools.jackson.databind.JsonNode.class))

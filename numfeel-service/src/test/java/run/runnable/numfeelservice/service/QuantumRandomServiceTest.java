@@ -45,10 +45,9 @@ class QuantumRandomServiceTest {
         when(ninjaWebClient.get()).thenReturn(uriSpec);
         when(randomOrgWebClient.get()).thenReturn(uriSpec);
         when(uriSpec.uri(any(java.util.function.Function.class))).thenReturn(headersSpec);
-        when(headersSpec.header(anyString(), anyString())).thenReturn(headersSpec);
         when(headersSpec.retrieve()).thenReturn(responseSpec);
 
-        service = new QuantumRandomService(ninjaWebClient, randomOrgWebClient, "fake-token");
+        service = new QuantumRandomService(ninjaWebClient, randomOrgWebClient);
     }
 
     private ArrayNode arrayNode(int... vals) {
@@ -204,18 +203,16 @@ class QuantumRandomServiceTest {
     }
 
     @Test
-    void drawLottery_uses_secure_when_no_token() {
-        service = new QuantumRandomService(ninjaWebClient, randomOrgWebClient, "");
-        // 即使全链失败，最终落到 secure 也能出号
-        when(responseSpec.bodyToMono(String.class)).thenReturn(Mono.error(new RuntimeException("down")));
-        StepVerifier.create(service.drawLottery("ssq", null))
-                .assertNext(d -> {
-                    assertEquals("secure", d.source());
-                    assertTrue(d.degraded());
-                    assertEquals(6, d.red().size());
-                    assertNotNull(d.blue());
+    void fetchQuantum_does_not_require_token_and_sends_no_auth_header() {
+        when(responseSpec.bodyToMono(ArrayNode.class)).thenReturn(Mono.just(arrayNode(1, 2, 3, 4)));
+        StepVerifier.create(service.bytes(4, "quantum"))
+                .assertNext(e -> {
+                    assertEquals("quantum", e.source());
+                    assertFalse(e.degraded());
+                    assertEquals(4, e.bytes().size());
                 })
                 .verifyComplete();
+        verify(headersSpec, never()).header(anyString(), anyString());
     }
 
     @Test

@@ -5,7 +5,6 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -24,7 +23,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 真随机熵源服务：熵源链 + 字节池缓存 + 无偏抽取。
  * <p>
  * 熵源链（按可预测性递增）：
- * 1. {@code quantum}——真空量子涨落 ANU QRNG（{@link #ninjaApiWebClient}）。
+ * 1. {@code quantum}——量子随机数 API（{@link #ninjaApiWebClient}）。
  * 2. {@code atmospheric}——大气噪声，random.org 公开整数接口（{@link #randomOrgWebClient}）。
  * 3. {@code secure}——本地 {@link SecureRandom}（CSPRNG，诚实标注非真随机）。
  * <p>
@@ -45,7 +44,6 @@ public class QuantumRandomService {
 
     private final WebClient ninjaApiWebClient;
     private final WebClient randomOrgWebClient;
-    private final String ninjaApiToken;
     private final SecureRandom secureRandom = new SecureRandom();
 
     /** 字节池：按 source 维护一段已取到的随机字节，避免每次请求都打上游。 */
@@ -63,19 +61,13 @@ public class QuantumRandomService {
     /**
      * 构造服务。
      *
-     * @param ninjaApiWebClient 代理 api.996.ninja 的 WebClient（量子源）
+     * @param ninjaApiWebClient 访问 cfapi.996.ninja 的 WebClient（量子源）
      * @param randomOrgWebClient random.org 的 WebClient（大气噪声源）
-     * @param ninjaApiToken api.996.ninja 鉴权 token（环境变量注入）
      */
     public QuantumRandomService(@Qualifier("ninjaApiWebClient") WebClient ninjaApiWebClient,
-                                @Qualifier("randomOrgWebClient") WebClient randomOrgWebClient,
-                                @Value("${ninja.api.token:}") String ninjaApiToken) {
+                                @Qualifier("randomOrgWebClient") WebClient randomOrgWebClient) {
         this.ninjaApiWebClient = ninjaApiWebClient;
         this.randomOrgWebClient = randomOrgWebClient;
-        this.ninjaApiToken = ninjaApiToken;
-        if (ninjaApiToken == null || ninjaApiToken.isBlank()) {
-            log.warn("NINJA_API_TOKEN (ninja.api.token) 未配置，量子源将走不通，会自动降级");
-        }
     }
 
     /** 一段取自某熵源的真随机字节，附带来源与诚实降级标注。 */
@@ -192,16 +184,12 @@ public class QuantumRandomService {
 
     private Mono<List<Integer>> fetchQuantum(int count) {
         int safe = Math.max(1, Math.min(count, 2000));
-        if (ninjaApiToken == null || ninjaApiToken.isBlank()) {
-            return Mono.error(new IllegalStateException("量子源未配置 token"));
-        }
         return ninjaApiWebClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/random/numbers")
                         .queryParam("count", safe)
                         .queryParam("min", 0)
                         .queryParam("max", 255)
                         .build())
-                .header("X-Api-Token", ninjaApiToken)
                 .retrieve()
                 .bodyToMono(ArrayNode.class)
                 .map(arr -> {

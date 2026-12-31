@@ -15,12 +15,12 @@ import java.time.Duration;
  * 反应式 WebClient 配置。
  * <p>
  * 旧版 Vert.x 用 {@code setTrustAll(true)} 访问 {@code api.996.ninja}，这里保持等价行为
- * （仅用于对上游统计接口的代理调用）。
+ * （用于上游 API 的代理调用）。
  */
 @Configuration
 public class WebClientConfig {
 
-    @Value("${ninja.api.base-url:https://api.996.ninja}")
+    @Value("${ninja.api.base-url:https://cfapi.996.ninja}")
     private String ninjaApiBaseUrl;
 
     @Value("${umami.base-url:https://umami.runnable.run}")
@@ -29,7 +29,7 @@ public class WebClientConfig {
     @Value("${randomorg.base-url:https://www.random.org}")
     private String randomOrgBaseUrl;
 
-    /** 访问 api.996.ninja 的客户端（信任全部证书，带超时）。 */
+    /** 访问 cfapi.996.ninja 的客户端（信任全部证书，带超时）。 */
     @Bean
     public WebClient ninjaApiWebClient() {
         return buildTrustAllClient().baseUrl(ninjaApiBaseUrl).build();

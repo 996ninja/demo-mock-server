@@ -8,7 +8,6 @@ import run.runnable.numfeelservice.web.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +26,7 @@ import java.util.Set;
 
 /**
  * 量子随机数代理。
- * GET /quantum/numbers   — 调用 ANU QRNG（失败降级为伪随机）
+ * GET /quantum/numbers   — 调用上游量子随机数接口（失败降级为伪随机）
  * GET /quantum/available — 查询上游可用量
  */
 @RestController
@@ -37,15 +36,9 @@ public class QuantumController {
     private static final Logger log = LoggerFactory.getLogger(QuantumController.class);
 
     private final WebClient webClient;
-    private final String apiToken;
 
-    public QuantumController(@Qualifier("ninjaApiWebClient") WebClient webClient,
-                             @Value("${ninja.api.token:}") String apiToken) {
+    public QuantumController(@Qualifier("ninjaApiWebClient") WebClient webClient) {
         this.webClient = webClient;
-        this.apiToken = apiToken;
-        if (apiToken == null || apiToken.isEmpty()) {
-            log.warn("NINJA_API_TOKEN (ninja.api.token) not set");
-        }
     }
 
     @GetMapping(value = "/numbers", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -72,7 +65,6 @@ public class QuantumController {
                         .queryParam("count", requestCount)
                         .queryParam("min", minVal)
                         .queryParam("max", maxVal).build())
-                .header("X-Api-Token", apiToken)
                 .retrieve()
                 .bodyToMono(ArrayNode.class)
                 .map(numbers -> {
@@ -105,7 +97,6 @@ public class QuantumController {
     public Mono<ResponseEntity<JsonNode>> available() {
         return webClient.get()
                 .uri("/random/available")
-                .header("X-Api-Token", apiToken)
                 .exchangeToMono(response ->
                         response.bodyToMono(JsonNode.class)
                                 .map(ApiResponse::raw)
