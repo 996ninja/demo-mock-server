@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <meta name="description" content="把 Java 循环换成 C++ 会快还是慢？后端真的挂着一段 C++ 共享库：Java JIT、单次过境、攒批过境三条车道在你访问的服务器上跑真基准，数字当场测出来。">
+  <link rel="canonical" href="https://numfeel.996.ninja/pages/jni-boundary-lab/">
   <title>跨界收费站：C++ 真的比 Java 快吗？后端实测 | 数字直觉</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="../../components/header.js" defer></script>
@@ -148,7 +149,7 @@ void nb_noop() {                    // 纯过路费：什么都不干，专量�
 
     <footer class="page-footer">
       <p>实测环境：Spring Boot 4 / Java 25 FFM（JEP 454）调用 gcc -O2 编译的 C++20 共享库 · 每车道 5 轮取中位数</p>
-      <p><a href="../../index.html">← 回到数字直觉首页</a>，那里还有 230 多个可以亲手验证的演示。</p>
+      <p><a href="/">← 回到数字直觉首页</a>，那里还有 230 多个可以亲手验证的演示。</p>
     </footer>
 
   </div>

@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <meta name="description" content="「有分布式了，单体性能就不重要了」是真的吗？这个页面跑一条真实的跨进程链路：一个 Spring Boot 服务经 HTTP 串行调用一个 Python 服务，逐跳计时，再和同一个 JVM 里一次普通方法调用比。六个数级差距，自己跑一遍看。">
+  <link rel="canonical" href="https://numfeel.996.ninja/pages/rpc-chain/">
   <title>RPC 链路计时器：分布式了，单体性能就不重要了吗 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="style.css">
@@ -131,13 +132,13 @@
       <p>把上面的「每跳注入」拉到 80 ms 再跑一次，你看到的就是一个慢下游怎么吃掉整条链路的预算。真实系统里那一跳可能是一条没走索引的查询、一次 GC 停顿，或者一个没配连接池的调用。熔断、限流、降级这一整套，很大一部分都是在给单机性能不足擦屁股。</p>
       <p class="micro-note">反过来看做得最好的那批系统：Kafka、Redis、ClickHouse、Netty，全是先有单机性能怪物，才谈得上分布式。共识、选主、副本同步这些协调动作的成本是固定的，节点越慢，协调开销占总时间的比重越高，横向扩展的收益递减得越快。</p>
       <div class="sibling-links">
-        <a class="sibling-link" href="../cascade-failure/">
+        <a class="sibling-link" href="/pages/cascade-failure/">
           <i class="ti ti-zap-off"></i> 越修越崩：级联故障模拟器（一个慢节点怎么拖垮全网）
         </a>
-        <a class="sibling-link" href="../crud-race/">
+        <a class="sibling-link" href="/pages/crud-race/">
           <i class="ti ti-trophy"></i> 增删改查引擎大赛（单机性能差在哪，跑个分就知道）
         </a>
-        <a class="sibling-link" href="../../index.html">
+        <a class="sibling-link" href="/">
           <i class="ti ti-home"></i> 回首页看更多演示
         </a>
       </div>

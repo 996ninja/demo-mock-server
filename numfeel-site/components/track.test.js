@@ -46,6 +46,12 @@ console.log('\n\ud83d\udccd deriveSlug: 单文件形式 /pages/<slug>.html');
   assert(deriveSlug('/pages/benfords-law.html') === 'benfords-law', '另一个单文件形式');
 }
 
+console.log('\n\ud83d\udccd deriveSlug: 规范 clean URL /pages/<slug>');
+{
+  assert(deriveSlug('/pages/braess-paradox') === 'braess-paradox', '无 .html 无尾斜杠的规范 URL');
+  assert(deriveSlug('/pages/benfords-law') === 'benfords-law', '另一个规范 URL');
+}
+
 console.log('\n\ud83d\udccd deriveSlug: 非 demo 路径应返回 null');
 {
   assert(deriveSlug('/index.html') === null, '首页不是 demo 页');

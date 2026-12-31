@@ -74,7 +74,7 @@
     default: '先上手再说'
   };
   var navLinks = [
-    { href: prefix + 'index.html', icon: 'ph:house-line', text: '首页', active: isHome },
+    { href: '/', icon: 'ph:house-line', text: '首页', active: isHome },
     { href: prefix + 'pages/leaderboard/', icon: 'ph:trophy', text: '排行榜', active: pathname.indexOf('/pages/leaderboard') !== -1 },
     { href: 'https://www.runnable.run/about', icon: 'ph:pen-nib', text: '博客', external: true },
     { href: 'https://github.com/MingGH/demo-mock-server', icon: 'ph:github-logo', text: '源码', external: true },
@@ -324,7 +324,7 @@
     }).join('');
     header.innerHTML = '\
       <div class="site-header-inner">\
-        <a href="' + prefix + 'index.html" class="logo">\
+        <a href="/" class="logo">\
           <span class="logo-mark">\
             <iconify-icon icon="ph:sparkle-fill"></iconify-icon>\
           </span>\
@@ -541,7 +541,7 @@
         <h3>' + trimTitle(titleText, 16) + '</h3>\
         <p>' + pickDetailLine(window.location.pathname) + '</p>\
         <div class="rail-links">\
-          <a class="rail-link" href="' + prefix + 'index.html">\
+          <a class="rail-link" href="/">\
             <iconify-icon icon="ph:arrow-left"></iconify-icon>\
             <span>回总览</span>\
           </a>\
@@ -793,7 +793,7 @@
             <div class="related-cards">' +
               picks.map(function(d) {
                 return '\
-                <a class="related-card" href="' + prefix + d.href + '">\
+                <a class="related-card" href="/' + d.href.replace(/^\/+/, '') + '">\
                   <span class="related-card-icon">\
                     <i class="ti ' + d.icon + '"></i>\
                   </span>\

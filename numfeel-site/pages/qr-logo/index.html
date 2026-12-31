@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <meta name="description" content="二维码中间盖个 Logo 还能扫，靠的是 H 级约 30% 的纠错冗余。但那是「码字」不是「面积」，而且功能图形一个都不能碰。逐模块采样 + jsQR 真实解码，量出你那个 Logo 到底花掉多少预算、什么尺寸开始扫不出。">
+  <link rel="canonical" href="https://numfeel.996.ninja/pages/qr-logo/">
   <title>二维码中间的 Logo 花掉多少纠错预算 | 数字直觉</title>
   <script src="../../components/header.js" defer></script>
   <link rel="stylesheet" href="../../components/header.css">
@@ -203,8 +204,8 @@
     实现：<code>qr-core.js</code> 负责功能图形地图、标准走位与码字归并（配 <code>node pages/qr-logo/qr-core.test.js</code> 单测）；
     「相机看到的」那一栏由 <code>jsQR</code> 真实解码，不是模拟。名义容错比例用标准公布的保守值（L 7% / M 15% / Q 25% / H 30%），
     真实容限由分块结构决定、通常更宽，所以偶尔会看到「预算爆表却还能扫」。中间那张示例图来自
-    <a href="../dithering/">抖色演示</a>的样图。想先补纠错码本身，去
-    <a href="../reed-solomon/">里德-所罗门码演示</a>把数据打烂一次。
+    <a href="/pages/dithering/">抖色演示</a>的样图。想先补纠错码本身，去
+    <a href="/pages/reed-solomon/">里德-所罗门码演示</a>把数据打烂一次。
   </p>
 </div>
 

@@ -27,12 +27,15 @@ function nfTrack(name, props, opts) {
   } catch (e) {}
 }
 function registerTrackLeaveHandler() {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   window.addEventListener('pagehide', function () {
     nfTrack('session_end', { reason: 'leave' }, { force: true });
   });
 }
-nfTrack('session_start', {});
-registerTrackLeaveHandler();
+if (typeof window !== 'undefined') {
+  nfTrack('session_start', {});
+  registerTrackLeaveHandler();
+}
 
 /* ══════════════ Phase 切换 ══════════════ */
 function showPhase(id) {
@@ -244,7 +247,9 @@ function loadIntroStats() {
 }
 
 // 页面加载时获取简要统计
-document.addEventListener('DOMContentLoaded', loadIntroStats);
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', loadIntroStats);
+}
 
 /* ══════════════ 工具函数 ══════════════ */
 function shuffleArray(arr) {

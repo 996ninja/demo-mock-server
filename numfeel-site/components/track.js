@@ -43,7 +43,8 @@
 
   /**
    * 从页面路径推导 demo slug。
-   * 支持 `/pages/<slug>/`（含 index.html）与 `/pages/<slug>.html` 两种形式。
+   * 支持目录形式 `/pages/<slug>/`（含 index.html）、单文件形式 `/pages/<slug>.html`
+   * 以及 Cloudflare Pages 的规范 clean URL `/pages/<slug>`。
    * 解析不出来或不满足后端 slug 格式时返回 null（调用方应据此静默禁用自己）。
    *
    * @param {string} pathname location.pathname
@@ -68,11 +69,9 @@
       // 目录形式：/pages/<slug>/ 或 /pages/<slug>/index.html
       slug = rest.slice(0, slashIdx);
     } else {
-      // 单文件形式：/pages/<slug>.html
+      // 单文件形式：/pages/<slug>.html 或规范 clean URL /pages/<slug>
       var match = /^([^/]+)\.html$/.exec(rest);
-      if (match) {
-        slug = match[1];
-      }
+      slug = match ? match[1] : rest;
     }
 
     if (!slug) {

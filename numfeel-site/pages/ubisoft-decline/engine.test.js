@@ -81,7 +81,7 @@ assert(engine.calcDeclinePercent(-10, 5) === 0, '负峰值应返回0');
 console.log('\n--- calcCostMultiple ---');
 
 assertClose(engine.calcCostMultiple(7.5, 0.4), 18.75, 0.1, '碧海黑帆/黑神话 应约18.75倍');
-assertClose(engine.calcCostMultiple(7.5, 4.0), 1.875, 0.01, '碧海黑帆/星鸣特攻 应约1.875倍');
+assertClose(engine.calcCostMultiple(7.5, 4.0), 1.9, 0.01, '碧海黑帆/星鸣特攻 应约1.9倍（保留一位小数）');
 assert(engine.calcCostMultiple(7.5, 0) === 0, '除以0应返回0');
 assertClose(engine.calcCostMultiple(7.5, 7.5), 1.0, 0.01, '相同成本应为1倍');
 

@@ -32,7 +32,36 @@ CATEGORY_EMOJI = {
     'tech':         '💻',
 }
 
-# ── 读取数据 ──────────────────────────────────────────────
+def canonical_href(href):
+    """站内 href 规范形态：去掉 .html，目录页保留尾斜杠。"""
+    value = href.strip()
+    if value.endswith('/index.html'):
+        return value[:-len('index.html')]
+    if value.endswith('.html'):
+        return value[:-5]
+    return value
+
+
+def href_to_file(href):
+    """规范 href -> 相对站点根的实际 HTML 文件路径。"""
+    value = canonical_href(href).strip('/')
+    if not value:
+        return 'index.html'
+    if canonical_href(href).endswith('/'):
+        return value + '/index.html'
+    return value + '.html'
+
+
+# 读取数据前先把 data/demos.json 里的 href 规范化（可重复运行）
+with open(DEMOS_JSON, 'r', encoding='utf-8') as f:
+    _raw = f.read()
+_demo_re = re.compile(r'("href"\s*:\s*")([^"]+)(")')
+_new_raw = _demo_re.sub(lambda m: m.group(1) + canonical_href(m.group(2)) + m.group(3), _raw)
+if _new_raw != _raw:
+    with open(DEMOS_JSON, 'w', encoding='utf-8') as f:
+        f.write(_new_raw)
+    print('✓ data/demos.json：href 已规范化为无 .html 形态')
+
 with open(DEMOS_JSON, 'r', encoding='utf-8') as f:
     data = json.load(f)
 
@@ -58,7 +87,17 @@ urls = [f"""  <url>
     <priority>1.0</priority>
   </url>"""]
 
+missing_files = []
+sitemap_demos = 0
+seen_hrefs = set()
 for demo in sorted(all_demos, key=lambda d: d['href']):
+    file_rel = href_to_file(demo['href'])
+    if not os.path.isfile(os.path.join(ROOT, file_rel)):
+        missing_files.append((demo['href'], file_rel))
+        continue  # sitemap 只收实际存在的页面，避免 404
+    if demo['href'] in seen_hrefs:
+        continue
+    seen_hrefs.add(demo['href'])
     loc = f"{BASE_URL}/{demo['href']}"
     urls.append(f"""  <url>
     <loc>{loc}</loc>
@@ -66,6 +105,7 @@ for demo in sorted(all_demos, key=lambda d: d['href']):
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>""")
+    sitemap_demos += 1
 
 sitemap_content = '<?xml version="1.0" encoding="UTF-8"?>\n'
 sitemap_content += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -75,7 +115,11 @@ sitemap_content += '</urlset>\n'
 with open(SITEMAP, 'w', encoding='utf-8') as f:
     f.write(sitemap_content)
 
-print(f'✓ sitemap.xml 已更新，共 {len(all_demos)+1} 条 URL')
+print(f'✓ sitemap.xml 已更新，共 {sitemap_demos+1} 条 URL')
+if missing_files:
+    print(f'⚠ 跳过 {len(missing_files)} 个实际页面不存在的 demo（不写入 sitemap）：')
+    for href, file_rel in missing_files:
+        print(f'  - {href} (缺 {file_rel})')
 
 # ── 2. 更新 README.md 演示列表 ────────────────────────────
 readme_section = '## 📋 演示列表\n\n'
@@ -192,8 +236,7 @@ sync_index_html()
 # href 使用相对于站点根目录的 POSIX 路径，目录型页面映射到 index.html。
 desc_map = {}
 for demo in all_demos:
-    href = demo['href'].strip('/')
-    html_href = f'{href}/index.html' if not href.endswith('.html') else href
+    html_href = href_to_file(demo['href'])
     desc = demo['desc'].replace('「', '').replace('」', '')
     if len(desc) > 120:
         desc = desc[:120] + '...'
@@ -227,4 +270,8 @@ for current_dir, _, filenames in os.walk(PAGES_DIR):
             injected += 1
 
 print(f'✓ meta description：注入 {injected} 个页面，跳过 {skipped} 个（已有）')
+
+# ── 5. 统一 canonical 与站内链接形态（幂等） ───────────────
+import normalize_urls
+normalize_urls.main()
 print('\n全部完成。')
